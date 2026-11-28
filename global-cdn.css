@@ -4308,6 +4308,11 @@ html body .product-popup .product-category-name {
     margin: 0 0 8px !important;
     opacity: 1 !important;
 }
+/* 28.11 (maale-ops, פומלה במילק): השם = additionalData.category_name — ריק כשהחלון נפתח בלי הקשר של קטגוריה
+   (חיפוש, קישור ?pid=) → נשארה גלולה ורודה ריקה מעל השם */
+html body .product-popup .product-category-name:empty {
+    display: none !important;
+}
 html body .product-popup .product-name {
     font-size: 24px !important;
     font-weight: 900 !important;
