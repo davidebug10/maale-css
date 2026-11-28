@@ -6473,6 +6473,12 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .merchan
     border-radius: 24px !important;
     object-fit: cover !important;
 }
+/* 28.11 (דוד: "שיהיה את האופציה לשניהם", דגי יהלום = עגול): Logo Display Style באדמין מסומן על הלוגו —
+   Circular = tw-rounded-full, Square = tw-rounded-lg. עגול נשאר עגול; ריבוע — הפינות שלמעלה (24/30). אחרי שני הבלוקים בכוונה (אותה ספציפיות) */
+html body .merchant-page #merchant-header-v3 .merchant-header-img.tw-rounded-full,
+html body .merchant-page #merchant-header-v3 .merchant-header-img.tw-rounded-full img {
+    border-radius: 50% !important;
+}
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .header-content .tw-relative {
     margin-top: 0 !important;
     margin-inline-start: 148px !important;
@@ -8201,6 +8207,8 @@ html body [id="ProductHighlights"] > div:first-child > span::after { content: ""
    JS "MH NoCash" ב-custom-footer.js, שמסמן data-mh-nocash על #payment-card.
    ========================================================= */
 html body #payment-card[data-mh-nocash] .payment-method[data-test-id$="-cod"] { display: none !important; }
+/* v1.6.0 (דוד 28.11, מילק): "התשלום באשראי בלבד" במקום שורת ההסבר של חלק 8h — רק בעסק שה-JS מסמן לו data-mh-nocash-note */
+html body #payment-card[data-mh-nocash-note] h3.heading::after { content: "התשלום באשראי בלבד"; font-weight: 600 !important; color: #3a3633 !important; }
 /* mh-nocash-v1 */
 
 /* =========================================================

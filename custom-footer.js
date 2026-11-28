@@ -778,7 +778,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 })();
 
 /* =========================================================
-   אישור גיל 18+ בהוספה לעגלה — MH AgeGate v1.2.1 | 2026-07-25, עדכון 2026-09-09, 2026-10-07 (v1.2.1: "מארזים עם אלכוהול" של פרחי דליה)
+   אישור גיל 18+ בהוספה לעגלה — MH AgeGate v1.3.0 | 2026-07-25, עדכון 2026-09-09, 2026-10-07 (v1.2.1: "מארזים עם אלכוהול" של פרחי דליה), 2026-11-28 (v1.3.0: לפי כל הקטגוריות של המוצר)
    - תופס לחיצה על button.add-btn בשלב ה-capture (לפני Vue)
    - מזהה קטגוריה: .product-category-name בפופאפ מוצר; ברשימה — כותרת הסקשן
      (.special-listing-inner / .cat-item): ה-h3 הראשון שאינו בתוך כרטיס מוצר.
@@ -793,8 +793,15 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    - v1.2.0 (9.9, אישור דוד): גואה נפתחה עם 15 קטגוריות עישון/אידוי ורק "סיגריות"
      נחסמה — 14 עקפו את השער. נוספו שמות הקטגוריות של גואה, ובנוסף גואה סומנה
      כחנות 18+ שלמה. נבדק שאף שם חדש אינו קיים באף אחת מ-11 החנויות האחרות.
+   - v1.3.0 (דוד 28.11 דרך maale-ops, מילק): מבצעי אלכוהול/סיגריות מוצגים גם בקטגוריה "מבצעים" — הכותרת
+     שעל המסך ("מבצעים", וגם .product-category-name בפופאפ = הקטגוריה שממנה נפתח) לא ברשימה, והשער דולג.
+     (ג) כל הקטגוריות של המוצר בנתונים: product_category (מזהים) — בפופאפ/בדף מוצר state.Product.addItem,
+         בכרטיס לפי ה-id של .v-card (= מזהה המוצר) ב-state.Merchant.categoryProducts; השמות מאותה רשימה
+         (name + התרגומים). נמדד 28.11 במילק: "מבצע זוג חלב" = [מבצעים, מוצרי חלב וביצים].
+         בדף החיפוש (אין קטגוריות בזיכרון, ובפופאפ אין שם קטגוריה — חור גם לפני 28.11): שמות הסקשנים מהאינדקס של MH Search.
+     MH AgeDoor / MH OrderTrack בודקים את כל product_categories של מוצרי העגלה (עם שמות, מהשרת) — לא צריכים שינוי.
    - אחרי אישור: נשמר ב-sessionStorage ומופעל click חוזר על הכפתור
-   - בדיקה: window.MH_AGEGATE.categoryOf(button) / .stats()
+   - בדיקה: window.MH_AGEGATE.categoryOf(button) / .dataCategories(button) / .stats()
    ========================================================= */
 (function () {
     'use strict';
@@ -830,7 +837,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         document.head.appendChild(st);
     }
 
-    var stats = { version: '1.2.1', checked: 0, gated: 0, byMerchant: 0, byCategory: 0 };
+    var stats = { version: '1.3.0', checked: 0, gated: 0, byMerchant: 0, byCategory: 0, byData: 0 };
     /* /he/m/<slug>/<merchantId> — מחזיר true רק אם המזהה נמצא ברשימה המפורשת */
     function onAgeMerchant() {
         var m = String(location.pathname).match(/\/m\/[^/]+\/([0-9a-fA-F]{16,})/);
@@ -863,6 +870,45 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         }
         return null;
     }
+    /* בדף החיפוש אין קטגוריות של העסק בזיכרון (והפופאפ בלי שם קטגוריה) — שם: האינדקס של MH Search (כל התפריטים,
+       נבנה ב-GitHub Actions; מוצר חדש נכנס בבנייה הבאה). נטען ממילא 2.5 ש' אחרי הטעינה; כאן רק שומרים הפניה */
+    var IDX = null;
+    function idx() {
+        if (!IDX && window.MH_SEARCH && typeof window.MH_SEARCH.index === 'function') {
+            try { window.MH_SEARCH.index().then(function (j) { IDX = j || null; }, function () {}); } catch (err) {}
+        }
+        return IDX;
+    }
+    /* (ג) שמות כל הקטגוריות של המוצר שעליו לחצו, מהנתונים. לא נמצא → [] (נשארות א/ב) */
+    function dataCategories(target) {
+        var st, names = [];
+        try { st = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (err) { return names; }
+        var cats = (st && st.state.Merchant && st.state.Merchant.categoryProducts) || [], p = null;
+        if (target.closest('.product-popup') || productPageRoot()) {
+            p = st.state.Product && st.state.Product.addItem;
+        } else {
+            var card = target.closest('.v-card[id]'), id = card && card.id;
+            for (var i = 0; id && !p && i < cats.length; i++) {
+                var list = (cats[i] && cats[i].category_products) || [];
+                for (var j = 0; j < list.length; j++) { if (list[j] && list[j]._id === id) { p = list[j]; break; } }
+            }
+        }
+        var ids = (p && p.product_category) || [];
+        cats.forEach(function (c) {
+            if (!c || ids.indexOf(c._id) === -1) { return; }
+            names.push(String(c.name || '').trim());
+            (c.language_translation || []).forEach(function (l) { if (l && l.key === 'name' && l.value) { names.push(String(l.value).trim()); } });
+        });
+        var I = p && p._id && idx();
+        ((I && I.stores) || []).forEach(function (s) {
+            if (p.merchant_id && s.id !== p.merchant_id) { return; }
+            (s.secs || []).forEach(function (x) {
+                if ((x[1] || []).some(function (q) { return q[0] === p._id; })) { names.push(String(x[0] || '').trim()); }
+            });
+        });
+        return names;
+    }
+    setTimeout(idx, 3000);   /* MH Search מוגדר בהמשך הקובץ ומוריד את האינדקס בעצמו אחרי 2.5 ש' — כאן רק לוקחים את אותה הבטחה */
 
     function showGate(btn) {
         if (document.getElementById(GATE_ID)) { return; }
@@ -903,10 +949,15 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         stats.checked++;
         var byMerchant = onAgeMerchant();
         var byCategory = !!cat && RESTRICTED.indexOf(cat) !== -1;
-        if (!byMerchant && !byCategory) { return; }
+        var byData = false;
+        if (!byMerchant && !byCategory) {
+            try { byData = dataCategories(e.target).some(function (n) { return RESTRICTED.indexOf(n) !== -1; }); } catch (err) {}
+        }
+        if (!byMerchant && !byCategory && !byData) { return; }
         stats.gated++;
         if (byMerchant) { stats.byMerchant++; }
         if (byCategory) { stats.byCategory++; }
+        if (byData) { stats.byData++; }
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
@@ -915,12 +966,13 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     window.MH_AGEGATE = {
         version: stats.version,
         categoryOf: categoryOf,
+        dataCategories: dataCategories,
         onAgeMerchant: onAgeMerchant,
         restricted: RESTRICTED.slice(),
         ageMerchants: AGE_MERCHANTS.slice(),
-        stats: function () { return { version: stats.version, checked: stats.checked, gated: stats.gated, byMerchant: stats.byMerchant, byCategory: stats.byCategory }; }
+        stats: function () { return { version: stats.version, checked: stats.checked, gated: stats.gated, byMerchant: stats.byMerchant, byCategory: stats.byCategory, byData: stats.byData }; }
     };
-    /* mh-agegate-v1.2.0 */
+    /* mh-agegate-v1.3.0 */
 })();
 
 /* ============================================================================
@@ -7421,7 +7473,7 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   עסקים בלי תשלום במזומן — MH NoCash  |  v1.5.0 | 2026-11-16 (v1.1.0: + מחניודה, פרחי דליה; v1.2.0: + פסטה בסטה; v1.3.0: + בורגראנץ׳; v1.4.0: + פלאפל בתחנה מישור אדומים; v1.5.0: + שיבולת השרון) (דוד 20.10: "רשימה בקוד של עסקים שבהם
+   עסקים בלי תשלום במזומן — MH NoCash  |  v1.6.0 | 2026-11-28 (v1.1.0: + מחניודה, פרחי דליה; v1.2.0: + פסטה בסטה; v1.3.0: + בורגראנץ׳; v1.4.0: + פלאפל בתחנה מישור אדומים; v1.5.0: + שיבולת השרון; v1.6.0: + Milk וכיתוב "התשלום באשראי בלבד") (דוד 20.10: "רשימה בקוד של עסקים שבהם
    התשלום במזומן מוסתר — רק אשראי")
    -------------------------------------------------------------------------
    Hyperzod מגדירה אמצעי תשלום לכל האתר, לא לעסק (בנתוני העסק אין שדה כזה) — לכן הרשימה כאן.
@@ -7432,6 +7484,8 @@ log('פעיל');
         את הבחירה דרך הרכיב של Hyperzod עצמו (select() על אותו אמצעי = ביטול), והלקוח בוחר אשראי.
      3. כסף — POST /store/v1/order של עסק ברשימה עם payment_mode_id של מזומן נחסם לפני שהוא יוצא,
         עם הודעה אדומה (אותה שיטה כמו MH Dalia).
+     כיתוב — עסק ב-NOTE: data-mh-nocash-note על #payment-card, ו-CSS חלק 61 מחליף את שורת ההסבר
+        ("איך תרצו לשלם? בחרו אפשרות אחת", חלק 8h) ב"התשלום באשראי בלבד".
    העסק מזוהה לפי מזהה (getCartMerchant בצ'ק-אאוט, merchant_id בבקשה), לא לפי שם.
    בדיקה: window.MH_NOCASH.stats()
    ========================================================================= */
@@ -7439,7 +7493,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_NOCASH__) { return; }
   window.__MH_NOCASH__ = true;
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
   var NO_CASH = {
     '6a9c4df444043fb3f601ba52': 'מפגש השייח - 07',
     '6aa009fe4eeca5500e07e6d2': 'מחניודה',          /* דוד 21.10 */
@@ -7447,8 +7501,10 @@ log('פעיל');
     '6a99133ff5fab03f1405e772': 'פסטה בסטה',        /* דוד 4.11 */
     '6ac66c3ca766bdb489001822': 'בורגראנץ׳',        /* דוד 12.11 */
     '6ab58effc7a5827d7304da92': 'פלאפל בתחנה - מישור אדומים',  /* דוד 12.11 (לא הסניף בכפר אדומים) */
-    '6aa7fdb6162a6106440e7af2': 'שיבולת השרון'      /* דוד 16.11 */
+    '6aa7fdb6162a6106440e7af2': 'שיבולת השרון',     /* דוד 16.11 */
+    '6a96c723644ae747fe064e93': 'Milk'              /* דוד 28.11 (דרך maale-ops) */
   };
+  var NOTE = { '6a96c723644ae747fe064e93': 1 };   /* ponytail: רק מילק ביקשה כיתוב (דוד 28.11); לכל NO_CASH — למחוק את NOTE ולתלות את ה-CSS ב-data-mh-nocash */
   var CASH_ID = 3;   /* payment_mode_id של "מזומן" (cod), נמדד 6.9 — ונוסף כל מזהה שהנתונים מסמנים cod */
   var MSG = 'בעסק הזה אפשר לשלם באשראי בלבד — בחרו אשראי ונסו שוב.';
   var IS_ORDER = /\/store\/v1\/order(\?|$)/;
@@ -7478,6 +7534,10 @@ log('פעיל');
     var st = store(), mid = st && cartMid(st), on = !!(mid && NO_CASH[mid]);
     if (on !== card.hasAttribute('data-mh-nocash')) {
       if (on) { card.setAttribute('data-mh-nocash', ''); stats.hidden++; } else { card.removeAttribute('data-mh-nocash'); }
+    }
+    var note = !!(on && NOTE[mid]);
+    if (note !== card.hasAttribute('data-mh-nocash-note')) {
+      if (note) { card.setAttribute('data-mh-nocash-note', ''); } else { card.removeAttribute('data-mh-nocash-note'); }
     }
     if (!on) { return; }
     var cash = card.querySelector('.payment-method[data-test-id$="-cod"]');
