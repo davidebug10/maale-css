@@ -7473,7 +7473,7 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   עסקים בלי תשלום במזומן — MH NoCash  |  v1.6.0 | 2026-11-28 (v1.1.0: + מחניודה, פרחי דליה; v1.2.0: + פסטה בסטה; v1.3.0: + בורגראנץ׳; v1.4.0: + פלאפל בתחנה מישור אדומים; v1.5.0: + שיבולת השרון; v1.6.0: + Milk וכיתוב "התשלום באשראי בלבד") (דוד 20.10: "רשימה בקוד של עסקים שבהם
+   עסקים בלי תשלום במזומן — MH NoCash  |  v1.7.0 | 2026-11-28 (v1.1.0: + מחניודה, פרחי דליה; v1.2.0: + פסטה בסטה; v1.3.0: + בורגראנץ׳; v1.4.0: + פלאפל בתחנה מישור אדומים; v1.5.0: + שיבולת השרון; v1.6.0: + Milk וכיתוב "התשלום באשראי בלבד"; v1.7.0: האשראי נבחר אוטומטית) (דוד 20.10: "רשימה בקוד של עסקים שבהם
    התשלום במזומן מוסתר — רק אשראי")
    -------------------------------------------------------------------------
    Hyperzod מגדירה אמצעי תשלום לכל האתר, לא לעסק (בנתוני העסק אין שדה כזה) — לכן הרשימה כאן.
@@ -7484,6 +7484,8 @@ log('פעיל');
         את הבחירה דרך הרכיב של Hyperzod עצמו (select() על אותו אמצעי = ביטול), והלקוח בוחר אשראי.
      3. כסף — POST /store/v1/order של עסק ברשימה עם payment_mode_id של מזומן נחסם לפני שהוא יוצא,
         עם הודעה אדומה (אותה שיטה כמו MH Dalia).
+     4. אשראי — שום אמצעי לא מסומן → כרטיס האשראי (custompg) נלחץ (v1.7.0, דוד 28.11). MH Pay NoPreselect
+        (ניקוי הזיכרון בטעינה) נשאר לשאר העסקים.
      כיתוב — עסק ב-NOTE: data-mh-nocash-note על #payment-card, ו-CSS חלק 61 מחליף את שורת ההסבר
         ("איך תרצו לשלם? בחרו אפשרות אחת", חלק 8h) ב"התשלום באשראי בלבד".
    העסק מזוהה לפי מזהה (getCartMerchant בצ'ק-אאוט, merchant_id בבקשה), לא לפי שם.
@@ -7493,7 +7495,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_NOCASH__) { return; }
   window.__MH_NOCASH__ = true;
-  var VERSION = '1.6.0';
+  var VERSION = '1.7.0';
   var NO_CASH = {
     '6a9c4df444043fb3f601ba52': 'מפגש השייח - 07',
     '6aa009fe4eeca5500e07e6d2': 'מחניודה',          /* דוד 21.10 */
@@ -7508,7 +7510,7 @@ log('פעיל');
   var CASH_ID = 3;   /* payment_mode_id של "מזומן" (cod), נמדד 6.9 — ונוסף כל מזהה שהנתונים מסמנים cod */
   var MSG = 'בעסק הזה אפשר לשלם באשראי בלבד — בחרו אשראי ונסו שוב.';
   var IS_ORDER = /\/store\/v1\/order(\?|$)/;
-  var stats = { version: VERSION, merchants: Object.keys(NO_CASH).length, hidden: 0, deselected: 0, ordersSeen: 0, blocked: 0, errors: 0 };
+  var stats = { version: VERSION, merchants: Object.keys(NO_CASH).length, hidden: 0, deselected: 0, preselected: 0, ordersSeen: 0, blocked: 0, errors: 0 };
 
   function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
   function cartMid(st) {
@@ -7526,11 +7528,12 @@ log('פעיל');
   function toast(msg) { var st = store(); try { if (st) { st.commit('setToast', { message: msg, color: 'red', show: true }); } } catch (e) {} }
 
   /* 1+2: צ'ק-אאוט */
-  var lastClick = 0;
+  var lastClick = 0, lastPick = 0, picks = 0;
+  function cartTotal(st) { try { var c = st.getters.getCart; return c && c.total_amount != null ? Number(c.total_amount) : null; } catch (e) { return null; } }
   function sync() {
     pend = false;
     var card = document.getElementById('payment-card');
-    if (!card) { return; }
+    if (!card) { picks = 0; return; }
     var st = store(), mid = st && cartMid(st), on = !!(mid && NO_CASH[mid]);
     if (on !== card.hasAttribute('data-mh-nocash')) {
       if (on) { card.setAttribute('data-mh-nocash', ''); stats.hidden++; } else { card.removeAttribute('data-mh-nocash'); }
@@ -7544,6 +7547,18 @@ log('פעיל');
     if (cash && cash.querySelector('.v-selection-control--dirty, input:checked') && Date.now() - lastClick > 1000) {
       lastClick = Date.now(); stats.deselected++;
       cash.click();   /* select() של Hyperzod: אותו אמצעי שוב → method=null + setPaymentModeId(null) */
+      setTimeout(function () { if (!pend) { pend = true; requestAnimationFrame(sync); } }, 900);   /* האשראי — בסבב הבא, אחרי שהביטול נקלט */
+      return;
+    }
+    /* 4 (v1.7.0, דוד 28.11: "שיבחר את האשראי גם ב-7 אחרות"): שום אמצעי לא מסומן → האשראי (custompg) נבחר דרך
+       הרכיב של Hyperzod עצמו (לחיצה על הכרטיס = select). לא כשהסכום 0 (ארנק כיסה הכול — Hyperzod מנקה שם בכוונה),
+       עד 3 פעמים לכניסה לצ'ק-אאוט (לקוח שלוחץ שוב על האשראי — Hyperzod מבטלת, אנחנו בוחרים שוב: זו האפשרות היחידה) */
+    var credit = card.querySelector('.payment-method[data-test-id$="-custompg"]');
+    if (credit && !card.querySelector('.payment-method .v-selection-control--dirty, .payment-method input:checked') &&
+        cartTotal(st) !== 0 && picks < 3 && Date.now() - lastPick > 1500 && Date.now() - lastClick > 800) {
+      lastPick = Date.now(); picks++; stats.preselected++;
+      credit.click();
+      setTimeout(function () { if (!pend) { pend = true; requestAnimationFrame(sync); } }, 1700);   /* לחיצה בזמן טעינה לא נקלטת — בודקים שוב */
     }
   }
   var pend = false;
