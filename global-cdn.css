@@ -6248,7 +6248,7 @@ html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 
 /* mh-addresses-v1 */
 
 /* =========================================================
-   חלק 47: ראש דף עסק — MH MerchantHead v1.0.0 | 2026-09-23
+   חלק 47: ראש דף עסק — MH MerchantHead v1.1.0 | 2026-09-23, 2026-11-28 (אפשרות 1)
    הבעלים היחיד של החלק העליון בדפי העסקים: #merchant-header-v3 (כיסוי, לוגו, שם, כתובת,
    מרחק, תיאור), .merchant-cover-warning / .scheme-merchant-order-warning (תג "הפתיחה הבאה"),
    .merchant-floating-actions (חזרה/סינון/חיפוש), .merchant-cover-header (כותרת בגלילה, מובייל)
@@ -6263,6 +6263,10 @@ html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 
    (בדסקטופ אין div כיסוי בכלל — הרצועה נבנית מ-::before של #merchant-header-v3, והתג המלא-רוחב
    הענברי הופך לאותה גלולה מעל הרצועה). לא נוגע ב-.cover-scrolled (Hyperzod משקיפים את הכפתורים
    כשהכותרת הלבנה מופיעה) ולא ב-opacity של הכותרת (מונפש מהגלילה).
+   v1.1.0 (28.11, דוד: "מאשר - לעבור לאופציה 1!", מתוך 4 אפשרויות — capture/head-options-28.11): "גיליון לבן" בסגנון Wolt.
+   הכיסוי האדום נשאר (גרדיאנט רך יותר + פסים עדינים), גיליון לבן עם קצה מקושת עולה עליו, לוגו 96 במרכז הקשת בטבעת לבנה
+   וצל ניטרלי, שם 27, גלולות מילוי בלי קו, התיאור = שורה שקטה עם סמל מידע (בלי מסגרת), התג = גלולת זכוכית לבנה.
+   הלוגו עגול/מרובע לפי האדמין (בלוק 28.11 למטה). בדסקטופ — אותם אסימונים על הגיאומטריה הקיימת (רצועה + לוגו בצד).
    ========================================================= */
 /* ---------- מובייל ---------- */
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 {
@@ -6277,12 +6281,13 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="
     margin: 0 !important;
     width: 100% !important;
     aspect-ratio: auto !important;
-    height: calc(176px + var(--native-status-bar-height, 0px)) !important;
-    border-radius: 0 0 28px 28px !important;
+    height: calc(186px + var(--native-status-bar-height, 0px)) !important;
+    border-radius: 0 !important;
     background:
-        radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 55%),
-        radial-gradient(90% 80% at 10% 100%, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0) 60%),
-        linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
+        radial-gradient(60% 80% at 82% 8%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 60%),
+        radial-gradient(55% 70% at 12% 95%, rgba(110, 0, 6, 0.38) 0%, rgba(110, 0, 6, 0) 65%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 2px, rgba(255, 255, 255, 0) 2px 16px),
+        linear-gradient(160deg, #ef4449 0%, #b3121a 100%) !important;
 }
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="aspect"] img {
     display: block !important;
@@ -6297,9 +6302,14 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="
     pointer-events: none !important;
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.32) 100%) !important;
 }
-/* המעטפת מתחת לכיסוי: הלוגו נכנס לזרימה וחופף את הכיסוי ב-44px */
+/* המעטפת מתחת לכיסוי = גיליון לבן עם קצה מקושת שעולה 32px על הכיסוי; הלוגו בזרימה, במרכז הקשת */
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 {
-    padding: 0 16px 8px !important;
+    position: relative !important;
+    z-index: 1 !important;
+    margin-top: -32px !important;
+    background: #fff !important;
+    border-radius: 50% 50% 0 0 / 40px 40px 0 0 !important;
+    padding: 0 20px 4px !important;
 }
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .tw-flex {
     margin-top: 0 !important;
@@ -6308,45 +6318,49 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 .merchant-head
     position: relative !important;
     top: auto !important;
     z-index: 2 !important;
-    margin: -44px 0 0 !important;
-    width: 88px !important;
-    height: 88px !important;
+    margin: -48px auto 0 !important;
+    width: 96px !important;
+    height: 96px !important;
     box-sizing: border-box !important;
     border-radius: 24px !important;
-    border: 3px solid #fff !important;
+    border: 4px solid #fff !important;
     background: #fff !important;
-    box-shadow: 0 10px 26px rgba(200, 21, 27, 0.22), 0 2px 6px rgba(0, 0, 0, 0.14) !important;
+    box-shadow: 0 10px 28px rgba(17, 17, 17, 0.16), 0 1px 3px rgba(0, 0, 0, 0.10) !important;
 }
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 .merchant-header-img img {
     border-radius: 20px !important;
     object-fit: cover !important;
 }
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 h1.store-name {
-    margin-top: 10px !important;
-    font-size: 22px !important;
-    line-height: 1.2 !important;
+    margin-top: 12px !important;
+    font-size: 27px !important;
+    line-height: 1.15 !important;
     font-weight: 800 !important;
-    letter-spacing: -0.01em !important;
-    color: #111 !important;
+    letter-spacing: -0.02em !important;
+    color: #121212 !important;
     text-transform: none !important;
 }
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 #MerchantAddress {
     margin-top: 4px !important;
-    font-size: 13px !important;
+    font-size: 13.5px !important;
     font-weight: 500 !important;
-    color: #6b7280 !important;
+    color: #6f6b68 !important;
     text-transform: none !important;
+}
+html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .tw-flex.tw-items-center.tw-gap-2 {
+    margin-top: 14px !important;
+    gap: 8px !important;
 }
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .tw-flex.tw-items-center.tw-gap-2 > div {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    background: #f5f5f7 !important;
+    background: #f4f2ef !important;
     border-radius: 999px !important;
-    padding: 5px 12px !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    color: #374151 !important;
+    padding: 7px 13px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #2b2a29 !important;
 }
 /* שורת המטא: מרחק, דירוג (כוכב) וכל ילד אחר — אותה גלולה */
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 #MerchantDistance img {
@@ -6358,18 +6372,29 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 #MerchantDista
     margin: 0 !important;
     top: 0 !important;
 }
-/* תיאור העסק (אלרגנים / כשרות / "התמונות להמחשה") — שלוש שורות בכרטיס רך, לא גלולה */
+/* תיאור העסק (אלרגנים / כשרות / "התמונות להמחשה" / הזמנה מראש) — שורה שקטה עם סמל מידע, בלי מסגרת.
+   סמל ניטרלי בכוונה: הטקסט חופשי, ו-✓ ירוק ליד "אלרגנים: אגוזים" היה מטעה */
 html body .merchant-page.merchant-mobile-view #merchant-header-v3 div.tw-w-full.tw-border.tw-text-center {
     white-space: pre-line !important;
-    margin: 12px 0 2px !important;
-    padding: 10px 14px !important;
-    border-radius: 16px !important;
-    border: 1px solid #ececef !important;
-    background: #fafafa !important;
+    margin: 12px 0 8px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
     font-size: 13px !important;
     font-weight: 500 !important;
     line-height: 1.55 !important;
-    color: #4b5563 !important;
+    color: #6f6b68 !important;
+}
+html body .merchant-page.merchant-mobile-view #merchant-header-v3 div.tw-w-full.tw-border.tw-text-center::before {
+    content: '' !important;
+    display: inline-block !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin-inline-end: 6px !important;
+    vertical-align: -2px !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8580' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat !important;
 }
 /* התג ("הפתיחה הבאה…"): מתחת לשורת הכפתורים (8–48), מעל הלוגו (מתחיל ב-132) */
 html body .merchant-page.merchant-mobile-view .merchant-cover-warning {
@@ -6385,11 +6410,11 @@ html body .merchant-page.merchant-mobile-view .merchant-cover-warning .scheme-me
     min-height: 34px !important;
     max-width: 100% !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    background: rgba(24, 24, 27, 0.58) !important;
+    border: 0 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
     -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
     backdrop-filter: blur(12px) saturate(140%) !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20) !important;
+    box-shadow: 0 8px 22px rgba(80, 0, 0, 0.22) !important;
 }
 html body .merchant-page.merchant-mobile-view .merchant-cover-warning .scheme-merchant-order-warning > div {
     padding: 0 !important;
@@ -6397,7 +6422,7 @@ html body .merchant-page.merchant-mobile-view .merchant-cover-warning .scheme-me
 }
 html body .merchant-page.merchant-mobile-view .merchant-cover-warning .scheme-merchant-order-warning__text {
     max-width: calc(100vw - 64px) !important;
-    color: #fff !important;
+    color: #1c1b1a !important;
     font-size: 12.5px !important;
     font-weight: 700 !important;
     line-height: 34px !important;
@@ -6455,9 +6480,10 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3::before 
     height: 200px !important;
     border-radius: 28px !important;
     background:
-        radial-gradient(70% 120% at 90% 0%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 55%),
-        radial-gradient(60% 100% at 8% 100%, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0) 60%),
-        linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
+        radial-gradient(50% 120% at 88% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 60%),
+        radial-gradient(45% 110% at 8% 100%, rgba(110, 0, 6, 0.38) 0%, rgba(110, 0, 6, 0) 65%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 2px, rgba(255, 255, 255, 0) 2px 16px),
+        linear-gradient(160deg, #ef4449 0%, #b3121a 100%) !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .merchant-header-img {
     margin-top: -96px !important; /* חופף את הרצועה ב-60px */
@@ -6467,7 +6493,7 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .merchan
     border-radius: 30px !important;
     border: 4px solid #fff !important;
     background: #fff !important;
-    box-shadow: 0 14px 34px rgba(200, 21, 27, 0.22), 0 2px 8px rgba(0, 0, 0, 0.14) !important;
+    box-shadow: 0 12px 30px rgba(17, 17, 17, 0.16), 0 1px 3px rgba(0, 0, 0, 0.10) !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .merchant-header-img img {
     border-radius: 24px !important;
@@ -6484,18 +6510,18 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .header-
     margin-inline-start: 148px !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 h1.store-name {
-    font-size: 28px !important;
-    line-height: 1.2 !important;
+    font-size: 30px !important;
+    line-height: 1.15 !important;
     font-weight: 800 !important;
-    letter-spacing: -0.01em !important;
-    color: #111 !important;
+    letter-spacing: -0.02em !important;
+    color: #121212 !important;
     text-transform: none !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 #MerchantAddress {
     margin-top: 4px !important;
     font-size: 14px !important;
     font-weight: 500 !important;
-    color: #6b7280 !important;
+    color: #6f6b68 !important;
     text-transform: none !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 > .tw-px-5 > .tw-flex.tw-items-center.tw-gap-2 {
@@ -6506,12 +6532,12 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 > .tw-px
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    background: #f5f5f7 !important;
+    background: #f4f2ef !important;
     border-radius: 999px !important;
-    padding: 6px 14px !important;
+    padding: 7px 14px !important;
     font-size: 13px !important;
-    font-weight: 700 !important;
-    color: #374151 !important;
+    font-weight: 600 !important;
+    color: #2b2a29 !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 #MerchantDistance img {
     margin: 0 !important;
@@ -6526,15 +6552,24 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 #Merchan
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 div.tw-inline-block.tw-font-semibold.tw-text-sm {
     white-space: pre-line !important;
     text-align: right !important;
-    margin: 12px 148px 4px 0 !important;
-    padding: 10px 14px !important;
-    border-radius: 16px !important;
-    border: 1px solid #ececef !important;
-    background: #fafafa !important;
+    margin: 12px 148px 16px 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
     line-height: 1.55 !important;
-    color: #4b5563 !important;
+    color: #6f6b68 !important;
+}
+html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 div.tw-inline-block.tw-font-semibold.tw-text-sm::before {
+    content: '' !important;
+    display: inline-block !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin-inline-end: 6px !important;
+    vertical-align: -2px !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8580' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat !important;
 }
 /* התג בדסקטופ: מפס ענברי מלא-רוחב לגלולת זכוכית כהה מעל הרצועה */
 html body .merchant-page:not(.merchant-mobile-view) > .scheme-merchant-order-warning {
@@ -6551,18 +6586,18 @@ html body .merchant-page:not(.merchant-mobile-view) > .scheme-merchant-order-war
     align-items: center !important;
     z-index: 8 !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    background: rgba(24, 24, 27, 0.58) !important;
+    border: 0 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
     -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
     backdrop-filter: blur(12px) saturate(140%) !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20) !important;
+    box-shadow: 0 8px 22px rgba(80, 0, 0, 0.22) !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) > .scheme-merchant-order-warning > div {
     padding: 0 !important;
     gap: 8px !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) > .scheme-merchant-order-warning .scheme-merchant-order-warning__text {
-    color: #fff !important;
+    color: #1c1b1a !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     line-height: 40px !important;
