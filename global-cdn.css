@@ -8243,7 +8243,7 @@ html body #mh-home-film.mhf-in .mhf-cta { animation: mhfFade 0.8s cubic-bezier(0
 /* mh-homefilm-v1 */
 
 /* =========================================================
-   חלק 59: אוספי העסקים בדף הבית + דף "הכול" — MH Collections v1.0.0 | 2026-10-09
+   חלק 59: אוספי העסקים בדף הבית + דף "הכול" — MH Collections v1.0.0 | 2026-10-09 (29.11: רשת ל"שתי שורות" — [data-mh-grid], עם JS v1.6.0)
    הבעלים היחיד של #MerchantCollection (סקשני "Merchant Collection" מהאדמין: כותרת, "הכול", קרוסלה, כרטיס עסק)
    ושל כרטיסי העסקים בדף שנפתח מ"הכול" (#merchants_by_category). התנהגות: JS "MH Collections".
    החליף את הכלל הגלובלי הישן של .merchant-card (חלק 12ו — זכוכית, רדיוס 32; הוסר 22.10) באזורים האלה.
@@ -8315,6 +8315,13 @@ html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card.
     font-size: 13px !important; font-weight: 600 !important; line-height: 18px !important; color: #6b7280 !important; }
 html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card.merchant-card--compact .merchant-close-comment { height: 24px !important; line-height: 24px !important; padding: 0 8px 0 7px !important; }
 html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card.merchant-card--compact .v-responsive__content > div.tw-absolute { top: auto !important; bottom: 8px !important; left: 8px !important; right: 8px !important; }
+/* "שתי שורות" + JS (MH Collections v1.6.0, [data-mh-grid]): רשת במקום עמודות — כל כרטיס במקום שה-JS קבע (פתוחים קודם,
+   שורה עליונה קודם). רוחב עמודה כמו של Hyperzod (flex 1 1 160px → שתי עמודות במסך); במחשב (כרטיס אחד בעמודה) אין רשת */
+html body [id="MerchantCollection"] .nm-carousel.nm-carousel--rows-2[data-mh-grid] { display: grid !important; grid-template-rows: auto auto !important; grid-auto-flow: column !important; grid-auto-columns: minmax(160px, calc((100% - 12px) / 2)) !important; align-items: start !important; }
+html body [id="MerchantCollection"] .nm-carousel.nm-carousel--rows-2[data-mh-grid] > .nm-carousel-column { display: contents !important; }
+html body [id="MerchantCollection"] .nm-carousel.nm-carousel--rows-2[data-mh-grid] .nm-carousel-slide { width: auto !important; min-width: 0 !important; scroll-snap-align: start !important; }
+/* snap רק אחרי שהלקוח נגע בסקשן (JS: [data-mh-snap]) — WebKit "נצמד" לכרטיס שה-order הזיז וגולל אחריו לאמצע/לסוף (29.11) */
+html body [id="MerchantCollection"] .nm-carousel:not([data-mh-snap]) { scroll-snap-type: none !important; }
 /* דף "הכול": אותו כרטיס, רשת נקייה (בלי שורת סיכום — דוד 18.10) */
 html body #merchants_by_category .v-row > [class*="v-col"] { padding: 8px 8px 14px !important; }
 html body #merchants_by_category .merchant-card .cover-img { aspect-ratio: 16 / 9 !important; }

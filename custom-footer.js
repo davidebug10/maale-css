@@ -4715,7 +4715,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_LANG__) { return; }
   window.__MH_LANG__ = true;
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
   /* סלקטור → { אנגלית: עברית } */
   var MAP = [
     /* '.product-customizable-tag' "Customizable" → "ניתן להתאמה" — הוסר 23.10 (מת: היום Hyperzod מציירת שם
@@ -7421,7 +7421,9 @@ log('פעיל');
    v1.2.0 15.10, דוד: בלי מספר המקומות — המספר הכולל מעורפל; "היום"/"מחר" במקום שם היום;
    v1.3.0 18.10, דוד: בלי שורות "רוב המקומות סגורים" / "כולם סגורים" / "שבת שלום" — לקוח מבין "הכול סגור" ולא מזמין;
    v1.4.0 5.11, דוד: ריקו סלט במקום השני ב"חלבי?" כשהוא פתוח — PINS; באדמין אי אפשר לסדר את העסקים באוסף;
-   v1.5.0 29.11, דוד: Milk ראשונה ב"מכולות וסופרים" — גם כשהיא סגורה / "בקרוב נפתח" (PINS עם always))
+   v1.5.0 29.11, דוד: Milk ראשונה ב"מכולות וסופרים" — גם כשהיא סגורה / "בקרוב נפתח" (PINS עם always);
+   v1.6.0 29.11, דוד: הסדר (פתוחים קודם) גם ב"שתי שורות" — grid2(), רשת עם מקום לכל כרטיס; snap רק אחרי נגיעה ראשונה —
+   ב-WebKit שורות נפתחו באמצע/בסוף אחרי הסידור)
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7438,7 +7440,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -7568,6 +7570,29 @@ log('פעיל');
     list.forEach(function (o, j) { out[o.i] = j; });
     return out;
   }
+  /* "שתי שורות" (Multi carousel, .nm-carousel--rows-2): Hyperzod מחלקת לעמודות של שני כרטיסים — השורה העליונה היא החצי
+     הראשון של הרשימה. order על עמודה לא מספיק (הזוגות קבועים), ואת ה-DOM של Vue לא מזיזים: הקרוסלה הופכת לרשת
+     ([data-mh-grid], העמודות display:contents — CSS חלק 59) וכל כרטיס מקבל מקום (grid-row/column): פתוחים קודם, השורה
+     העליונה קודם, כמו הסדר של Hyperzod. במחשב יש כרטיס אחד בעמודה → רק order לעמודות.
+     דוד 29.11: "כן" — Waffle Bus ("בקרוב נפתח") היה ראשון ב"מתוקים". */
+  function grid2(car, pin) {
+    var cols = [].slice.call(car.children).filter(function (c) { return c.classList.contains('nm-carousel-column'); });
+    var nc = cols.length, two = cols.some(function (c) { return c.querySelectorAll('.merchant-card').length > 1; }), items = [], moved = false;
+    cols.forEach(function (col, ci) { [].slice.call(col.children).forEach(function (sl, ri) { var c = sl.querySelector('.merchant-card'); if (c) { items.push({ sl: sl, col: col, i: ri * nc + ci, rank: cardState(c).rank, id: c.getAttribute('data-merchant-id') }); } }); });
+    items.sort(function (a, b) { return a.i - b.i; });
+    var slot = pin ? pinned(items, pin) : null;
+    if (!slot) { var l = items.map(function (x, k) { return { r: Math.min(x.rank, 1e7), k: k }; }); l.sort(function (a, b) { return a.r - b.r || a.k - b.k; }); slot = []; l.forEach(function (x, j) { slot[x.k] = j; }); }
+    var half = Math.ceil(items.length / 2);
+    if (two !== car.hasAttribute('data-mh-grid')) { if (two) { car.setAttribute('data-mh-grid', ''); } else { car.removeAttribute('data-mh-grid'); } moved = true; }
+    items.forEach(function (x, k) {
+      var s = slot[k], row = two ? String(s < half ? 1 : 2) : '', col = two ? String((s < half ? s : s - half) + 1) : '', o = two ? '' : String(s);
+      if (x.sl.style.gridRow !== row) { x.sl.style.gridRow = row; moved = true; }
+      if (x.sl.style.gridColumn !== col) { x.sl.style.gridColumn = col; moved = true; }
+      if (x.col.style.order !== o) { x.col.style.order = o; moved = true; }
+    });
+    if (moved) { stats.ordered++; }
+    return moved;
+  }
 
   /* סקשן: תווית "הכול", אימוג'י התיאור ליד הכותרת, סדר פתוחים-קודם */
   function section(sec) {
@@ -7584,16 +7609,21 @@ log('פעיל');
       if (emo && title.getAttribute('data-mh-emoji') !== d) { title.setAttribute('data-mh-emoji', d); }
     }
     var states = cards.map(decorate), rows2 = !!sec.querySelector('.nm-carousel--rows-2');
+    var car = sec.querySelector('.nm-carousel'), moved = false, pin = pinFor(t);
     if (!rows2) {
-      var car = sec.querySelector('.nm-carousel'), moved = false, pin = pinFor(t);
       var ord = pin && pinned(slides.map(function (sl) { var c = sl.querySelector('.merchant-card'); return c ? { rank: cardState(c).rank, id: c.getAttribute('data-merchant-id') } : null; }), pin);
       slides.forEach(function (sl, i) { var c = sl.querySelector('.merchant-card'); if (!c) { return; } var o = ord ? String(ord[i]) : String(Math.min(cardState(c).rank, 1e7) | 0); if (sl.style.order !== o) { sl.style.order = o; moved = true; stats.ordered++; } });
-      /* scroll-snap "נצמד" לכרטיס שהיה ראשון ומגלגל אחריו לסוף — חוזרים להתחלה, רק אם הלקוח עוד לא נגע בשורה */
-      if (car && moved && !car.__mhTouched) {
-        if (!car.__mhWatch) { car.__mhWatch = true; ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { car.addEventListener(ev, function () { car.__mhTouched = true; }, { passive: true }); }); }
-        car.scrollLeft = 0;
-      }
+    } else if (car) {
+      moved = grid2(car, pin);
     }
+    /* scroll-snap "נצמד" לכרטיס שהיה ראשון ומגלגל אחריו לסוף — חוזרים להתחלה, רק אם הלקוח עוד לא נגע בשורה */
+    /* ה-snap נדלק רק מהנגיעה הראשונה בסקשן ([data-mh-snap], CSS חלק 59): WebKit "נצמד" לכרטיס שהיה ראשון ב-DOM ומגלגל
+       אחריו כשה-order מזיז אותו, גם אחרי scrollLeft = 0 (29.11, wk-snap: "חלבי?" נפתח בסוף, Milk מחוץ למסך; בלי snap — הכול בהתחלה) */
+    if (!sec.__mhSnapWatch) {
+      sec.__mhSnapWatch = true;
+      ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { sec.addEventListener(ev, function () { var c = sec.querySelector('.nm-carousel'); if (c) { c.__mhTouched = true; if (!c.hasAttribute('data-mh-snap')) { c.setAttribute('data-mh-snap', ''); } } }, { passive: true }); });
+    }
+    if (car && moved && !car.__mhTouched) { car.scrollLeft = 0; }
     /* "הכול" מופיע רק אם Hyperzod מדדה גלישה — המדידה קורית פעם אחת (ResizeObserver), לפעמים לפני שהכרטיסים
        נטענו → אין כפתור לתמיד. אירוע scroll מפעיל אצלם את המדידה מחדש (onScroll → updateCarouselScrollState). */
     var crs = sec.querySelector('.nm-carousel');
