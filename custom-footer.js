@@ -8923,4 +8923,56 @@ log('פעיל');
 })();
 
 
+/* ============================================================
+   גובה משוער לשורת מוצרים שעוד לא צוירה — MH CatCV  |  v1.0.0 | 2026-11-29
+   (28.11, הקריסה חזרה: באפליקציה, Milk = 37 קטגוריות ו-694 כרטיסים — לחיצה על החיפוש או על מוצר → הדף נסגר.)
+   CSS חלק 63 v1.1.0 נותן לשורות-הקרוסלה בטלפון (.product-slider) content-visibility: auto — הדפדפן מצייר רק שורות ליד
+   המסך (WebKit במצב אפליקציה, אותם תנאים: Milk פתוחה ~910→~790MB, שיא בלחיצה על החיפוש ~1,280→~870MB).
+   שורה שעוד לא צוירה תופסת גובה משוער (contain-intrinsic-size). גובה לא מדויק = קפיצה לקטגוריה רחוקה (סרגל/גיליון
+   הקטגוריות) נוחתת לא במקום — ההפרש מצטבר על כל שורה בדרך. הגובה תלוי במנוע ובגופנים (432 בכרום, 436 ב-WebKit),
+   ולכן מודדים שורה שעל המסך ושמים במשתנה --mh-cv-row על .merchant-page — הערך הנפוץ בין השורות שנמדדו (חריגה לא קובעת).
+   מדידה רק דרך elementFromPoint (מה שמצויר על המסך), לא getBoundingClientRect על כל השורות.
+   ponytail: שורה חריגה שעוד לא צוירה מזיזה את הקפיצה הראשונה שעוברת עליה (ב-Milk "אלכוהול" +22px — לכן ה-CSS מצייר תמיד את
+   שתי הקטגוריות הראשונות). חריגה עמוק יותר בדף → תיקון אחרי הקפיצה לפי ResizeObserver, אם יתברר שזה מפריע.
+   נכשל-פתוח: בלי הבלוק — ברירת המחדל של ה-CSS. בדיקה: window.MH_CATCV.stats()
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_CATCV__) { return; }
+  window.__MH_CATCV__ = true;
+  var stats = { version: '1.0.0', runs: 0, measured: 0, row: 0, errors: 0 };
+  var seen = {}, done = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function run() {
+    try {
+      var pg = document.querySelector('.merchant-page'); if (!pg || !done) { return; }
+      stats.runs++;
+      var vh = window.innerHeight, x = window.innerWidth / 2, fr = [0.3, 0.55, 0.8], first = pg.querySelector('.cat-section .product-slider');
+      for (var i = 0; i <= fr.length; i++) {
+        /* בראש הדף הנקודות נופלות על הראש — השורה הראשונה נמדדת ישירות (קריאה אחת, היא על המסך) */
+        var el = i < fr.length ? document.elementFromPoint(x, vh * fr[i]) : first, s = el && el.closest ? el.closest('.cat-section .product-slider') : null;
+        if (s && i === fr.length) { var q = s.getBoundingClientRect(); if (q.top >= vh || q.bottom <= 0) { continue; } }
+        if (!s || done.has(s) || !pg.contains(s) || !s.querySelector('.slider-inner-container')) { continue; }
+        var r = s.getBoundingClientRect(), cs = getComputedStyle(s);
+        var h = Math.round(r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth));
+        if (h < 100) { continue; }
+        done.add(s); stats.measured++;
+        seen[h] = (seen[h] || 0) + 1;
+        var best = 0, n = 0; for (var v in seen) { if (seen[v] > n) { n = seen[v]; best = +v; } }
+        if (best && best !== stats.row) { stats.row = best; pg.style.setProperty('--mh-cv-row', best + 'px'); }
+      }
+    } catch (e) { stats.errors++; }
+  }
+  var t = null;
+  function schedule() { clearTimeout(t); t = setTimeout(run, 300); }
+  try {
+    new MutationObserver(schedule).observe(document.documentElement, { subtree: true, childList: true });
+    document.addEventListener('scroll', schedule, { capture: true, passive: true });
+    window.addEventListener('resize', schedule);
+    schedule();
+  } catch (e) { stats.errors++; }
+  window.MH_CATCV = { version: '1.0.0', run: run, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-catcv-v1 */
+})();
+
+
 }   /* סוף השומר מטעינה כפולה (window.__MH_FOOTER__) — בראש הקובץ */

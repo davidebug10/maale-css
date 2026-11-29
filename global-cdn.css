@@ -8368,7 +8368,7 @@ html body:has(#AppBar) #MerchantSearchPage .scheme-merchant-search-header { top:
 /* mh-storesearch-v1 */
 
 /* =========================================================
-   חלק 63: חלון החנות באפליקציה — יציאה בלי החלקה | MH SheetExit v1.0.0 | 2026-10-21 (הקריסה בחיפוש של Milk)
+   חלק 63: חלון החנות באפליקציה — יציאה בלי החלקה | MH SheetExit v1.1.0 | 2026-11-29 (v1.0.0: 21.10 — הקריסה בחיפוש של Milk)
    באפליקציה החנות נפתחת כחלון (.merchant-bottom-sheet) מעל דף הבית. ביציאה ממנו — חיפוש, חזרה, תשלום —
    Hyperzod מחליקה את החלון החוצה (slide-in-left-leave-active, transform .38s) כשכל תוכן החנות עוד בפנים,
    ו-WebKit מקצה זיכרון גרפי לפי כל התוכן: ב-Milk ‏630MB → 1,050MB בחצי שנייה (נמדד, footprint) — באייפון
@@ -8380,6 +8380,19 @@ html body:has(#AppBar) #MerchantSearchPage .scheme-merchant-search-header { top:
    ========================================================= */
 html body .merchant-bottom-sheet > .v-overlay__content[class*="-leave-active"] { transition: none !important; animation: none !important; }
 html body .merchant-page .v-card__loader > .v-progress-linear:not(.v-progress-linear--active) .v-progress-linear__indeterminate { display: none !important; }
+/* v1.1.0 (28.11, הקריסה חזרה — דוד: "לחיצה על החיפוש הפנימי מקריסה את החנות", וגם לחיצה על מוצר): Milk גדלה ל-37 קטגוריות
+   ו-694 כרטיסים, ו-WebKit מחזיק את כל השורות מצוירות (כל שורה = שכבה גרפית, translateZ של Hyperzod) — באותם תנאים:
+   Milk פתוחה ~910MB (מק, צפיפות 2), לחיצה על החיפוש → שיא ~1,280MB, מוצר פתוח ~900MB. content-visibility: auto על שורת
+   הקרוסלה = הדפדפן מצייר רק שורות ליד המסך: ~790MB, שיא בחיפוש ~870MB, מוצר פתוח ~770MB (באייפון, צפיפות 3, החלק הגרפי
+   גדל פי ~2.25 — שם ההפרש גדול יותר). כלים: capture/milk-search-28.11/ (runfp2.sh + mk.py / mk-prod.py, mk-nav.py, chrome-nav.mjs).
+   על השורה ולא על הסקשן: היא כבר ברוחב המסך (margin -16px של Hyperzod) — בסקשן ה-contain: paint חתך 16px מהכרטיס המציץ.
+   רק קרוסלות (גובה אחיד) ורק בטלפון. שורה שעוד לא צוירה = גובה משוער; MH CatCV מודד אותו בדף (432 בכרום, 436 ב-WebKit).
+   שתי הקטגוריות הראשונות תמיד מצוירות: השנייה מתחת למסך הראשון, ושורה חריגה שם (Milk "אלכוהול", ‎+22px ב-WebKit) הזיזה
+   את הקפיצה הראשונה מהסרגל ב-22px. אותו זיכרון (נמדד).
+   בלי שינוי נראה: אותן נקודות במסך, הקפיצות מהסרגל ומהגיליון נוחתות כמו היום, הגלילה הצידה בשורה נשמרת. */
+@media (max-width: 959px) {
+    html body .merchant-page .cat-section:not(:nth-child(-n+2 of .cat-section)) .product-slider:has(.slider-inner-container) { content-visibility: auto !important; contain-intrinsic-size: none auto var(--mh-cv-row, 436px) !important; }
+}
 /* mh-sheetexit-v1 */
 
 /* =========================================================
