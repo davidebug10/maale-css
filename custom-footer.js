@@ -2967,7 +2967,7 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   דף תוצאות החיפוש — MH Search  |  v3.0.0 | 2026-11-04  (v1.0.0 6.9: טקסטים בלבד; v2.0.1: זמני משלוח מוסתרים; v3.0.0: הדף החדש של Hyperzod מ-3.11)
+   דף תוצאות החיפוש — MH Search  |  v3.1.0 | 2026-11-28  (v1.0.0 6.9: טקסטים בלבד; v2.0.1: זמני משלוח מוסתרים; v3.0.0: הדף החדש של Hyperzod מ-3.11)
    -------------------------------------------------------------------------
    דוד 9.10: "רטרופיט לדף תוצאות החיפוש" — חנויות קודם, ורלוונטיות חכמה (פלאפל → חנויות פלאפל, הקרובה קודם;
    חביתה → מקומות של ארוחת בוקר; איטלקי → פיצה/פסטה גם בלי המילה בשם), וגם לחנויות ומוצרים עתידיים.
@@ -2996,6 +2996,13 @@ log('פעיל');
         "לא מדורג" מוסתר (mh-unrated); תוויות נגישות בעברית. עיצוב: חלק 26ב.
      4. ניווט (בלי שינוי בעגלה): "צפה בהכל" גם למוצרים ב"הכול" (Hyperzod מציגה שם 3 קבוצות בלי דרך להמשיך); אחרי לחיצה על
         גלולה / "צפה בהכל" — הגלולות לא נשארות מתחת לראש הדביק; חיפוש חדש מתחיל מלמעלה.
+     5. v3.1.0 (28.11, מבקרי Milk): (א) "כל התוצאות" בקבוצת מנות של חנות שיש לה יותר התאמות ממה שמוצג (עד 6): is_paginated —
+        ואז Hyperzod מציגה את הקישור שלה (.search-group__more → החיפוש בחנות עם המילה). הקישור שלה מקודד את המילה פעמיים
+        (getCurrentQuery = location.search כמו שהוא → "%D7..." בשדה, 0 תוצאות), ולכן הלחיצה עוברת דרכנו עם המילה עצמה.
+        רק כשיש עוד התאמות של המילה עצמה (לא רק מושג קשור — "איטלקי" לא נמצא בחיפוש בחנות).
+        (ב) "חנויות · 3 תוצאות" בלי כרטיסים: merchant-card-basic של Hyperzod קורא getMerchantCategories.filter בלי בדיקה;
+        בכניסה ישירה לדף עסק (קישור, גוגל — בלי דף הבית) הוא null, כל כרטיס נופל בציור (Vue מצייר הערה). בדף החיפוש:
+        null → [] (כרטיסים בלי תגיות קטגוריה; דף הבית ממלא את הרשימה האמיתית כשנכנסים אליו).
    מיון/סינון בצ'יפים (sort_by/filters) → אותה רלוונטיות שלנו, ועליה הסינון והמיון (applyChips). בקשה בלי זוג (פתיחת חלון
    הסינון, "ניקוי", חיפוש חדש כשסינון פעיל) — מחושבת לבד ולא מחכה לזוג שלא יבוא. נכשל-פתוח: שגיאה / 4 שניות → המקור.
    בדיקה: MH_SEARCH.stats() · MH_SEARCH.last() · MH_SEARCH.explain('פלאפל') · capture/search-retrofit/eval.mjs · capture/search-4.11/page/snap.mjs
@@ -3004,7 +3011,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_SEARCH__) { return; }
   window.__MH_SEARCH__ = true;
-  var VERSION = '3.0.0';
+  var VERSION = '3.1.0';
   /* MH-SEARCH-CORE-START — הליבה של מנוע החיפוש: טהורה (בלי DOM ובלי רשת), כדי שאפשר לבדוק אותה גם ב-node.
      מילון כללי לעברית של אוכל — לא רשימה לפי חנות: חנויות ומוצרים חדשים נכנסים לבד (דוד 9.10). */
   var CORE = (function () {
@@ -3279,7 +3286,7 @@ log('פעיל');
   /* MH-SEARCH-CORE-END */
 
   var stats = { version: VERSION, fixes: 0, runs: 0, searches: 0, rewritten: 0, chips: 0, fallback: 0, timeouts: 0,
-                index: 'none', indexStores: 0, extraCalls: 0, idFetches: 0, why: 0, solo: 0, errors: 0 };
+                index: 'none', indexStores: 0, extraCalls: 0, idFetches: 0, why: 0, solo: 0, allLinks: 0, catsFix: 0, errors: 0 };
   var INDEX_URL = 'https://raw.githubusercontent.com/davidebug10/maale-css/search-index/search-index.json';
   var T_JOB = 4000, T_CALL = 2500;      /* תקרת זמן: אחרי זה — התשובה המקורית של Hyperzod */
   var last = null, lastBy = {};          /* התוצאה האחרונה (לבדיקות); lastBy — לפי שאילתה: חישוב ישן שמסתיים אחרי החדש לא מוחק את "למה" */
@@ -3414,14 +3421,16 @@ log('פעיל');
           var prods = [];
           g.items.forEach(function (it) { var p = prodById[it.id]; if (p && prods.length < 6 && prods.indexOf(p) < 0) { prods.push(p); } });
           if (!prods.length) { return; }
-          var o = Object.assign({}, g.r.obj); o.products = prods; o.is_paginated = false;
+          var o = Object.assign({}, g.r.obj); o.products = prods;
+          /* v3.1.0: יותר התאמות של המילה עצמה ממה שמוצג → "כל התוצאות" של Hyperzod (החיפוש בחנות, הלחיצה — click למטה) */
+          o.is_paginated = g.items.filter(function (it) { return it.lit; }).length > prods.length;
           outGroups.push(o);
         });
         var outStores = stores.map(function (r) { var o = Object.assign({}, r.obj); delete o.products; return o; });
         last = lastBy[s.q] = { q: s.q, at: Date.now(), forms: forms.map(function (f) { return f.s + (f.w < 1 ? '·' + f.w : ''); }),
           stores: stores.map(function (r) { return { id: r.id, slug: r.obj.slug, name: r.name, rel: r.rel, final: r.final, avail: r.avail,
             items: r.items.filter(function (it) { return it.lit ? it.s >= 0.6 : it.s >= 0.5; }).slice(0, 12).map(function (it) { return it.name; }) }; }),
-          groups: outGroups.map(function (o) { return { slug: o.slug, n: o.products.length }; }) };
+          groups: outGroups.map(function (o) { return { slug: o.slug, n: o.products.length, more: o.is_paginated }; }) };
         return {
           merchants: Object.assign({}, mRaw || { success: true }, { success: true, data: outStores }),
           products: Object.assign({}, pRaw || { success: true }, { success: true, data: outGroups })
@@ -3586,12 +3595,22 @@ log('פעיל');
     return { names: it.items.slice(0, 2).join(' · '), more: n > 2 ? ' · ועוד ' + (n - 2) : '' };
   }
   function attr(el, a, v) { if (el && el.getAttribute(a) !== v) { el.setAttribute(a, v); } }
+  /* "כל התוצאות" של קבוצת מנות → החיפוש בחנות (Hyperzod: merchant-search, הדף קורא את q בעצמו) */
+  function moreTo(a, q) {
+    var m = /\/m\/([^/]+)\/([^/?#]+)\/search/.exec(a.getAttribute('href') || '');
+    try { return m ? { name: 'merchant-search', params: { slug: decodeURIComponent(m[1]), id: m[2] }, query: { q: q } } : null; } catch (e) { return null; }
+  }
   var lastQ = null;
   function sync() {
     var main = document.getElementById('MultiVendorSearch');
     if (!main) { comp = null; lastQ = null; return; }
     stats.runs++;
+    /* v3.1.0 (5ב): בלי דף הבית getMerchantCategories = null וכרטיסי החנויות של Hyperzod נופלים בציור */
+    var st = store(); if (st && st.getters && st.getters.getMerchantCategories == null) { st.commit('setMerchantCategories', []); stats.catsFix++; }
     var p = searchComp();
+    /* v3.1.0 (5א): הכתובת של "כל התוצאות" — עם המילה עצמה (פתיחה בלשונית חדשה); הלחיצה — ב-click למטה */
+    var R = app() && app().$router, q0 = p ? String(p.searchedText || '').trim() : '', mores = main.querySelectorAll('.search-group__more');
+    for (var mi = 0; R && q0 && mi < mores.length; mi++) { var to = moreTo(mores[mi], q0); if (to) { attr(mores[mi], 'href', R.resolve(to).href); } }
     /* שורת המידע של קבוצה (הזמן מוסתר ב-CSS; "קילומטר"), המונים, "אין תוצאות", המרחק בכרטיס חנות, צ'יפ הדירוג */
     var texts = main.querySelectorAll('.search-group__meta, .search-result-count, .scheme-global-search-results h6, #merchantDistance, .scheme-global-search-filter .tw-truncate');
     for (var i = 0; i < texts.length; i++) { walk(texts[i]); }
@@ -3673,6 +3692,15 @@ log('פעיל');
         } catch (x) {}
       }, 80);
     }, true);
+    /* v3.1.0 (5א): "כל התוצאות" — הקישור של Hyperzod מקודד את המילה פעמיים; כאן אותו יעד עם המילה עצמה */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('#MultiVendorSearch .search-group__more');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) { return; }
+      var c = searchComp(), q = c ? String(c.searchedText || '').trim() : '', to = q && moreTo(a, q), R = app() && app().$router;
+      if (!to || !R) { return; }                                             /* נכשל-פתוח: הקישור של Hyperzod */
+      e.preventDefault(); e.stopPropagation(); stats.allLinks++;
+      R.push(to).catch(function () {});
+    }, true);
     /* האינדקס (~25KB) נטען בזמן מת, כדי שהחיפוש הראשון לא יחכה לו */
     setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { loadIndex(); }); }, 2500);
   } catch (e) { console.warn('[MH Search] disabled:', e); }
@@ -3695,7 +3723,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   אופציות בפופאפ המוצר — MH Options  |  v1.2.0 | 2026-11-17 (v1.0.0: 7.9; v1.1.0: 5.11)
+   אופציות בפופאפ המוצר — MH Options  |  v1.3.0 | 2026-11-28 (v1.0.0: 7.9; v1.1.0: 5.11; v1.2.0: 17.11)
    מסמן mh-opt-on על שורת אופציה (.v-list-item) שהרדיו/צ'קבוקס שלה מסומן. הסיבה: Safari ב-iOS לא
    מרענן :has(input:checked) כש-Vue מחליף את הבחירה — המסגרת האדומה נשארה על אופציה אחת והנקודה
    על אחרת. ה-CSS (חלק 22ט ב-global-cdn.css) נשען על המחלקה הזאת ועל .v-selection-control--dirty.
@@ -3706,14 +3734,82 @@ log('פעיל');
    לא input:checked. Hyperzod שמה @click.prevent על העיגול: Vue מסמן את החדשה בזמן הלחיצה, ואחרי שהלחיצה "בוטלה" הדפדפן
    מחזיר את ה-checked לאפשרות הקודמת — אחרי נגיעה בעיגול הקודמת נשארה אדומה ליד החדשה (בעגלה — רק החדשה), ובצ'קבוקס
    תוספת שבוטלה נשארה מסומנת. המחלקה של Vuetify = הבחירה של Hyperzod = מה שנכנס לעגלה (כמו ב-MH OptLimit).
+   v1.3.0 (28.11, maale-ops — המבקרים של מילק):
+     - מוצר במשקל (המוסכמה של maale-ops: בתיאור "המחיר לק״ג…"): בקבוצת חובה של בחירה אחת בשם "משקל"/"כמות" Hyperzod כותבת
+       תוספת ("1 ק״ג +₪6.45", ובאפשרות הבסיס כלום). כאן — המחיר הסופי של כל אפשרות, באותו חישוב כמו הכפתור
+       (sharedUpdatePrice: אפשרות×כמות + מחיר×כמות, toFixed(2); כאן כמות 1). תצוגה בלבד: data-mh-total על עמודת הטקסט, הטקסט ב-CSS
+       (חלק 22ט §9). האפשרות לפי השם שלה בנתוני המוצר (state.Product.addItem), לא לפי מיקום.
+     - קבוצה של 11–15 אפשרויות: Hyperzod מציגה 10 ומקפלת את השאר מאחורי "להראות יותר" (filterList = slice(0,10)) — במילק 3 פעמים
+       באותו חלון ("מבצע 3 שוקולדים"). כאן: לחיצה אחת על הכפתור של Hyperzod עצמה, ורק כשכל האפשרויות על המסך — data-mh-allopts מסתיר
+       אותו (CSS). מעל 15 — כמו היום. לא בחלון של פיצה (רבעים/חצאים — לגלגל יש פתיחה משלו, ושתי לחיצות היו מקפלות בחזרה).
+     - בחירה מראש של משקל הבסיס — שינוי התנהגות בצ'ק-אאוט, דוד אישר 29.11 ("מאשר הכל"): PRESELECT=true. Hyperzod עצמה מסמנת מראש אפשרות
+       עם selected=true (RadioList.created) — על setAddItem של מוצר במשקל, אפשרות הבסיס (הראשונה, מחיר 0) מקבלת selected=true.
+       ובקבוצת משקל נגיעה באפשרות שכבר נבחרה לא מבטלת אותה (keep): ב-Hyperzod נגיעה שנייה מבטלת (RadioList.select: selected===e →
+       null) — עם הבחירה מראש, הנגיעה הטבעית הראשונה על "500 גרם" ביטלה אותה ו"הוספה" נעצרה על שדה חובה (נמצא בבדיקה 29.11).
+       עריכת פריט מהעגלה: Hyperzod מסמנת את מה שנבחר (selected=true) — הבחירה מראש לא נכנסת, ואם הדגל שלנו נשאר על הבסיס,
+       האחרונה ברשימה גוברת ב-created (הבסיס תמיד ראשון).
    נכשל-פתוח: בלי הבלוק הזה ה-CSS עדיין עובד לפי המחלקה של Vuetify. בדיקה: window.MH_OPTIONS.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_OPTIONS__) { return; }
   window.__MH_OPTIONS__ = true;
-  var VERSION = '1.2.0';
-  var stats = { version: VERSION, syncs: 0, marked: 0, split: 0 };
+  var VERSION = '1.3.0';
+  var PRESELECT = true;   /* דוד אישר 29.11 — מה נבחר אוטומטית בצ'ק-אאוט; false = כמו לפני */
+  var MAX_ALL = 15, WEIGHT = /המחיר לק״ג/, WGROUP = /^(משקל|כמות)$/, PIZZA = /\((הכל|הכול|חצי|רבע)/;
+  var stats = { version: VERSION, syncs: 0, marked: 0, split: 0, totals: 0, expanded: 0, preselected: 0, kept: 0, errors: 0 };
+  function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
+  function isWeightGroup(it, g) {
+    return !!(it && g && WEIGHT.test(it.description || '') && g.selection_type === 'single' && g.is_required && WGROUP.test(String(g.option_name || '').trim()));
+  }
+  function attr(el, a, v) { if (v) { if (el.getAttribute(a) !== v) { el.setAttribute(a, v); return 1; } } else if (el.hasAttribute(a)) { el.removeAttribute(a); } return 0; }
+  /* v1.3.0: המחיר הסופי בקבוצת משקל + פתיחת קבוצה של 11–15 */
+  function extras() {
+    var st = store(), it = st && st.state.Product && st.state.Product.addItem, groups = (it && it.product_options) || [];
+    var pizza = groups.some(function (g) { return (g.options || []).some(function (o) { return PIZZA.test(o.name || ''); }); });
+    var hs = document.querySelectorAll('.product-popup .addon-heading');
+    for (var i = 0; i < hs.length; i++) {
+      var root = hs[i].parentElement, h2 = hs[i].querySelector('h2'), t = h2 && h2.firstChild;
+      var name = t && t.nodeType === 3 ? t.nodeValue.trim() : '';
+      var g = null;
+      for (var k = 0; k < groups.length; k++) { if (String(groups[k].option_name || '').trim() === name) { g = groups[k]; break; } }
+      var card = root.querySelector(':scope > .scheme-product-options-card');
+      if (!card) { continue; }
+      var wg = isWeightGroup(it, g), cols = card.querySelectorAll('.v-list-item .tw-w-full');
+      for (var c = 0; c < cols.length; c++) {
+        var ti = cols[c].querySelector('.v-list-item-title'), o = null;
+        for (var j = 0; wg && ti && j < g.options.length; j++) { if (String(g.options[j].name || '').trim() === ti.textContent.trim()) { o = g.options[j]; break; } }
+        /* כמו Hyperzod: אפשרות + מחיר (באותו סדר — חיבור של שברים) */
+        stats.totals += attr(cols[c], 'data-mh-total', o ? '₪' + ((+o.price_sell || 0) + (+it.price || 0)).toFixed(2) : '');
+      }
+      var btn = card.querySelector('button.text-primary.tw-ms-3'), n = g && g.options ? g.options.length : 0;
+      var rows = card.querySelectorAll('.v-list-item').length, sig = (it && it._id) + '|' + name;
+      if (btn && !pizza && n > 10 && n <= MAX_ALL && rows === 10 && root.__mhAll !== sig) { root.__mhAll = sig; btn.click(); stats.expanded++; }
+      attr(root, 'data-mh-allopts', root.__mhAll === sig && rows >= n && n > 10 ? '1' : '');   /* הכפתור נעלם רק כשכל האפשרויות על המסך */
+    }
+  }
+  function hook() {
+    var st = store();
+    if (!st || typeof st.subscribe !== 'function') { return false; }
+    if (st.__mhOptPre) { return true; }
+    st.__mhOptPre = true;
+    st.subscribe(function (m) {
+      try {
+        var p = m && /(^|\/)setAddItem$/.test(m.type || '') && m.payload;
+        if (!p || typeof p !== 'object') { return; }
+        (p.product_options || []).forEach(function (g) {
+          var b = isWeightGroup(p, g) && g.options && g.options[0];
+          if (b && !(+b.price_sell) && !g.options.some(function (x) { return x.selected; })) { b.selected = true; stats.preselected++; }
+        });
+      } catch (e) { stats.errors++; }
+    });
+    return true;
+  }
+  /* קבוצת משקל (השורות עם data-mh-total): נגיעה בשורה שכבר נבחרה — לא מגיעה ל-Hyperzod (שהייתה מבטלת אותה) */
+  function keep(e) {
+    var row = e.target && e.target.closest ? e.target.closest('.product-popup .scheme-product-options-card .v-list-item') : null;
+    if (row && row.querySelector('.tw-w-full[data-mh-total]') && row.querySelector('.v-selection-control--dirty')) { e.stopPropagation(); e.preventDefault(); stats.kept++; }
+  }
   function split() {
     var ts = document.querySelectorAll('.scheme-product-options-card .simple-slider .v-list-item-title');
     for (var i = 0; i < ts.length; i++) {
@@ -3731,6 +3827,7 @@ log('פעיל');
   }
   function sync() {
     try { split(); } catch (e) { /* נכשל-פתוח: השם המלא נשאר */ }
+    try { extras(); } catch (e) { stats.errors++; }
     var rows = document.querySelectorAll('.product-popup .scheme-product-options-card .v-list-item, .scheme-product-options-card .simple-slider .v-list-item');
     var n = 0;
     for (var i = 0; i < rows.length; i++) {
@@ -3752,10 +3849,77 @@ log('פעיל');
     document.addEventListener('change', schedule, true);
     document.addEventListener('click', schedule, true);
     schedule();
+    if (PRESELECT) { var tries = 0, iv = setInterval(function () { if (hook() || ++tries > 300) { clearInterval(iv); } }, 200); }   /* האפליקציה עולה אחרי הקוד — עד דקה (כמו MH Refetch) */
+    if (PRESELECT) { document.addEventListener('click', keep, true); }
   } catch (e) { console.warn('[MH Options] disabled:', e); }
   window.MH_OPTIONS = { version: VERSION, sync: sync, stats: function () { return Object.assign({}, stats); } };
 })();
 /* mh-options-v1 */
+
+/* ============================================================
+   מידע בכרטיס מוצר — MH CardInfo  |  v1.0.0 | 2026-11-28 (maale-ops — המבקרים של מילק)
+   מסמן כרטיסי מוצר (קרוסלה, גריד, כל החנויות) במאפייני data-* בלבד; הטקסט והמראה ב-CSS (חלק 40 MH Cards v1.1.0). הכול מה-DOM של
+   הכרטיס עצמו (תיאור, תג, שם, תמונה) — בלי רשימה לפי חנות או מוצר:
+     - בלי תמונה: Hyperzod מציירת אייקון אפור עם קו חוצה (productCardPlaceholder-*.svg) — נראה כמו תמונה שבורה.
+       data-mh-noimg = שם המוצר על ה-.v-img → אריח רך עם השם, כמו האריח של דף החיפוש.
+     - מוצר במשקל (המוסכמה של maale-ops: בתיאור "המחיר לק״ג…"): data-mh-unit על המחיר — "ל-500 גרם" (מ"המחיר המוצג הוא ל-…"),
+       או "ליחידה" (יחידה שוקלת… / כרוב שלם). ponytail: קריאת הניסוח של התיאור — ניסוח אחר = בלי יחידה (לא יחידה שגויה);
+       אם יתברר שזה שביר: יחידה מהקבוצה "משקל" (getById לכל כרטיס — כבד, 429) או שדה יחידה כש-Hyperzod תציג אותו.
+     - התג "שינוי תוספות" (חבילת השפה, common.customize — כללי לכל האתר): data-mh-tag — "בחירת משקל" / "בחירת כמות" במוצר במשקל,
+       "בחירת סוגים" במבצע שילוב (התיאור מתחיל ב"אפשר לשלב סוגים"). כל השאר — התג של Hyperzod.
+   נכשל-פתוח. בדיקה: window.MH_CARDINFO.stats()
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_CARDINFO__) { return; }
+  window.__MH_CARDINFO__ = true;
+  var VERSION = '1.0.0';
+  var WEIGHT = /המחיר לק״ג/, PH = /productCardPlaceholder/;
+  var stats = { version: VERSION, syncs: 0, noimg: 0, unit: 0, tag: 0, errors: 0 };
+  function unitOf(d) {
+    var m = /המחיר המוצג הוא ל-?\s*(\d+(?:[.,]\d+)?\s*(?:גרם|ק״ג|ק"ג))/.exec(d);
+    if (m) { return 'ל-' + m[1].replace(/\s+/g, ' '); }
+    return /יחידה שוקלת|שלם|שלמה/.test(d) ? 'ליחידה' : '';
+  }
+  function tagOf(d) {
+    if (WEIGHT.test(d)) { return /יחידה שוקלת/.test(d) ? 'בחירת כמות' : 'בחירת משקל'; }
+    return /^\s*אפשר לשלב סוגים/.test(d) ? 'בחירת סוגים' : '';
+  }
+  function attr(el, a, v, seen) {
+    if (!el) { return 0; }
+    if (v) { seen.push(el); if (el.getAttribute(a) !== v) { el.setAttribute(a, v); return 1; } }
+    else if (el.hasAttribute(a)) { el.removeAttribute(a); }
+    return 0;
+  }
+  function sync() {
+    stats.syncs++;
+    var seen = [], ds = document.querySelectorAll('.v-card .product-description');
+    for (var i = 0; i < ds.length; i++) {
+      var card = ds[i].closest('.v-card');
+      /* רק כרטיס של מוצר אחד — לא מיכל של כמה מוצרים (אז ה-.product-price הראשון שייך למוצר אחר) */
+      if (!card || card.closest('.product-popup') || card.querySelectorAll('.product-price').length !== 1) { continue; }
+      var d = ds[i].textContent || '';
+      stats.unit += attr(card.querySelector('.product-price'), 'data-mh-unit', WEIGHT.test(d) ? unitOf(d) : '', seen);
+      stats.tag += attr(card.querySelector('.product-customizable-tag'), 'data-mh-tag', tagOf(d), seen);
+    }
+    var vs = document.querySelectorAll('.product-image-frame > .v-img');
+    for (var k = 0; k < vs.length; k++) {
+      var img = vs[k].querySelector('img.v-img__img'), c = vs[k].closest('.v-card'), nms = c ? c.querySelectorAll('.product-name') : [], nm = nms.length === 1 && nms[0];
+      stats.noimg += attr(vs[k], 'data-mh-noimg', img && nm && PH.test(img.getAttribute('src') || '') ? nm.textContent.trim() : '', seen);
+    }
+    /* כרטיס ש-Vue החליף לו תוכן בלי תיאור — לא להשאיר סימון ישן */
+    var old = document.querySelectorAll('[data-mh-unit], [data-mh-tag]');
+    for (var j = 0; j < old.length; j++) { if (seen.indexOf(old[j]) === -1) { old[j].removeAttribute('data-mh-unit'); old[j].removeAttribute('data-mh-tag'); } }
+  }
+  var pending = false;
+  function schedule() { if (pending) { return; } pending = true; setTimeout(function () { pending = false; try { sync(); } catch (e) { stats.errors++; } }, 150); }
+  try {
+    new MutationObserver(schedule).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+    schedule();
+  } catch (e) { console.warn('[MH CardInfo] disabled:', e); }
+  window.MH_CARDINFO = { version: VERSION, sync: sync, unitOf: unitOf, tagOf: tagOf, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-cardinfo-v1 */
+})();
 
 /* ============================================================
    מגבלת בחירה בקבוצת תוספות — MH OptLimit  |  v1.1.0 | 2026-10-05 (v1.0.0: 23.9)
@@ -4000,7 +4164,9 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מפת הקטגוריות בדף העסק — MH CatMap  |  v1.1.2 | 2026-09-09
+   מפת הקטגוריות בדף העסק — MH CatMap  |  v1.2.0 | 2026-11-28 (v1.1.2: 9.9)
+   v1.2.0 (מבקרי Milk, 37 קטגוריות): על הכפתור "קטגוריות" במקום מספר ("☰ 37" לא אמר כלום ללקוח),
+   והגיליון הוא רשת של 2 טורים בלי המספור הרץ (CSS חלק 38) — 37 קטגוריות בכמסך וחצי במקום 3+.
    הבעיה: בחנות עם הרבה קטגוריות (גואה 15, מחניודה 14) סרגל הגלולות האופקי
    ארוך פי 4.9 מרוחב המסך — כ-7 החלקות אצבע כדי להגיע לקטגוריה האחרונה.
    הפתרון: כפתור צמוד לקצה הסרגל שפותח רשימה אנכית של כל הקטגוריות.
@@ -4017,7 +4183,7 @@ log('פעיל');
   if (window.__MH_CATMAP__) { return; }
   window.__MH_CATMAP__ = true;
 
-  var VERSION = '1.1.2';
+  var VERSION = '1.2.0';
   var MIN_CATS = 8;                 /* מתחת לזה הסרגל האופקי נוח ממילא */
   var BTN_ID = 'mh-catmap-btn';
   var SHEET_ID = 'mh-catmap';
@@ -4050,7 +4216,6 @@ log('פעיל');
       '<div class="mh-cm-rows" role="list">';
     for (var i = 0; i < ls.length; i++) {
       html += '<button type="button" class="mh-cm-row" role="listitem" data-i="' + i + '">' +
-        '<span class="mh-cm-n">' + (i + 1) + '</span>' +
         '<span class="mh-cm-t"></span></button>';
     }
     html += '</div></div>';
@@ -4184,12 +4349,10 @@ log('פעיל');
       btn.setAttribute('aria-label', 'כל הקטגוריות');
       btn.setAttribute('aria-haspopup', 'dialog');
       btn.setAttribute('aria-expanded', 'false');
-      btn.innerHTML = '<span class="mh-cm-bars"><i></i><i></i><i></i></span><span class="mh-cm-num"></span>';
+      btn.innerHTML = '<span class="mh-cm-bars"><i></i><i></i><i></i></span><span class="mh-cm-lbl">קטגוריות</span>';
       btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
       nav.appendChild(btn);
     }
-    var num = btn.querySelector('.mh-cm-num');
-    if (num && num.textContent !== String(ls.length)) { num.textContent = String(ls.length); }
     nav.classList.add('mh-cm-has');
     return true;
   }
@@ -4353,35 +4516,47 @@ log('פעיל');
 })();
 
 /* ============================================================
-   "הצג עוד" בקטגוריה חתוכה בדף העסק — MH ShowMore  |  v1.0.1 | 2026-09-10
-   הבעיה (סקר 11 חנויות, 10.9): Hyperzod מביאה עד 20 מוצרים לקטגוריה ומסמנת
-   is_paginated, אבל החנות לא קוראת את הדגל ואין שום דרך לראות את השאר —
-   14 קטגוריות ב-4 חנויות, 230 מוצרים מוסתרים (בגואה "סיגריות" 20 מתוך 65).
-   הפתרון: כפתור "הצג עוד" בתחתית כל קטגוריה מסומנת. לחיצה מביאה את הדף הבא
-   מ-Search.getProductsByCategory ודוחפת את המוצרים ל-category_products של
-   הקטגוריה ב-store — Vue מצייר אותם באותו רכיב כרטיס, ולכן הם זהים לחלוטין
-   ל-20 הראשונים (אומת: אותן מחלקות, רוחב, רדיוס, גופנים). כשאין דף הבא —
-   הכפתור נעלם. קרוסלה (view_type=card) היא גלילה טבעית (.slider-inner-container,
-   לא Swiper) — הסליידים החדשים נגישים מיד; אם יימצא Swiper, קוראים update().
-   נכשל-פתוח: בלי הרכיב/ה-store — אין כפתורים, הדף כפי שהיה.
-   בדיקה: window.MH_SHOWMORE.stats()
+   "עוד מוצרים" בסוף השורה בקטגוריה חתוכה — MH ShowMore  |  v2.0.0 | 2026-11-29 (v1.1.0: 28.11, v1.0.1: 10.9)
+   הבעיה (10.9): Hyperzod מביאה עד 20 מוצרים לקטגוריה ומסמנת is_paginated (דגל מדויק), ואין דרך לראות את השאר.
+   v1.x: כפתור "הצג עוד מוצרים" מתחת לשורה. דוד 29.11: מבלבל — חושבים שיש עוד מוצרים למטה, לא לצד.
+   v2.0.0: אריח "עוד N מוצרים" כפריט האחרון בתוך השורה (אחרי הכרטיס האחרון, בגודל תמונת כרטיס). לחיצה → 20 הבאים
+     מ-Search.getProductsByCategory נדחפים ל-category_products ב-store (Vue מצייר אותם באותו רכיב כרטיס), נכנסים לפני
+     האריח, והאריח זז לסוף. המבט לא קופץ: ב-RTL השורה מעוגנת בהתחלה (ימין) והתוכן גדל שמאלה — הכרטיס החדש הראשון
+     נוחת בדיוק איפה שהאריח היה; overflow-anchor: none על האריח, שהדפדפן לא "ירדוף" אחריו. הכל נטען → האריח יורד.
+     בגריד (מיני 06) — אותו אריח כתא האחרון. "צפה בהכל" של Hyperzod (דף של 20 בלבד) מוסתר בקטגוריה עם אריח (mh-has-more).
+   N = total פחות מה שנטען. ב-getProductsByCategory אין total; searchMerchantProducts (החיפוש בחנות, אותו שרת) עם page 999
+     מחזיר רשימה ריקה + total — אומת 28.11 מול ספירה מלאה ב-14 קטגוריות של Milk. הבקשה נשלחת כשהאריח נכנס למסך בפעם
+     הראשונה (IntersectionObserver) — רק בשורות שהלקוח הגיע לסופן: ל-API יש מגבלת קצב (429 אחרי ~60 בקשות בדקה).
+   Vue: האריח יושב ב-.slider-inner-container — מיכל ה-v-for. Vue מכניס פריטים חדשים לפני העוגן של הרשימה (צומת טקסט
+     ריק), והאריח אחרי כל העוגנים — נשאר אחרון (נבדק, test.mjs). ליתר ביטחון כל sync מחזיר אותו לסוף אם משהו נכנס אחריו.
+   רוחב האריח = רוחב כרטיס: --mh-card-w על .merchant-page, נמדד מהכרטיס הראשון בדף (הקטגוריות הראשונות תמיד מצוירות —
+     חלק 63), גם בכרטיסים הקטנים. גובה = רוחב (ריבוע כמו תמונת הכרטיס) — לא משנה את גובה השורה (MH CatCV מודד אותו).
+   מצב לכל קטגוריה נגזר מהנתונים: הדף הבא = ceil(נטענו/20)+1; "הכל נטען" = WeakSet על אובייקט הקטגוריה — תפריט חדש
+     (חזרה לחנות) = אובייקט חדש, והאריח חוזר (ב-v1 מפה לפי id השאירה "נגמר"/דף 6 גם אחרי שהתפריט נטען מחדש).
+   data-mh-big (קטלוג גדול → כרטיסים קטנים, חלק 40): 8+ קטגוריות חתוכות; נקבע סינכרונית בתוך ה-MutationObserver (מיקרו-משימה,
+     לפני הציור) — ב-sync מושהה נמדדו 12 פריימים של כרטיסים גדולים. תפריט של חנות אחרת (מעבר בין חנויות) = בלי דגל.
+   נכשל-פתוח: בלי הרכיב/ה-store — אין אריחים, הדף כפי שהיה. בדיקה: window.MH_SHOWMORE.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_SHOWMORE__) { return; }
   window.__MH_SHOWMORE__ = true;
 
-  var VERSION = '1.0.1';
+  var VERSION = '2.0.0';
   var PAGE = 20;
-  var CLS = 'mh-more';
-  var stats = { version: VERSION, buttons: 0, clicks: 0, loaded: 0, finished: 0, errors: 0 };
-  var pages = {};      /* catId → הדף האחרון שנטען */
-  var inflight = {};
-  var done = {};       /* catId → אין עוד דפים; לא בונים כפתור מחדש */
+  var CLS = 'mh-more-tile';
+  var BIG = 8;         /* קטגוריות חתוכות מכאן ומעלה = קטלוג גדול (28.11: Milk 32, מיני 06 9, גואה 5, מחניודה 4) */
+  var ICON = '<span class="mh-mt-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></span>';
+  var stats = { version: VERSION, tiles: 0, clicks: 0, loaded: 0, finished: 0, totals: 0, reappended: 0, big: false, errors: 0 };
+  var inflight = {};   /* catId → בקשה בדרך */
+  var totals = {};     /* catId → total (0 = נשאל, עוד אין תשובה) */
+  var done = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var io = null;
 
   function app() { var el = document.getElementById('app'); return el && el.__vue_app__ ? el : null; }
   function store() { try { return app().__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
   function cats() { try { var a = store().state.Merchant.categoryProducts; return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function liveCat(id, fallback) { return cats().filter(function (c) { return c._id === id; })[0] || fallback; }
   function comp() {
     var el = app(); if (!el || !el._vnode) { return null; }
     var found = null;
@@ -4393,30 +4568,80 @@ log('פעיל');
       if (Array.isArray(v.children)) { for (var i = 0; i < v.children.length && !found; i++) { walkV(v.children[i], d + 1); } } }
     walkV(el._vnode, 0); return found;
   }
-  /* is_paginated הוא דגל מדויק של Hyperzod: בסקר 11 החנויות הוא true בדיוק ב-14 הקטגוריות
-     שיש בהן יותר מ-20, ו-false בקטגוריות של בדיוק 20 (נוזלים לאידוי, פיצוחים). */
+  function loc(p) { try { return p.getActiveLocale ? p.getActiveLocale().locale : 'he'; } catch (e) { return 'he'; } }
   function needsMore(cat) { return !!cat.is_paginated; }
+  function count(cat) { return (cat.category_products || []).length; }
+  /* מיכל ה-v-for של הקטגוריה: קרוסלה או גריד */
+  function box(sec) { return sec.querySelector('.slider-inner-container') || sec.querySelector('.product-cards.merchant-grid-view'); }
+  function tileOf(b) { for (var c = b.lastElementChild; c; c = c.previousElementSibling) { if (c.classList.contains(CLS)) { return c; } } return null; }
+
   function label(cat) {
-    var n = (cat.category_products || []).length;
-    return '<span class="' + CLS + '-t">הצג עוד מוצרים</span><span class="' + CLS + '-n">מציג ' + n + '</span>';
+    var t = totals[cat._id], left = t ? t - count(cat) : 0;
+    return left > 1 ? 'עוד ' + left + ' מוצרים' : left === 1 ? 'עוד מוצר אחד' : 'הצג עוד מוצרים';
+  }
+  function paint(tile, cat) { var el = tile.querySelector('.mh-mt-t'), s = label(cat); if (el && el.textContent !== s) { el.textContent = s; } }
+  function keepLast(tile) { var b = tile.parentNode; if (b && b.lastElementChild !== tile) { b.appendChild(tile); stats.reappended++; } }
+  function finish(cat, tile) { if (done) { done.add(cat); } stats.finished++; if (tile && tile.parentNode) { tile.parentNode.removeChild(tile); } }
+
+  /* קטלוג גדול → כרטיסים קטנים (CSS חלק 40). זול (ספירת is_paginated ב-≤40 קטגוריות) — לכן רץ בכל קריאה של
+     ה-MutationObserver עצמו, לפני הציור, ולא ב-sync המושהה */
+  function flag() {
+    var pg = document.querySelector('.merchant-page'); if (!pg) { return; }
+    /* במעבר בין חנויות Vue ממחזר את אותו .merchant-page (רק ה-id מתחלף), וה-store מחזיק עוד ~0.5 שנ' את התפריט
+       של החנות הקודמת — תפריט של חנות אחרת (merchant_id ≠ id של הדף) = בלי דגל */
+    var list = cats(), p0 = null;
+    for (var i = 0; i < list.length && !p0; i++) { p0 = (list[i].category_products || [])[0] || null; }
+    /* באפליקציה החנות היא חלון מעל דף הבית: id="merchant" — אז ה-id מה-store (getMerchantInView, נקבע בפתיחת החלון) */
+    var pid = pg.id;
+    if (!/^[0-9a-f]{24}$/.test(pid)) { try { pid = (store().getters.getMerchantInView || {})._id || ''; } catch (e) { pid = ''; } }
+    var mine = !p0 || !p0.merchant_id || !pid || p0.merchant_id === pid;
+    var big = mine && list.filter(needsMore).length >= BIG; stats.big = big;
+    if (big !== pg.hasAttribute('data-mh-big')) { if (big) { pg.setAttribute('data-mh-big', ''); } else { pg.removeAttribute('data-mh-big'); } pg.removeAttribute('data-mh-w'); }
+  }
+  /* רוחב האריח בקרוסלה = רוחב כרטיס (בגריד האריח הוא תא — לא צריך). נמדד פעם אחת לכל דף/גודל/מצב דגל */
+  function width() {
+    var pg = document.querySelector('.merchant-page'); if (!pg || pg.getAttribute('data-mh-w') === String(window.innerWidth)) { return; }
+    var c = pg.querySelector('.product-card-slider'); if (!c) { return; }
+    var w = Math.round(c.getBoundingClientRect().width); if (w < 60) { return; }
+    pg.style.setProperty('--mh-card-w', w + 'px'); pg.setAttribute('data-mh-w', String(window.innerWidth));
   }
 
-  function loadNext(cat, btn) {
+  /* total: פעם אחת לקטגוריה, כשהאריח נראה לראשונה (או בלחיצה, אם לפני כן) */
+  function askTotal(id) {
+    if (id in totals) { return; }
+    var p = comp(); if (!p) { return; }
+    totals[id] = 0;
+    try {
+      Promise.resolve(p.apiRequest('Search', 'searchMerchantProducts', { merchant_id: p.merchantId, category_ids: [id], product_labels: [], page: 999, locale: loc(p) })).then(function (r) {
+        var t = r && r.data && r.data.data && r.data.data.total;
+        if (typeof t !== 'number' || t <= 0) { return; }
+        totals[id] = t; stats.totals++;
+        var sec = document.getElementById('cat_' + id), b = sec && box(sec), tile = b && tileOf(b), cat = liveCat(id, null);
+        if (tile && cat && !inflight[id]) { if (count(cat) >= t) { finish(cat, tile); } else { paint(tile, cat); } }
+      }, function () {});
+    } catch (e) {}
+  }
+  function watch(tile, id) {
+    if (typeof IntersectionObserver !== 'function') { return; }   /* בלי IO: בלי מספר ("הצג עוד מוצרים") — לא 32 בקשות בבת אחת */
+    if (!io) { io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); askTotal(e.target.getAttribute('data-cat')); } }); }, { threshold: 0.2 }); }
+    io.observe(tile);
+  }
+
+  function loadNext(cat, tile) {
     var id = cat._id;
-    if (inflight[id]) { return; }
+    if (inflight[id] || (done && done.has(cat))) { return; }
     var p = comp(); if (!p) { return; }
     inflight[id] = true; stats.clicks++;
-    btn.classList.add('is-loading'); btn.disabled = true;
-    var next = (pages[id] || 1) + 1;
+    tile.classList.add('is-loading'); tile.disabled = true;
+    askTotal(id);
     var req;
-    try { req = p.apiRequest('Search', 'getProductsByCategory', { product_category_id: id, merchant_id: p.merchantId, locale: (p.getActiveLocale ? p.getActiveLocale().locale : 'he'), page: next }); }
+    try { req = p.apiRequest('Search', 'getProductsByCategory', { product_category_id: id, merchant_id: p.merchantId, locale: loc(p), page: Math.ceil(count(cat) / PAGE) + 1 }); }
     catch (e) { req = Promise.reject(e); }
     Promise.resolve(req).then(function (r) {
       var pr = r && r.data && r.data.data && r.data.data.products;
       var list = pr && Array.isArray(pr.data) ? pr.data : [];
-      pages[id] = next;
       /* דחיפה ל-store: אותו אובייקט ריאקטיבי שממנו Vue מצייר את הכרטיסים */
-      var live = cats().filter(function (c) { return c._id === id; })[0] || cat;
+      var live = liveCat(id, cat);
       var have = {}; (live.category_products || []).forEach(function (x) { if (x && x._id) { have[x._id] = 1; } });
       var added = 0;
       list.forEach(function (x) {
@@ -4425,49 +4650,51 @@ log('פעיל');
         live.category_products.push(x); added++;
       });
       stats.loaded += added;
-      var more = !!(pr && pr.next_page_url) && list.length > 0;
       setTimeout(function () {
-        try { var sec = document.getElementById('cat_' + id); var sw = sec && sec.querySelector('.swiper'); if (sw && sw.swiper && sw.swiper.update) { sw.swiper.update(); } } catch (e) {}
         try { if (typeof p.scrollSpy === 'function') { p.scrollSpy(); } } catch (e) {}
-        btn.classList.remove('is-loading'); btn.disabled = false;
-        if (more) { btn.innerHTML = label(live); }
-        else { stats.finished++; done[id] = true; btn.classList.add('is-done'); btn.innerHTML = '<span class="' + CLS + '-t">זה הכל · ' + (live.category_products || []).length + ' מוצרים</span>'; btn.disabled = true; setTimeout(function () { if (btn.parentNode) { btn.parentNode.removeChild(btn); } }, 1800); }
         inflight[id] = false;
+        tile.classList.remove('is-loading'); tile.disabled = false;
+        /* אין דף הבא / הכל נטען / לא נוסף כלום (רק כפילויות — אחרת אותו דף שוב ושוב) → האריח יורד */
+        if (!(pr && pr.next_page_url) || !added || (totals[id] && count(live) >= totals[id])) { finish(live, tile); }
+        else { paint(tile, live); keepLast(tile); }
       }, 120);
     }).catch(function (e) {
       stats.errors++; inflight[id] = false;
-      btn.classList.remove('is-loading'); btn.disabled = false;
+      tile.classList.remove('is-loading'); tile.disabled = false;
       try { console.warn('[MH ShowMore]', e); } catch (e2) {}
     });
   }
 
   function sync() {
-    var list = cats(); if (!list.length) { return; }
-    var host = document.getElementById('merchant-content'); if (!host) { return; }
+    var list = cats(); if (!list.length || !document.getElementById('merchant-content')) { return; }
+    width();
     list.forEach(function (cat) {
-      var id = cat._id; if (!id) { return; }
-      var sec = document.getElementById('cat_' + id); if (!sec) { return; }
-      var inner = sec.querySelector('.special-listing-inner') || sec;
-      var btn = inner.querySelector('button.' + CLS);
-      if (done[id] || !needsMore(cat)) { return; }
-      if (!btn) {
-        btn = document.createElement('button');
-        btn.type = 'button'; btn.className = CLS;
-        btn.setAttribute('aria-label', 'הצג עוד מוצרים בקטגוריה ' + (cat.name || ''));
-        btn.innerHTML = label(cat);
-        btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); loadNext(cat, btn); });
-        inner.appendChild(btn); stats.buttons++;
+      var id = cat._id; if (!id || !needsMore(cat) || (done && done.has(cat))) { return; }
+      var sec = document.getElementById('cat_' + id), b = sec && box(sec); if (!b) { return; }
+      var tile = tileOf(b);
+      if (!tile) {
+        tile = document.createElement('button');
+        tile.type = 'button'; tile.className = CLS; tile.setAttribute('data-cat', id);
+        tile.setAttribute('aria-label', 'עוד מוצרים בקטגוריה ' + (cat.name || ''));
+        tile.innerHTML = ICON + '<span class="mh-mt-t"></span>';
+        tile.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); loadNext(liveCat(id, cat), tile); });
+        b.appendChild(tile); stats.tiles++; watch(tile, id);
         sec.classList.add('mh-has-more');   /* ה-CSS מסתיר את "צפה בהכל" של Hyperzod — הוא מוביל לדף שמציג 20 בלבד */
       }
+      if (!inflight[id]) { paint(tile, cat); }
+      keepLast(tile);
     });
   }
 
   var pending = false;
-  function schedule() { if (pending) { return; } pending = true; setTimeout(function () { pending = false; try { sync(); } catch (e) {} }, 220); }
+  function schedule() { if (pending) { return; } pending = true; setTimeout(function () { pending = false; try { sync(); } catch (e) { stats.errors++; } }, 220); }
   try {
-    new MutationObserver(function (muts) { for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { schedule(); return; } } })
-      .observe(document.documentElement, { subtree: true, childList: true });
-    window.addEventListener('load', schedule); schedule();
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { try { flag(); } catch (e) {} schedule(); return; } }
+    }).observe(document.documentElement, { subtree: true, childList: true });
+    window.addEventListener('load', schedule);
+    window.addEventListener('resize', schedule);
+    try { flag(); } catch (e) {} schedule();
   } catch (e) { console.warn('[MH ShowMore] disabled:', e); }
 
   window.MH_SHOWMORE = { version: VERSION, sync: sync, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
@@ -5141,7 +5368,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   בועת וואטסאפ צפה — MH WhatsApp  |  v1.0.3 | 2026-10-28 (v1.0.2: 28.9)
+   בועת וואטסאפ צפה — MH WhatsApp  |  v1.0.4 | 2026-11-28 (v1.0.3: 28.10, v1.0.2: 28.9)
    בקשת דוד: בועה קטנה עם סמל וואטסאפ בדף הבית ובדפי העסקים, שלא מתנגשת בכלום.
    מה הבלוק עושה: יוצר <a id="mh-wa"> אחד (העיצוב בחלק 45), ומדליק/מכבה .mh-wa-on לפי:
      - מסלול: דף הבית (/, /he, /he/home) — אחרי 1.2 שניות; דף עסק (/he/m/<slug>/<id>) —
@@ -5156,13 +5383,14 @@ log('פעיל');
    באפליקציה (v1.0.2): כל קישור וואטסאפ (הבועה, "דברו איתנו") נפתח דרך openNativeExternalWebview
    של Hyperzod — ראו הערה ליד המאזין בסוף הבלוק.
    v1.0.3 (28.10): MH_WA.href(text) — אותו קישור (אותו מספר) עם טקסט אחר, למסך "ההזמנה שלי" (MH OrderTrack). שום התנהגות לא השתנתה.
+   v1.0.4 (28.11): data-r="home|merchant" על הבועה — בדף עסק היא קטנה ונמוכה יותר (חלק 45; מבקרי Milk: כיסתה מחיר בכרטיס).
    נכשל-פתוח: כל שגיאה = אין בועה. בדיקה: window.MH_WA.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_WA__) { return; }
   window.__MH_WA__ = true;
-  var VERSION = '1.0.3', NUMBER = '972555190064';   /* אותו מספר גם ב-WA_NUMBER של MH OrderTrack (גיבוי) — לשנות בשניהם */
+  var VERSION = '1.0.4', NUMBER = '972555190064';   /* אותו מספר גם ב-WA_NUMBER של MH OrderTrack (גיבוי) — לשנות בשניהם */
   var TEXT = 'שלום, אשמח לעזרה עם הזמנה במעלה המשלוחים';
   var HOME = /^\/(he\/?(home\/?)?)?$/, MERCHANT = /^\/he\/m\/[^\/]+\/[0-9a-f]{20,}\/?$/;
   var SCROLL_MIN = 160, NAV_GAP = 12, BASE_BOTTOM = 20;
@@ -5245,6 +5473,7 @@ log('פעיל');
       else if (r === 'merchant') { show = scrolledEnough; why = scrolledEnough ? 'merchant-scrolled' : 'merchant-top'; }
       if (show && covered()) { show = false; why = 'covered'; }
       var node = ensure();
+      if (node.getAttribute('data-r') !== (r || '')) { node.setAttribute('data-r', r || ''); }
       var b = navBottom(); if (b !== stats.bottom) { stats.bottom = b; node.style.setProperty('--mh-wa-bottom', b + 'px'); }
       if (node.classList.contains('mh-wa-on') !== show) { node.classList.toggle('mh-wa-on', show); stats.toggles++; }
       stats.shown = show; stats.reason = why;
@@ -7616,7 +7845,7 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   החיפוש בתוך חנות — MH StoreSearch  |  v1.0.0 | 2026-10-20 (דוד: "לעצב את מנגנון החיפוש שיהיה נוח")
+   החיפוש בתוך חנות — MH StoreSearch  |  v1.1.0 | 2026-11-28 (v1.0.0 20.10, דוד: "לעצב את מנגנון החיפוש שיהיה נוח")
    -------------------------------------------------------------------------
    הדף: #MerchantSearchPage (הנתיב merchant-search — הזכוכית בראש דף העסק). Hyperzod כבר מחפשת תוך כדי
    הקלדה (v-debounce 500ms על keyup, GET /store/v1/search/merchant/products). כאן:
@@ -7625,15 +7854,24 @@ log('פעיל');
      - "אין תוצאות" בעברית עם המילה שחיפשו (Hyperzod כותבת "No results found." קשיח);
      - placeholder "חיפוש במפגש השייח" / "חיפוש ב-Milk" (Hyperzod: "חיפוש ב מפגש השייח - 07");
      - שמירת חיפוש אחרון: רק חיפוש שהחזיר תוצאות והחזיק 1.5 שנ' (לא כל אות בדרך).
-   לא נוגעים ב-DOM של Vue: מאפייני data-* ו-placeholder בלבד, ושני אלמנטים משלנו (#mh-ss-empty אחרי הראש, #mh-ss-clear בשורה).
+   v1.1.0 (28.11, מבקרי Milk דרך ops):
+     - מחשב: השדה בראש דף העסק (#navSearchBar, "חיפוש ב-Milk") והשדה בראש הנדבק (#headerSearchProducts) פותחים את
+       החיפוש בחנות רק בלחיצה (goToSearchPage של Hyperzod). אותיות שהוקלדו לפני שהדף נפתח (הקלדה מהירה אחרי הלחיצה,
+       או מיקוד במקלדת) נשארו בשדה הכללי, וה-debounce שלו (getSearch) שלח אחרי 500ms לחיפוש הכללי (/he/search) — שם
+       Milk לפעמים לא במסך הראשון. עכשיו: מיקוד שהתחיל בדף עסק — ה-keyup לא מגיע ל-Hyperzod, הטקסט עובר לשדה של
+       החיפוש בחנות (ואם עוד לא נפתח — פותחים אותו בעצמנו, כמו goToSearchPage). מיקוד בשדה מחוץ לדף עסק — כמו קודם.
+     - placeholder "חיפוש ב-Milk" גם בשני השדות האלה (Hyperzod: "חיפוש ב Milk" / "חיפוש").
+     - נייד: שדה "חיפוש ב-<חנות>" בגיליון של ראש העסק (#mh-ss-field) — רק בחנות של 8+ קטגוריות (כמו מפת הקטגוריות);
+       לחיצה = לחיצה על הזכוכית של Hyperzod (.merchant-floating-btn — אותו מעבר גם באפליקציה).
+   לא נוגעים ב-DOM של Vue: מאפייני data-* ו-placeholder בלבד, ואלמנטים משלנו (#mh-ss-empty אחרי הראש, #mh-ss-clear בשורה, #mh-ss-field).
    העיצוב — CSS חלק 62. נכשל-פתוח: בלי ה-JS הדף של Hyperzod כמו שהוא. בדיקה: window.MH_STORESEARCH.stats()
    ========================================================================= */
 (function () {
   'use strict';
   if (window.__MH_STORESEARCH__) { return; }
   window.__MH_STORESEARCH__ = true;
-  var VERSION = '1.0.0', KEY = 'mh_ss_recent', MAX = 6;
-  var stats = { version: VERSION, syncs: 0, cleared: 0, saved: 0, recentTaps: 0, errors: 0 };
+  var VERSION = '1.1.0', KEY = 'mh_ss_recent', MAX = 6;
+  var stats = { version: VERSION, syncs: 0, cleared: 0, saved: 0, recentTaps: 0, forwarded: 0, opened: 0, fieldTaps: 0, errors: 0 };
 
   function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
   function merchant() { try { var m = store().getters.getMerchant; return m && (m._id || m.id) ? m : null; } catch (e) { return null; } }
@@ -7698,9 +7936,52 @@ log('פעיל');
     box.appendChild(chips);
   }
 
+  /* ---------- v1.1.0: דף העסק עצמו ---------- */
+  var STORE_ROUTES = { merchant: 1, 'merchant-slug': 1, 'merchant-id': 1 };   /* כמו merchantData בכותרת של Hyperzod */
+  var MIN_CATS = 8;                                                           /* כמו מפת הקטגוריות (MH CatMap): חנות גדולה */
+  var MAG = '.merchant-floating-actions .merchant-floating-btn[aria-label="Search"]';
+  function router() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$router; } catch (e) { return null; } }
+  function onStorePage() { var r = router(), c = r && r.currentRoute && r.currentRoute.value; return !!(c && STORE_ROUTES[c.name] && merchant()); }
+  function openSearch() {                                                     /* goToSearchPage של Hyperzod (במחשב — בלי מעבר של אפליקציה) */
+    var r = router(), m = merchant(); if (!r || !m || !m.slug) { return; }
+    stats.opened++;
+    r.push({ name: 'merchant-search', params: { slug: m.slug, id: m._id } }).catch(function () {});
+  }
+  /* מחשב: מיקוד שהתחיל בדף עסק באחד משני השדות — מה שמוקלד שייך לחיפוש בחנות */
+  var FWD = { navSearchBar: 1, headerSearchProducts: 1 }, fwd = null, fq = false;
+  function flush() {
+    if (!fwd) { return; }
+    var text = fwd.el.value.replace(/^\s+/, ''); if (!text) { return; }
+    var inp = document.querySelector('#MerchantSearchPage #searchProducts');
+    /* מקלדת (בלי לחיצה): Hyperzod לא פותחת — אנחנו. 300ms: אחרי לחיצה הניווט שלה כבר בדרך, ולא דוחפים פעמיים */
+    if (!inp) { if (!fwd.opened && onStorePage()) { fwd.opened = true; setTimeout(function () { if (onStorePage()) { openSearch(); } }, 300); } return; }
+    fwd.el.value = ''; fwd.el.dispatchEvent(new Event('input', { bubbles: true }));                /* v-model (searchQuery / query) מתרוקן */
+    setQuery(inp, text + inp.value); stats.forwarded++;
+    if (document.activeElement !== inp) { inp.focus(); }
+  }
+  function flushSoon() { if (!fq) { fq = true; requestAnimationFrame(function () { fq = false; try { flush(); } catch (e) { stats.errors++; } }); } }
+  /* placeholder בשני השדות של המחשב + השדה בגיליון של ראש העסק בנייד */
+  function syncStore() {
+    var m = merchant(), name = m ? clean(m.name) : '', want = name ? 'חיפוש ' + inStore(name) : '';
+    if (want && onStorePage()) {
+      for (var k in FWD) { var i = document.getElementById(k), p = i && i.getAttribute('placeholder'); if (p && p !== want) { i.setAttribute('placeholder', want); } }
+    }
+    var mag = document.querySelector(MAG), mp = mag && mag.closest('.merchant-page'), sheet = mp && mp.querySelector('#merchant-header-v3 > .tw-px-3');
+    var cats = 0; try { cats = (store().state.Merchant.categoryProducts || []).length; } catch (e) {}
+    var f = document.getElementById('mh-ss-field');
+    if (!sheet || !want || cats < MIN_CATS) { if (f) { f.parentNode.removeChild(f); } return; }
+    if (!f) {
+      f = el('button', { type: 'button', id: 'mh-ss-field' }); f.appendChild(el('span'));
+      f.addEventListener('click', function () { stats.fieldTaps++; var b = document.querySelector(MAG); if (b) { b.click(); } else { openSearch(); } });
+    }
+    if (f !== sheet.lastElementChild) { sheet.appendChild(f); }
+    if (f.firstChild.textContent !== want) { f.firstChild.textContent = want; f.setAttribute('aria-label', want); }
+  }
+
   var pend = false;
   function sync() {
     pend = false;
+    try { flush(); syncStore(); } catch (e) { stats.errors++; }
     try {
       var page = document.getElementById('MerchantSearchPage'); if (!page) { return; }
       var inp = page.querySelector('#searchProducts'), bar = page.querySelector('.scheme-merchant-search-control-bar');
@@ -7750,9 +8031,14 @@ log('פעיל');
   }
   function schedule() { if (!pend) { pend = true; requestAnimationFrame(sync); } }
   try {
-    new MutationObserver(function () { if (document.getElementById('MerchantSearchPage')) { schedule(); } })
+    new MutationObserver(function () { if (document.getElementById('MerchantSearchPage') || document.getElementById('merchant-header-v3') || document.getElementById('navSearchBar')) { schedule(); } })
       .observe(document.documentElement, { subtree: true, childList: true });
     document.addEventListener('input', function (e) { if (e.target && e.target.id === 'searchProducts') { schedule(); } }, true);
+    /* v1.1.0 — השדות של המחשב: ה-keyup לא מגיע ל-getSearch / submitSearch של Hyperzod (אלה ששלחו לחיפוש הכללי) */
+    document.addEventListener('focusin', function (e) { var t = e.target; if (t && FWD[t.id] && onStorePage()) { fwd = { el: t, opened: false }; } }, true);
+    document.addEventListener('focusout', function (e) { if (fwd && e.target === fwd.el) { try { flush(); } catch (x) { stats.errors++; } fwd = null; } }, true);
+    document.addEventListener('keyup', function (e) { if (fwd && e.target === fwd.el) { e.stopImmediatePropagation(); flushSoon(); } }, true);
+    document.addEventListener('input', function (e) { if (fwd && e.target === fwd.el) { flushSoon(); } }, true);
   } catch (e) { stats.errors++; }
   window.MH_STORESEARCH = { version: VERSION, sync: sync, inStore: inStore, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-storesearch-v1 */
@@ -8924,7 +9210,7 @@ log('פעיל');
 
 
 /* ============================================================
-   גובה משוער לשורת מוצרים שעוד לא צוירה — MH CatCV  |  v1.0.0 | 2026-11-29
+   גובה משוער לשורת מוצרים שעוד לא צוירה — MH CatCV  |  v1.1.0 | 2026-11-29
    (28.11, הקריסה חזרה: באפליקציה, Milk = 37 קטגוריות ו-694 כרטיסים — לחיצה על החיפוש או על מוצר → הדף נסגר.)
    CSS חלק 63 v1.1.0 נותן לשורות-הקרוסלה בטלפון (.product-slider) content-visibility: auto — הדפדפן מצייר רק שורות ליד
    המסך (WebKit במצב אפליקציה, אותם תנאים: Milk פתוחה ~910→~790MB, שיא בלחיצה על החיפוש ~1,280→~870MB).
@@ -8934,32 +9220,38 @@ log('פעיל');
    מדידה רק דרך elementFromPoint (מה שמצויר על המסך), לא getBoundingClientRect על כל השורות.
    ponytail: שורה חריגה שעוד לא צוירה מזיזה את הקפיצה הראשונה שעוברת עליה (ב-Milk "אלכוהול" +22px — לכן ה-CSS מצייר תמיד את
    שתי הקטגוריות הראשונות). חריגה עמוק יותר בדף → תיקון אחרי הקפיצה לפי ResizeObserver, אם יתברר שזה מפריע.
+   v1.1.0 (29.11, כרטיסים קטנים בקטלוג גדול — MH ShowMore/חלק 40): שני גבהים — רגיל וקטן (data-mh-big, תלוי ברוחב המסך).
+     מדידה נפרדת לכל מצב (key), והמשתנה תמיד של המצב הנוכחי; מצב בלי מדידה → בלי משתנה = ברירת המחדל של ה-CSS לאותו מצב.
+     ב-v1.0.0 המדידות של כל החנויות התערבבו, והמשתנה נשאר על .merchant-page שממוחזר במעבר בין חנויות.
    נכשל-פתוח: בלי הבלוק — ברירת המחדל של ה-CSS. בדיקה: window.MH_CATCV.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_CATCV__) { return; }
   window.__MH_CATCV__ = true;
-  var stats = { version: '1.0.0', runs: 0, measured: 0, row: 0, errors: 0 };
-  var seen = {}, done = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var stats = { version: '1.1.0', runs: 0, measured: 0, row: 0, key: '', errors: 0 };
+  var seenBy = {}, done = typeof WeakMap === 'function' ? new WeakMap() : null;   /* שורה → המצב שבו נמדדה */
   function run() {
     try {
       var pg = document.querySelector('.merchant-page'); if (!pg || !done) { return; }
       stats.runs++;
+      var key = (pg.hasAttribute('data-mh-big') ? 'big' : 'std') + window.innerWidth, seen = seenBy[key] || (seenBy[key] = {});
       var vh = window.innerHeight, x = window.innerWidth / 2, fr = [0.3, 0.55, 0.8], first = pg.querySelector('.cat-section .product-slider');
       for (var i = 0; i <= fr.length; i++) {
         /* בראש הדף הנקודות נופלות על הראש — השורה הראשונה נמדדת ישירות (קריאה אחת, היא על המסך) */
         var el = i < fr.length ? document.elementFromPoint(x, vh * fr[i]) : first, s = el && el.closest ? el.closest('.cat-section .product-slider') : null;
         if (s && i === fr.length) { var q = s.getBoundingClientRect(); if (q.top >= vh || q.bottom <= 0) { continue; } }
-        if (!s || done.has(s) || !pg.contains(s) || !s.querySelector('.slider-inner-container')) { continue; }
+        if (!s || done.get(s) === key || !pg.contains(s) || !s.querySelector('.slider-inner-container')) { continue; }
         var r = s.getBoundingClientRect(), cs = getComputedStyle(s);
         var h = Math.round(r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth));
         if (h < 100) { continue; }
-        done.add(s); stats.measured++;
+        done.set(s, key); stats.measured++;
         seen[h] = (seen[h] || 0) + 1;
-        var best = 0, n = 0; for (var v in seen) { if (seen[v] > n) { n = seen[v]; best = +v; } }
-        if (best && best !== stats.row) { stats.row = best; pg.style.setProperty('--mh-cv-row', best + 'px'); }
       }
+      var best = 0, n = 0; for (var v in seen) { if (seen[v] > n) { n = seen[v]; best = +v; } }
+      stats.row = best; stats.key = key;
+      var want = best ? best + 'px' : '';
+      if (pg.style.getPropertyValue('--mh-cv-row') !== want) { if (want) { pg.style.setProperty('--mh-cv-row', want); } else { pg.style.removeProperty('--mh-cv-row'); } }
     } catch (e) { stats.errors++; }
   }
   var t = null;
@@ -8970,7 +9262,7 @@ log('פעיל');
     window.addEventListener('resize', schedule);
     schedule();
   } catch (e) { stats.errors++; }
-  window.MH_CATCV = { version: '1.0.0', run: run, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_CATCV = { version: '1.1.0', run: run, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-catcv-v1 */
 })();
 

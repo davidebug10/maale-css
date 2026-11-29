@@ -3704,10 +3704,12 @@ html body main#MultiVendorSearch .search-group__title::after {
     font-weight: 700;
     white-space: nowrap;
 }
-/* כשיש ל-Hyperzod "צפה בהכל" משלה (תוצאה לא שלנו, is_paginated) — רק הוא, באותו מקום ובאותו סגנון */
+/* "צפה בהכל" של Hyperzod (is_paginated: מ-28.11 גם שלנו — MH Search v3.1.0 כשיש לחנות עוד התאמות; פותח את החיפוש בחנות עם המילה)
+   — במקום "לכל התפריט", באותו מקום ובאותו סגנון, בשם "כל התוצאות" */
 html body main#MultiVendorSearch .search-group__header:has(.search-group__more) { padding-inline-end: 0 !important; }
 html body main#MultiVendorSearch .search-group__header:has(.search-group__more) .search-group__title::after { display: none; }
-html body main#MultiVendorSearch .search-group__more { margin-inline-start: auto !important; color: #e31e24 !important; font-size: 12.5px !important; font-weight: 700 !important; text-decoration: none !important; white-space: nowrap !important; }
+html body main#MultiVendorSearch .search-group__more { display: inline-flex !important; align-items: center !important; flex-shrink: 0 !important; margin-inline-start: auto !important; color: #e31e24 !important; font-size: 0 !important; text-decoration: none !important; white-space: nowrap !important; }
+html body main#MultiVendorSearch .search-group__more::before { content: "כל התוצאות"; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
 html body main#MultiVendorSearch .search-group__more .v-icon { transform: scaleX(-1) !important; color: inherit !important; }
 /* שורת המידע: ★ דירוג · מרחק. זמן המשלוח (הילד ה-3, בלי class) והנקודה שלפניו מוסתרים (דוד 9.10: "אמורים להיות מוסתרים!!") */
 html body main#MultiVendorSearch .search-group__meta { margin-top: 3px !important; gap: 6px !important; color: #6b7280 !important; font-size: 13px !important; font-weight: 600 !important; }
@@ -3848,7 +3850,7 @@ html body #MerchantRecommendations .merchant-card {
 /* mh-search-v3 */
 
 /* =========================================================
-   חלק 22ט: רשימת האופציות בפופאפ המוצר — MH Options v1.1.0 | 2026-09-23 (§8 מגבלת בחירה)
+   חלק 22ט: רשימת האופציות בפופאפ המוצר — MH Options v1.2.0 | 2026-09-23 (§8 מגבלת בחירה), 2026-11-28 (§9 מחיר סופי במשקל, §10 בלי קיפול עד 15)
    מחליף (הוסרו): 22א §2 הדר דביק שקוף · 22ב §2–4 (כותרות קבוצות, אריחי זכוכית, "תכשיט") ·
    22ג+ד §2–4, §6 (קילוף מעטפת, אריחים, אפקט בחירה, צביעת V, underlay) · 22ח FIX 2 (padding/checkbox).
    סקופ: html body .product-popup בלבד (לא נוגע ב-mhq — רבעי הפיצה — ולא בשום מודאל אחר).
@@ -4101,11 +4103,25 @@ html body .product-popup .mh-lim-grp > .addon-heading > .mh-lim-note--on {
 html body .product-popup .mh-lim-grp .scheme-product-options-card .v-list-item.mh-lim-off {
     opacity: .45 !important;
 }
+/* 9. מוצר במשקל (28.11, JS: MH Options v1.3.0 — data-mh-total על עמודת הטקסט): במקום "+₪6.45" של Hyperzod (תוספת, ובבסיס כלום) —
+      המחיר הסופי של האפשרות ("1 ק״ג" / "₪12.90"), באותו מקום ובאותו סגנון */
+html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full[data-mh-total] > .tw-mt-1\.5 { display: none !important; }
+html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full[data-mh-total]::after {
+    content: attr(data-mh-total) !important;
+    display: block !important;
+    margin-top: 2px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #6b7280 !important;
+}
+html body .product-popup .scheme-product-options-card .v-list-item:is(.mh-opt-on, :has(.v-selection-control--dirty)) .tw-w-full[data-mh-total]::after { color: #c8151b !important; }
+/* 10. קבוצה של 11–15 אפשרויות שנפתחה (JS: MH Options v1.3.0) — בלי "להראות יותר"/"להראות פחות" */
+html body .product-popup [data-mh-allopts] > .scheme-product-options-card button.text-primary.tw-ms-3 { display: none !important; }
 /* mh-options-v1 */
 /* mh-optlimit-css-v1 */
 
 /* =========================================================
-   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.0.0 | 2026-09-07 — Liquid Glass + אדום QLED
+   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.1.0 | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב) — אדום QLED
    מחליף את כל חלקי 22א–22ח (שלד, הדר, זהות, טופס, פוטר, תמונה, סליידר, תיקונים) שהוסרו מהקובץ.
    רשימת האופציות = חלק 22ט (MH Options) שלפני זה; רבעי הפיצה (mhq) לא נגעו.
    סקופ: html body .product-popup בלבד. הבלוק הגנרי של ה-Bottom Sheet (חלק "Bottom Sheet" למעלה,
@@ -4113,12 +4129,13 @@ html body .product-popup .mh-lim-grp .scheme-product-options-card .v-list-item.m
    רק עבור .product-popup, בלי לגעת בחלוניות האחרות (סיכום הזמנה).
    ========================================================= */
 
-/* 1. המעטפת — זכוכית נוזלית, בלי ריפוד (התוכן משתמש בריפוד משלו) */
+/* 1. המעטפת — לבנה אטומה, בלי ריפוד (התוכן משתמש בריפוד משלו). עד 28.11 זכוכית (לבן 86% + טשטוש): טקסט הדף שמאחור ("בקרוב",
+      "אלפי מוצרים" של הירו מילק) נראה כצל מאחורי השם והמחיר — ובמוצר בלי תמונה כל החלון היה לוח מטושטש של צללים (maale-ops 28.11) */
 html body .v-bottom-sheet__content .v-card.product-popup,
 html body .product-popup {
-    background: rgba(255, 255, 255, 0.86) !important;
-    backdrop-filter: blur(40px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border-radius: 30px 30px 0 0 !important;
     border: 0 !important;
     border-top: 1px solid rgba(255, 255, 255, 0.7) !important;
@@ -4145,6 +4162,15 @@ html body .product-dialog > .product-popup #imageContainer {
     width: 100% !important;
     height: auto !important;
     aspect-ratio: 1 / 1 !important;
+}
+/* 28.11: תמונה אחת → בלי פס הממוזערות (הוא הראה שוב את אותה תמונה — כמעט בכל מוצר), והתמונה באמצע הגובה */
+html body .product-dialog > .product-popup #productImages > div:has(#sl-inner-productGalleryImageSlider > :only-child) { display: none !important; }
+html body .product-dialog > .product-popup #productImages:has(#sl-inner-productGalleryImageSlider > :only-child) { justify-content: center !important; }
+/* 28.11: מוצר בלי תמונה (Hyperzod: .product-model-no-image, ריבוע 600×600) — החלון בגובה התוכן; היה ~300px לבן ריק עד "הוספה" */
+html body .product-dialog > .product-popup.product-model-no-image { aspect-ratio: auto !important; height: auto !important; }
+html body .product-dialog > .product-popup.product-model-no-image .v-card-text {
+    height: auto !important;
+    max-height: calc(100vh - 220px) !important;
 }
 /* ה-X של החלון צף מעל רשימת האופציות בגלילה — בועת זכוכית, כדי שלא יישב "על" שורה */
 html body .product-dialog > .product-popup .v-card-text > button.v-btn--icon {
@@ -4273,8 +4299,8 @@ html body .product-popup .v-carousel-item .v-img.image {
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 22px !important;
-    border: 1px solid rgba(255, 255, 255, 0.6) !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10) !important;
+    border: 1px solid #ebe8e4 !important;   /* 28.11: קו דק במקום צל — על רקע לבן הצל נחתך בתחתית הקרוסלה לפס אפור עם פינות */
+    box-shadow: none !important;
     overflow: hidden !important;
     background: #f3f4f6 !important;
 }
@@ -4542,7 +4568,9 @@ html body #ProductCategoriesSlider a.scrollactive-item:focus-visible {
 /* mh-catnav-v1 */
 
 /* =========================================================
-   חלק 38: מפת הקטגוריות בדף העסק — MH CatMap v1.0.0 | 2026-09-09 — Liquid Glass + אדום QLED
+   חלק 38: מפת הקטגוריות בדף העסק — MH CatMap v1.2.0 | 2026-11-28 (v1.0.0: 9.9) — Liquid Glass + אדום QLED
+   v1.2.0 (מבקרי Milk): על הכפתור "קטגוריות" במקום מספר; הגיליון = רשת 2 טורים בלי מספור;
+   הגלולה האחרונה לפני הכפתור דוהה במקום להיחתך בקו חד ("גלי…").
    מחליף: כלום. תוספת לחלק 33 (MH CatNav) ולא החלפה שלו — הסרגל האופקי נשאר בדיוק כפי שהוא.
    סקופ: html body #ProductCategoriesNav:has(> #mh-catmap-btn) (הכפתור) + html body #mh-catmap (הגיליון).
          הגיליון נבנה ע"י MH CatMap ב-custom-footer.js ויושב על body, לכן אין לו הורה משותף
@@ -4562,6 +4590,9 @@ html body #ProductCategoriesNav:has(> #mh-catmap-btn) {
 html body #ProductCategoriesNav:has(> #mh-catmap-btn) > div:first-child {
     flex: 1 1 auto !important;
     min-width: 0 !important;
+    /* הקצה ליד הכפתור (שמאל ב-RTL) דוהה ב-28px — הגלולה החתוכה נראית "ממשיכה", לא קטועה */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px) !important;
+    mask-image: linear-gradient(to right, transparent 0, #000 28px) !important;
 }
 html body #mh-catmap-btn {
     flex: 0 0 auto !important;
@@ -4601,7 +4632,7 @@ html body #mh-catmap-btn .mh-cm-bars i {
 html body #mh-catmap-btn .mh-cm-bars i:nth-child(1) { width: 13px !important; }
 html body #mh-catmap-btn .mh-cm-bars i:nth-child(2) { width: 9px !important; }
 html body #mh-catmap-btn .mh-cm-bars i:nth-child(3) { width: 11px !important; }
-html body #mh-catmap-btn .mh-cm-num { font-variant-numeric: tabular-nums !important; }
+html body #mh-catmap-btn .mh-cm-lbl { white-space: nowrap !important; }
 
 /* ---------- הגיליון ---------- */
 html.mh-cm-lock, html.mh-cm-lock body { overflow: hidden !important; }
@@ -4657,12 +4688,14 @@ html body #mh-catmap .mh-cm-x {
     background: rgba(0,0,0,.05) !important; color: #4b5563 !important;
     font-size: 14px !important; font-weight: 800 !important; line-height: 1 !important; cursor: pointer !important;
 }
+/* רשת 2 טורים (RTL: הראשונה בימין) — 37 קטגוריות ב-19 שורות במקום 37 */
 html body #mh-catmap .mh-cm-rows {
     flex: 1 1 auto !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
-    display: flex !important;
-    flex-direction: column !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-content: start !important;
     gap: 7px !important;
     padding: 2px 2px 4px !important;
     touch-action: pan-y !important;
@@ -4672,50 +4705,34 @@ html body #mh-catmap .mh-cm-rows::-webkit-scrollbar { width: 0 !important; heigh
 html body #mh-catmap .mh-cm-row {
     display: flex !important;
     align-items: center !important;
-    gap: 10px !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    flex: 0 0 auto !important;
-    min-height: 46px !important;
-    padding: 0 14px !important;
+    min-height: 48px !important;
+    padding: 6px 12px !important;
     border: 1px solid #e6e8ec !important;
     border-radius: 14px !important;
     background: #fff !important;
     color: #374151 !important;
-    font-size: 15px !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
     text-align: start !important;
     cursor: pointer !important;
     -webkit-tap-highlight-color: transparent !important;
     box-shadow: 0 2px 8px rgba(0,0,0,.03) !important;
     transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease !important;
 }
-html body #mh-catmap .mh-cm-row .mh-cm-n {
-    flex: 0 0 auto !important;
-    min-width: 22px !important; height: 22px !important;
-    display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    border-radius: 999px !important;
-    background: rgba(0,0,0,.05) !important;
-    color: #6b7280 !important;
-    font-size: 11px !important; font-weight: 800 !important;
-    font-variant-numeric: tabular-nums !important;
-    transition: background .18s ease, color .18s ease !important;
-}
-html body #mh-catmap .mh-cm-row .mh-cm-t { flex: 1 1 auto !important; text-align: start !important; }
-/* ההדגשה — אחת בכל רגע */
+html body #mh-catmap .mh-cm-row .mh-cm-t { flex: 1 1 auto !important; min-width: 0 !important; text-align: start !important; }
+/* ההדגשה — אחת בכל רגע. באותו גודל כמו השאר: ברשת תא גבוה יותר היה מזיז את כל השורה */
 html body #mh-catmap .mh-cm-row.on {
     background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
     border-color: transparent !important;
     color: #fff !important;
-    font-size: 16.5px !important;
     font-weight: 900 !important;
-    min-height: 54px !important;
-    transform: scale(1.015) !important;
-    box-shadow: 0 8px 22px rgba(227,30,36,.30) !important;
+    box-shadow: 0 6px 16px rgba(227,30,36,.28) !important;
 }
-html body #mh-catmap .mh-cm-row.on .mh-cm-n { background: rgba(255,255,255,.22) !important; color: #fff !important; }
-html body #mh-catmap .mh-cm-row:active { transform: scale(.985) !important; }
-html body #mh-catmap .mh-cm-row.on:active { transform: scale(1) !important; }
+html body #mh-catmap .mh-cm-row:active { transform: scale(.97) !important; }
 @media (hover: hover) {
     html body #mh-catmap .mh-cm-row:not(.on):hover { background: rgba(227,30,36,.06) !important; color: #c8151b !important; }
 }
@@ -4740,58 +4757,79 @@ html body #mh-catmap .mh-cm-row.on:active { transform: scale(1) !important; }
 /* mh-catmap-v1 */
 
 /* =========================================================
-   חלק 39: כפתור "הצג עוד" בקטגוריה חתוכה בדף העסק — MH ShowMore v1.0.1 | 2026-09-10 — Liquid Glass + אדום QLED
-   מחליף: כלום (רכיב חדש). סקופ: html body #merchant-content button.mh-more — אלמנט שלנו בלבד,
-   שנבנה ע"י MH ShowMore ב-custom-footer.js בתחתית .special-listing-inner של קטגוריה מסומנת is_paginated.
-   מצבים: .is-loading (בקשה בדרך), .is-done (אין עוד — נעלם אחרי 1.8 שנ').
+   חלק 39: "עוד מוצרים" בסוף השורה בקטגוריה חתוכה — MH ShowMore v2.0.0 | 2026-11-29 (v1.0.1: 10.9) — אדום QLED
+   מחליף: הכפתור "הצג עוד מוצרים" מתחת לשורה (דוד 29.11: "חושבים שיש עוד מוצרים למטה, לא לצד").
+   סקופ: html body #merchant-content .mh-more-tile — אלמנט שלנו בלבד: הפריט האחרון בתוך השורה (.slider-inner-container)
+   או התא האחרון בגריד, נבנה ע"י MH ShowMore ב-custom-footer.js. מצב: .is-loading (בקשה בדרך).
+   רוחב = --mh-card-w (רוחב כרטיס, נמדד ב-JS), גובה = רוחב — ריבוע כמו תמונת הכרטיס, צמוד למעלה: לא מגדיל את השורה
+   (MH CatCV מודד את גובה השורה). overflow-anchor: none — כשכרטיסים נכנסים לפניו הדפדפן לא גולל אחריו.
    ========================================================= */
-html body #merchant-content button.mh-more {
+html body #merchant-content .mh-more-tile {
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+    width: var(--mh-card-w, 280px) !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 10px !important;
     display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 10px !important;
-    width: min(100%, 360px) !important;
-    margin: 14px auto 6px !important;
-    height: 44px !important;
-    padding: 0 18px !important;
-    border: 1px solid rgba(227,30,36,.22) !important;
-    border-radius: 999px !important;
-    background: rgba(255,255,255,.92) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-    backdrop-filter: blur(16px) saturate(180%) !important;
-    box-shadow: 0 4px 14px rgba(0,0,0,.08) !important;
+    border: 1px solid rgba(227,30,36,.18) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(160deg, #ffffff 0%, #fff4f4 100%) !important;
+    box-shadow: none !important;
     color: #c8151b !important;
+    font-family: inherit !important;
     font-size: 14px !important;
     font-weight: 800 !important;
-    line-height: 1 !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
     cursor: pointer !important;
+    overflow-anchor: none !important;
     -webkit-tap-highlight-color: transparent !important;
     transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease !important;
 }
-html body #merchant-content button.mh-more .mh-more-n {
-    font-size: 11.5px !important; font-weight: 700 !important; color: #6b7280 !important;
-    background: rgba(0,0,0,.05) !important; border-radius: 999px !important; padding: 4px 9px !important;
-    font-variant-numeric: tabular-nums !important;
+html body #merchant-content .mh-more-tile .mh-mt-ico {
+    flex: 0 0 auto !important;
+    width: 44px !important; height: 44px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
+    box-shadow: 0 6px 16px rgba(227,30,36,.28) !important;
 }
-html body #merchant-content button.mh-more:active { transform: scale(.97) !important; }
-@media (hover: hover) { html body #merchant-content button.mh-more:hover { box-shadow: 0 6px 18px rgba(227,30,36,.22) !important; } }
-html body #merchant-content button.mh-more:focus-visible { outline: 2px solid #e31e24 !important; outline-offset: 2px !important; }
-html body #merchant-content button.mh-more.is-loading { opacity: .72 !important; cursor: progress !important; }
-html body #merchant-content button.mh-more.is-loading .mh-more-t::after {
+html body #merchant-content .mh-more-tile .mh-mt-ico svg {
+    width: 20px !important; height: 20px !important; display: block !important;
+    fill: none !important; stroke: #fff !important; stroke-width: 2.6 !important; stroke-linecap: round !important; stroke-linejoin: round !important;
+}
+html body #merchant-content .mh-more-tile .mh-mt-t { display: block !important; max-width: 100% !important; }
+html body #merchant-content .mh-more-tile:active { transform: scale(.97) !important; }
+@media (hover: hover) { html body #merchant-content .mh-more-tile:hover { box-shadow: 0 6px 18px rgba(227,30,36,.16) !important; } }
+html body #merchant-content .mh-more-tile:focus-visible { outline: 2px solid #e31e24 !important; outline-offset: 2px !important; }
+html body #merchant-content .mh-more-tile.is-loading { opacity: .72 !important; cursor: progress !important; }
+html body #merchant-content .mh-more-tile.is-loading .mh-mt-t::after {
     content: '…' !important; display: inline-block !important; width: 1.2em !important; text-align: start !important;
     animation: mhMoreDots 1s steps(3, end) infinite !important;
 }
 @keyframes mhMoreDots { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
-html body #merchant-content button.mh-more.is-done { color: #6b7280 !important; border-color: rgba(0,0,0,.08) !important; box-shadow: none !important; cursor: default !important; }
-@media (prefers-reduced-motion: reduce) { html body #merchant-content button.mh-more, html body #merchant-content button.mh-more .mh-more-t::after { transition: none !important; animation: none !important; } }
+/* בגריד: תא רגיל ברוחב העמודה */
+html body #merchant-content .product-cards.merchant-grid-view > .mh-more-tile { width: auto !important; align-self: start !important; }
+@media (prefers-reduced-motion: reduce) { html body #merchant-content .mh-more-tile, html body #merchant-content .mh-more-tile .mh-mt-t::after { transition: none !important; animation: none !important; } }
 /* "צפה בהכל" של Hyperzod (div.scheme-pb-view-all) מוביל לדף קטגוריה שמציג 20 מוצרים בלבד — דרך ללא מוצא.
-   מסתירים אותו רק בקטגוריה שבה יש לנו "הצג עוד" (המחלקה mh-has-more על הסקשן, מ-MH ShowMore).
+   מסתירים אותו רק בקטגוריה שבה יש לנו אריח (המחלקה mh-has-more על הסקשן, מ-MH ShowMore).
    :is(...) סלחני: דפדפן בלי :has מסתיר רק את הקישור, עם :has גם את שורת הגריד הריקה שלו. */
 html body #merchant-content [id^="cat_"].mh-has-more :is(.scheme-pb-view-all, .tw-col-span-full:has(> .scheme-pb-view-all)) { display: none !important; }
+/* בקרוסלה זה שכבה כהה "צפה בהכל" על הכרטיס האחרון (div.clickable — הילד היחיד כזה בכרטיס; 29.11: בדיוק 32 ב-Milk, רק
+   בקטגוריות חתוכות) — מסתירה את המוצר האחרון ומובילה לאותו דף של 20. האריח שלנו מחליף אותה. */
+html body #merchant-content [id^="cat_"].mh-has-more .product-card-slider > .clickable { display: none !important; }
 /* mh-showmore-v1 */
 
 /* =========================================================
-   חלק 40: כרטיסי מוצר בדף העסק — MH Cards v1.0.0 | 2026-09-10 — Liquid Glass + אדום QLED
+   חלק 40: כרטיסי מוצר בדף העסק — MH Cards v1.1.0 | 2026-11-29 (v1.0.0: 10.9) — Liquid Glass + אדום QLED
+   v1.1.0 (בסוף החלק): כרטיסים קטנים בקטלוג גדול (.merchant-page[data-mh-big]), אריח למוצר בלי תמונה, יחידה במוצר במשקל, טקסט התג.
    מחליף: חלקים 18 א+ב, 18ג, 19/20 (הוסרו). רקע: בבילד index-C04UkX5H (10.9) Hyperzod בנתה מחדש את
    כרטיס המוצר: מסגרת תמונה ריבועית .product-image-frame (aspect 1:1, רקע #f5f5f5, רדיוס 8), כרטיס שקוף,
    כפתור הוספה עגול 44px עם אייקון בלבד, שורת תיאור .product-description ותג .product-customizable-tag.
@@ -4881,6 +4919,76 @@ html body .merchant-page .product-card-slider .add-product-btn button.add-btn:ac
         min-width: 44px !important;
         max-width: 44px !important;
     }
+}
+/* v1.1.0 (28.11, מבקרי Milk: "1.2 כרטיסים בשורה, ~22,000px גלילה"): קטלוג גדול = .merchant-page[data-mh-big]
+   (MH ShowMore: 8+ קטגוריות חתוכות — נתון חי מהתפריט; 28.11: Milk, מיני 06). מסעדות לא נתפסות.
+   Hyperzod: 292px בטלפון, 4/5/6 בשורה במחשב (960/1440/1920). כאן: ~2.5 בטלפון, ו-2 יותר בכל רוחב מחשב. */
+html body .merchant-page[data-mh-big] .product-card-slider.merchant-carousel-card { width: calc((min(100vw, 1920px) - 160px) / 8) !important; }
+@media (max-width: 1919px) { html body .merchant-page[data-mh-big] .product-card-slider.merchant-carousel-card { width: calc((100vw - 144px) / 7) !important; } }
+@media (max-width: 1439px) { html body .merchant-page[data-mh-big] .product-card-slider.merchant-carousel-card { width: calc((100vw - 128px) / 6) !important; } }
+@media (max-width: 959px) { html body .merchant-page[data-mh-big] .product-card-slider.merchant-carousel-card { width: clamp(128px, calc((100vw - 16px) / 2.5 - 12px), 180px) !important; } }
+html body .merchant-page[data-mh-big] .product-card-slider .product-text-block .content,
+html body .merchant-page[data-mh-big] .product-card-slider .card-footer { padding-left: 2px !important; padding-right: 2px !important; }
+html body .merchant-page[data-mh-big] .product-card-slider .product-text-block .tw-mt-3 { margin-top: 8px !important; }
+/* בכרטיס צר שורה אחת חתוכה לא מראה כלום ("שוקולד פרה במ…") — שתי שורות */
+html body .merchant-page[data-mh-big] .product-card-slider h3.product-name {
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+    min-height: 2.6em !important;
+}
+html body .merchant-page[data-mh-big] .product-card-slider .product-description { font-size: 11px !important; line-height: 1.35 !important; }
+html body .merchant-page[data-mh-big] .product-card-slider .product-price { font-size: 14.5px !important; }
+@media (min-width: 960px) {
+    html body .merchant-page[data-mh-big] .product-card-slider h3.product-name { font-size: 14px !important; }
+    html body .merchant-page[data-mh-big] .product-card-slider .product-price { font-size: 16px !important; }
+}
+/* v1.1.0 (28.11, maale-ops — המבקרים של מילק). הסימונים — JS: MH CardInfo (מאפייני data-* בלבד) */
+/* מוצר בלי תמונה: במקום האייקון האפור עם הקו החוצה (נראה כמו תמונה שבורה) — אריח רך עם שם המוצר, כמו האריח של דף החיפוש */
+html body .product-image-frame > .v-img[data-mh-noimg] {
+    background: linear-gradient(160deg, #fff5f5 0%, #ffffff 70%) !important;
+    border-color: #f1e4e4 !important;
+}
+html body .product-image-frame > .v-img[data-mh-noimg] .v-img__img { opacity: 0 !important; }
+html body .product-image-frame > .v-img[data-mh-noimg]::after {
+    content: attr(data-mh-noimg) !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 12px !important;
+    right: 12px !important;
+    transform: translateY(-50%) !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 4 !important;
+    overflow: hidden !important;
+    text-align: center !important;
+    color: #3a3633 !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    pointer-events: none !important;
+}
+/* מוצר במשקל: היחידה ליד המחיר ("₪6.45 ל-500 גרם") — המחיר לבדו נראה כמו מחיר לק״ג */
+html body .v-card .product-price[data-mh-unit]::after {
+    content: attr(data-mh-unit) !important;
+    margin-inline-start: 6px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #6b7280 !important;
+    -webkit-text-fill-color: #6b7280 !important;
+    white-space: nowrap !important;
+}
+/* התג: "בחירת משקל" / "בחירת כמות" / "בחירת סוגים" במקום "שינוי תוספות" (חבילת השפה, כללי לכל האתר). :is כמו בכלל התג למעלה
+   (ספציפיות של #id) + .v-card + המאפיין — גובר על הגודל של התג כאן ושל חלק 62 (החיפוש בתוך חנות, 11.5px), אחרת שני הטקסטים */
+html body :is(.merchant-page, #ProductHighlights, #MerchantSearchPage) .v-card .product-customizable-tag[data-mh-tag] { font-size: 0 !important; }
+html body :is(.merchant-page, #ProductHighlights, #MerchantSearchPage) .v-card .product-customizable-tag[data-mh-tag]::after {
+    content: attr(data-mh-tag) !important;
+    font-size: 11px !important;
 }
 /* mh-cards-v1 */
 
@@ -5812,7 +5920,8 @@ html body .v-bottom-sheet__content > #locationConfirm #ConfirmLocationBtn:active
 /* mh-addreditor-v1 */
 
 /* =========================================================
-   חלק 45: בועת וואטסאפ צפה — MH WhatsApp v1.0.0 | 2026-09-22
+   חלק 45: בועת וואטסאפ צפה — MH WhatsApp v1.0.1 | 2026-11-28 (v1.0.0: 22.9)
+   v1.0.1: בדף עסק ([data-r="merchant"], מ-JS v1.0.4) הבועה קטנה ונמוכה יותר — פחות כיסוי של כרטיסים.
    הבעלים היחיד של #mh-wa (נוצר ב-custom-footer.js, בלוק "MH WhatsApp").
    בועה קטנה (44px, 48px בדסקטופ) בפינה השמאלית-תחתונה, ירוק וואטסאפ, בלי טקסט.
    המיקום האנכי מגיע מה-JS דרך --mh-wa-bottom (מעל סרגל הניווט התחתון בדף הבית,
@@ -5899,6 +6008,16 @@ html body #mh-wa:active {
 @media (prefers-reduced-motion: reduce) {
     html body #mh-wa { transition: opacity 0.2s ease !important; transform: none !important; }
     html body #mh-wa.mh-wa-on::after { animation: none !important; }
+}
+/* דף עסק בטלפון: 38px, צמודה יותר לפינה (בדף עסק אין סרגל תחתון — --mh-wa-bottom = 20px) */
+@media (max-width: 959px) {
+    html body #mh-wa[data-r="merchant"] {
+        left: 10px !important;
+        width: 38px !important;
+        height: 38px !important;
+        bottom: calc(var(--mh-wa-bottom, 20px) - 8px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html body #mh-wa[data-r="merchant"] svg { width: 21px !important; height: 21px !important; }
 }
 /* mh-whatsapp-v1 */
 
@@ -8252,7 +8371,7 @@ html body #payment-card[data-mh-nocash-note] h3.heading::after { content: "הת�
 /* mh-nocash-v1 */
 
 /* =========================================================
-   חלק 62: החיפוש בתוך חנות — MH StoreSearch v1.0.1 | 2026-10-20 (דוד: "שיהיה נוח לחוויית משתמש"; v1.0.1 21.10: באפליקציה שורת החיפוש נשארת מתחת לפס השעון בגלילה)
+   חלק 62: החיפוש בתוך חנות — MH StoreSearch v1.1.0 | 2026-11-28 (v1.0.0 20.10, דוד: "שיהיה נוח לחוויית משתמש"; v1.0.1 21.10: באפליקציה שורת החיפוש נשארת מתחת לפס השעון בגלילה; v1.1.0: השדה בראש דף העסק בנייד — למטה)
    הבעלים של #MerchantSearchPage (נתיב merchant-search, הזכוכית בראש דף העסק): שורת החיפוש, גלולות המיון והסינון,
    שורות התוצאות, המצב הריק ו"אין תוצאות". התנהגות (×, חיפושים אחרונים, טקסטים): JS "MH StoreSearch".
    23.10–3.11 היה גם הבעלים של שורת המוצר בחיפוש הכללי (:is(#MerchantSearchPage, #MultiVendorSearch)); מ-4.11 שם יש אריחים (חלק 26ב),
@@ -8365,10 +8484,17 @@ html body:has(#AppBar) #MerchantSearchPage .scheme-merchant-search-header { top:
     html body #MerchantSearchPage .product-card-horizontal:hover { background: #faf8f6 !important; }
     html body #MerchantSearchPage #mh-ss-empty .mh-ss-chip:hover { background: #f3f1ee !important; }
 }
+/* v1.1.0 (28.11, מבקרי Milk): נייד — שדה "חיפוש ב-<חנות>" בגיליון של ראש העסק (חלק 47), מתחת לתיאור. JS: #mh-ss-field
+   (רק בחנות של 8+ קטגוריות; לחיצה = הזכוכית של Hyperzod). אותה גלולה כמו שורת החיפוש בדף עצמו (למעלה) — מי שלוחץ מגיע לשדה זהה */
+html body #merchant-header-v3 #mh-ss-field { display: flex !important; align-items: center !important; gap: 10px !important; width: 100% !important; height: 48px !important; margin: 8px 0 10px !important; padding: 0 16px !important; box-sizing: border-box !important; border: 0 !important; border-radius: 999px !important; background: #f3f1ee !important; color: #8a8580 !important; font-family: inherit !important; font-size: 16px !important; font-weight: 500 !important; line-height: 1 !important; text-align: start !important; cursor: pointer !important; -webkit-tap-highlight-color: transparent !important; }
+html body #merchant-header-v3 #mh-ss-field > span { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
+html body #merchant-header-v3 #mh-ss-field::before { content: "" !important; flex: 0 0 18px !important; width: 18px !important; height: 18px !important; background: #8a8580 !important;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E") center / contain no-repeat !important; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E") center / contain no-repeat !important; }
+html body #merchant-header-v3 #mh-ss-field:active { background: #ebe8e4 !important; }
 /* mh-storesearch-v1 */
 
 /* =========================================================
-   חלק 63: חלון החנות באפליקציה — יציאה בלי החלקה | MH SheetExit v1.1.0 | 2026-11-29 (v1.0.0: 21.10 — הקריסה בחיפוש של Milk)
+   חלק 63: חלון החנות באפליקציה — יציאה בלי החלקה | MH SheetExit v1.2.0 | 2026-11-29 (v1.0.0: 21.10 — הקריסה בחיפוש של Milk)
    באפליקציה החנות נפתחת כחלון (.merchant-bottom-sheet) מעל דף הבית. ביציאה ממנו — חיפוש, חזרה, תשלום —
    Hyperzod מחליקה את החלון החוצה (slide-in-left-leave-active, transform .38s) כשכל תוכן החנות עוד בפנים,
    ו-WebKit מקצה זיכרון גרפי לפי כל התוכן: ב-Milk ‏630MB → 1,050MB בחצי שנייה (נמדד, footprint) — באייפון
@@ -8392,6 +8518,10 @@ html body .merchant-page .v-card__loader > .v-progress-linear:not(.v-progress-li
    בלי שינוי נראה: אותן נקודות במסך, הקפיצות מהסרגל ומהגיליון נוחתות כמו היום, הגלילה הצידה בשורה נשמרת. */
 @media (max-width: 959px) {
     html body .merchant-page .cat-section:not(:nth-child(-n+2 of .cat-section)) .product-slider:has(.slider-inner-container) { content-visibility: auto !important; contain-intrinsic-size: none auto var(--mh-cv-row, 436px) !important; }
+    /* v1.2.0 (29.11): קטלוג גדול = כרטיסים קטנים (data-mh-big, חלק 40) — השורה = רוחב הכרטיס (התמונה ריבועית) + 140.4px.
+       נמדד ב-WebKit ב-375/390/430: 272/278/294, כל 37 השורות של Milk זהות (גם בכרום 278). בלי זה — 436 עד המדידה הראשונה,
+       וב-Safari (אין עיגון גלילה) קפיצה מהסרגל נוחתת ואז הדף "בורח" כש-MH CatCV מתקן */
+    html body .merchant-page[data-mh-big] .cat-section:not(:nth-child(-n+2 of .cat-section)) .product-slider:has(.slider-inner-container) { contain-intrinsic-size: none auto var(--mh-cv-row, calc(clamp(128px, calc((100vw - 16px) / 2.5 - 12px), 180px) + 140.4px)) !important; }
 }
 /* mh-sheetexit-v1 */
 
@@ -9031,7 +9161,7 @@ html.mh-android body .product-popup *:not(#mh-a):not(#mh-b)::after {
 /* הגוונים נמדדו מול החי באנדרואיד (אפליקציה, בנ'ס "מגש תוספות", 4 מצבים): החלון = הממוצע שהזכוכית נתנה (86% לבן מעל החנות
    המוחשכת, ±5 בגוון לפי מה שמאחור); ההדר, הפוטר, אריחי הגלגל והפאנל הפתוח יצאו בחי לבן מלא (זכוכית בתוך זכוכית בכרום);
    הכרטיס שסביב התמונה — 86% לבן, אחרת מאחורי הפינות התחתונות של התמונה נראה ריבוע הצל האפור */
-html.mh-android body .product-popup:not(#mh-a):not(#mh-b) { background: #f1eeec !important; }
+html.mh-android body .product-popup:not(#mh-a):not(#mh-b) { background: #ffffff !important; }   /* 28.11: לבן אטום כמו באייפון (חלק 22י §1 v1.1.0); היה #f1eeec — הגוון שהזכוכית נתנה */
 html.mh-android body .product-popup .v-card-title:not(#mh-a):not(#mh-b),
 html.mh-android body .product-popup .v-card-actions:not(#mh-a):not(#mh-b),
 html.mh-android body .product-popup #add_to_cart_hide_from_mobile_app:not(#mh-a):not(#mh-b),
