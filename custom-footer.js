@@ -7420,7 +7420,8 @@ log('פעיל');
    אוספי העסקים בדף הבית + הדף "הכל" — MH Collections v1.4.0 | 2026-11-05 (v1.1.0 סבב 2; v1.1.1 11.10: גם div.merchant-card — באפליקציה הכרטיס אינו <a>;
    v1.2.0 15.10, דוד: בלי מספר המקומות — המספר הכולל מעורפל; "היום"/"מחר" במקום שם היום;
    v1.3.0 18.10, דוד: בלי שורות "רוב המקומות סגורים" / "כולם סגורים" / "שבת שלום" — לקוח מבין "הכול סגור" ולא מזמין;
-   v1.4.0 5.11, דוד: ריקו סלט במקום השני ב"חלבי?" כשהוא פתוח — PINS; באדמין אי אפשר לסדר את העסקים באוסף)
+   v1.4.0 5.11, דוד: ריקו סלט במקום השני ב"חלבי?" כשהוא פתוח — PINS; באדמין אי אפשר לסדר את העסקים באוסף;
+   v1.5.0 29.11, דוד: Milk ראשונה ב"מכולות וסופרים" — גם כשהיא סגורה / "בקרוב נפתח" (PINS עם always))
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7437,7 +7438,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -7550,16 +7551,20 @@ log('פעיל');
   }, true);
 
   /* מקום קבוע לעסק באוסף (דוד 5.11: ריקו סלט שני ב"חלבי?"). באדמין אי אפשר לסדר — רק לסמן, והרשימה נשמרת בסדר של
-     רשימת הבחירה שם. רק כשהעסק פתוח: סגור נשאר עם הסגורים לפי שעת הפתיחה; פתוח יחיד = ראשון. */
-  var PINS = [{ title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 }];   /* Ricco salad */
+     רשימת הבחירה שם. רק כשהעסק פתוח: סגור נשאר עם הסגורים לפי שעת הפתיחה; פתוח יחיד = ראשון.
+     always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים"). */
+  var PINS = [
+    { title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 },                    /* Ricco salad */
+    { title: /מכולות/, id: '6a96c723644ae747fe064e93', pos: 1, always: true }     /* Milk */
+  ];
   function pinFor(title) { for (var i = 0; i < PINS.length; i++) { if (PINS[i].title.test(title || '')) { return PINS[i]; } } return null; }
   /* items בסדר ה-DOM ({rank, id} או null) → style.order לכל אינדקס: לפי rank ואז ה-DOM, והעסק הקבוע במקומו בין הפתוחים */
   function pinned(items, pin) {
     var list = [], out = [], open = 0, k = -1;
     items.forEach(function (x, i) { if (x) { list.push({ r: Math.min(x.rank, 1e7), id: x.id, i: i }); } });
     list.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
-    list.forEach(function (o, j) { if (o.r === 0) { open++; if (o.id === pin.id) { k = j; } } });
-    if (k >= 0) { list.splice(Math.min(pin.pos, open) - 1, 0, list.splice(k, 1)[0]); }
+    list.forEach(function (o, j) { if (o.r === 0) { open++; } if (o.id === pin.id && (o.r === 0 || pin.always)) { k = j; } });
+    if (k >= 0) { list.splice(Math.min(pin.pos, pin.always ? list.length : open) - 1, 0, list.splice(k, 1)[0]); }
     list.forEach(function (o, j) { out[o.i] = j; });
     return out;
   }

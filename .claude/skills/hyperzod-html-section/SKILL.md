@@ -107,12 +107,17 @@ for(const s of p.sections){const h=((s.attributes.find(a=>a.key=="CustomHTML")||
 3. **Confirm the page.** The selector shows the store name (or "Discovery page"), and the section list matches the API backup. Pasting while the builder still shows the Discovery page puts a store block on the home page.
 4. **Open the block.** Click the target **Custom Code** row and check that the blue tag outlines the expected block in the preview. In the builder preview, the hero video can stay black; that is normal.
 5. **Open the editor.** Click **Edit Custom HTML**. The modal reads "**Custom HTML** — Enter your custom HTML code below." It has a code editor with line numbers and folding (it looks like CodeMirror), and **Cancel**, **Save and Apply** and ×.
-6. **Replace the code.** David clicks into the code, selects all and pastes. For Claude:
-   - Save David's clipboard first and put it back when you are done: `pbpaste > "$SP/clip.bak"` before, then `pbcopy < /Users/sanjeebtwo/maale-css/<file>`, and after the paste `pbcopy < "$SP/clip.bak"`. A clipboard holding an image or a file is lost anyway, so mention it in the report.
-   - Click inside the code text, not the gutter.
-   - Run `computer` `key` "cmd+a", then `key` "cmd+v" **(unverified: whether the extension's cmd+v pastes the system clipboard into this iframe editor)**.
-   - Zoom on the editor: line 1 must match the file. Scroll inside the editor; the last line must match too.
-   - If pasting does not work, **do not type the code** with `type`: the editor auto-indents and auto-closes tags, and that corrupts the code. Click **Cancel** and ask David to paste it himself. You can then do steps 7–8, or he does them, and you verify.
+6. **Replace the code.** David clicks into the code, selects all and pastes. For Claude (verified 29.11 on Milk's hero + about):
+   - **David's Chrome runs on HIS computer.** `pbcopy` on this Mac does not reach it: the extension's `cmd+v` pastes **David's** clipboard (29.11 his own text landed in the editor; Cancel, nothing saved).
+   - **Typing is out:** the editor auto-closes tags (verified 29.11: typing `<b>y` added `</b></i>`).
+   - **What works:**
+     1. Push the file first; it is fetched from GitHub Pages.
+     2. Back up David's clipboard. In the admin page (`javascript_tool`, top document), create a hidden `<textarea id="mh-clipbak">` and focus it. Press `key` "cmd+v". Store the textarea's value in `window.__mhClipBak`. Report only its length; never print it.
+     3. Put the file in the clipboard. `fetch('https://davidebug10.github.io/maale-css/<file>?v=' + Date.now(), {cache:'no-store'})` (with an AbortController timeout), strip the trailing newline, put it in the textarea and `select()` it, then press `key` "cmd+c". This is a native copy, not the Clipboard API.
+     4. Paste. Click inside the code text (not the gutter), press "cmd+a", then "cmd+v". Zoom: the first and last lines must match the file.
+     5. Restore the clipboard at the end. `sessionStorage.setItem` the backup, navigate the tab to another admin page (this kills any pending clipboard promise), put the backup in a hidden textarea, select it, press "cmd+c", then remove the textarea and the sessionStorage item.
+   - **`navigator.clipboard.writeText` hangs** while David's Chrome window is in the background (`document.visibilityState` "hidden"; the evaluate timed out after 45 s). Do not use it, and navigate away afterwards so a pending call cannot overwrite the restored clipboard.
+   - If pasting does not work at all: **Cancel** and ask David to paste it himself. You can then do steps 7–8, or he does them, and you verify.
 7. **Save and Apply.** The modal closes, the preview re-renders, and the top **Save** turns black. **Nothing is live yet.** Save stays grey until something actually changes. In the video, David added one space to enable it, and that space is still live in the HaPardes hero (block 288100).
 8. **Second block.** If David asked for a second block (the SEO), repeat steps 4–7 for it: ← back to the list, then click the other Custom Code row. One Save should carry both **(unverified)**.
 9. **Save.** Click **Save** at the top right. The toast "**Changes saved successfully!** Page and settings changes are now live." appears and Save turns grey again. This is the publish: the page builder has no separate Publish step.
@@ -183,6 +188,9 @@ for(const s of p.sections){const h=((s.attributes.find(a=>a.key=="CustomHTML")||
 - **Other source:** the git history of the repo file (`git log -p -- <file>`).
 
 ## Pitfalls
+
+- **The page selector shows "Merchant page", not the store name (29.11 build).** After picking the store in **Select Merchant**, check it by two things: the tab URL carries `merchant_id%3D<id>`, and the editor opens on the block's own `id="mh-…-<slug>"`. The preview can stay grey for 20–30 s, and longer in a tab opened by the direct link.
+- **Clicking Theme in the admin opens the builder in a tab outside Claude's tab group,** which Claude cannot see or close. Navigate your own tab to `/page-builder` instead and choose the store in the selector (29.11).
 
 - **The builder opens on the Discovery page.** Always check the selector before you paste. The stray Patricks hero copy at the end of the Discovery page (274135) is probably this mistake.
 - **"Save and Apply" is not live;** only the top **Save** is. Save is grey when nothing changed.
