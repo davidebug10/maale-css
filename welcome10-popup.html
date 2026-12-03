@@ -1,0 +1,192 @@
+<!-- ============================================================
+     פופאפ קופון WELCOME10 | 10% הנחה | נייד בלבד
+     תאריך: 2026-06-27 | עיצוב Liquid Glass חדש (V2)
+     ----------------------------------------------------------
+     ⚠️ הגדרות ב-Hyperzod: Visible On = Mobile, ה-X ע"י Hyperzod.
+     ⚠️ לוגיקת ההעתקה ב-onclick על הכפתור (לא ב-<script>) — כי
+        Hyperzod מזריק ב-innerHTML ותגי script לא רצים. לא לגעת!
+     ⚠️ המרכוז ממוקד דרך :has(#mh-welcome-popup) — לא נוגע
+        בפופאפים אחרים.
+     3.12 (דוד: "מרובע על רקע", בעיקר בנייד): בלי הגיליון הלבן של Hyperzod
+        סביב הכרטיס, כרטיס לבן אטום ו-X עגול בפינה — כמו פופאפי המבצעים
+        (katsefet-popup.html / hapardes-popup.html). התוכן וההעתקה — כמו שהיו.
+     ============================================================ -->
+
+<div id="mh-welcome-popup" dir="rtl">
+  <div class="mhw-aurora mhw-aurora-1"></div>
+  <div class="mhw-aurora mhw-aurora-2"></div>
+
+  <div class="mhw-iconwrap">
+    <span class="mhw-iconglow"></span>
+    <span class="mhw-icon">🎁</span>
+  </div>
+
+  <div class="mhw-hero">
+    <span class="mhw-num">10%</span>
+    <span class="mhw-num-label">הנחה</span>
+  </div>
+
+  <h2 class="mhw-title">על ההזמנה הראשונה שלך!</h2>
+  <p class="mhw-sub">השתמשו בקוד הבא בעת התשלום</p>
+
+  <div class="mhw-code-box" id="mhw-code">WELCOME10</div>
+
+  <!-- כפתור העתקה — הלוגיקה ב-onclick. אין לשנות! -->
+  <button class="mhw-copy-btn" type="button" onclick="(function(b){var c='WELCOME10';function d(){b.textContent='✓ הקוד הועתק!';b.className='mhw-copy-btn copied';setTimeout(function(){b.textContent='העתק קוד';b.className='mhw-copy-btn';},2000);}function f(){try{var t=document.createElement('textarea');t.value=c;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.focus();t.select();document.execCommand('copy');document.body.removeChild(t);d();}catch(e){b.textContent='העתק ידנית: '+c;}}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(d).catch(f);}else{f();}})(this)">העתק קוד</button>
+</div>
+
+<style>
+/* === פופאפ WELCOME10 V2 | 2026-06-27 === */
+
+/* מרכוז המעטפת של Hyperzod (ממוקד רק לפופאפ הזה) */
+.v-overlay__content:has(#mh-welcome-popup),
+.v-dialog__content:has(#mh-welcome-popup),
+.v-bottom-sheet__content:has(#mh-welcome-popup){
+  top:50% !important;
+  bottom:auto !important;
+  left:0 !important;
+  right:0 !important;
+  margin:auto !important;
+  transform:translateY(-50%) !important;
+  height:max-content !important;
+}
+/* בלי הגיליון הלבן של Hyperzod סביב הכרטיס (נייד) — זה היה ה"מרובע על רקע" */
+.v-bottom-sheet__content:has(#mh-welcome-popup) > .tw-bg-white{ background:transparent !important; }
+.v-bottom-sheet__content:has(#mh-welcome-popup) .tw-pb-6{ padding-bottom:0 !important; }
+/* ה-X של Hyperzod: עיגול אפור-בהיר 32px בתוך הפינה הימנית של הכרטיס */
+.v-bottom-sheet__content:has(#mh-welcome-popup) .tw-top-4.tw-right-4{ top:14px !important; right:30px !important; z-index:5 !important; }
+.v-bottom-sheet__content:has(#mh-welcome-popup) .tw-top-4.tw-right-4 > div{
+  width:32px !important; height:32px !important; background:#f1f2f4 !important; box-shadow:none !important;
+}
+
+/* הכרטיס */
+#mh-welcome-popup{
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  max-width:404px;
+  margin:0 auto;
+  padding:30px 24px 24px;
+  border-radius:22px;
+  background:#fff;
+  box-shadow:0 24px 60px rgba(0,0,0,.18);
+  font-family:'Heebo','Inter',-apple-system,sans-serif;
+  direction:rtl;
+  text-align:center;
+  overflow:hidden;
+  animation:mhw-card-in .55s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+#mh-welcome-popup *{box-sizing:border-box;}
+
+/* הילות אור ברקע */
+#mh-welcome-popup .mhw-aurora{
+  position:absolute; border-radius:50%;
+  pointer-events:none; z-index:0; filter:blur(8px);
+}
+#mh-welcome-popup .mhw-aurora-1{
+  top:-70px; right:-50px; width:200px; height:200px;
+  background:radial-gradient(circle, rgba(227,30,36,0.22), transparent 70%);
+  animation:mhw-drift1 9s ease-in-out infinite;
+}
+#mh-welcome-popup .mhw-aurora-2{
+  bottom:-80px; left:-60px; width:220px; height:220px;
+  background:radial-gradient(circle, rgba(255,128,140,0.18), transparent 70%);
+  animation:mhw-drift2 11s ease-in-out infinite;
+}
+
+/* כל התוכן מעל ההילות */
+#mh-welcome-popup > *:not(.mhw-aurora){position:relative; z-index:1;}
+
+/* אייקון המתנה */
+#mh-welcome-popup .mhw-iconwrap{
+  position:relative; width:64px; height:64px; margin:0 auto 10px;
+  display:flex; align-items:center; justify-content:center;
+  animation:mhw-pop .5s cubic-bezier(0.34,1.56,0.64,1) both;
+  animation-delay:.05s;
+}
+#mh-welcome-popup .mhw-iconglow{
+  position:absolute; inset:-12px; border-radius:50%;
+  background:radial-gradient(circle, rgba(227,30,36,0.4), transparent 70%);
+  z-index:0;
+  animation:mhw-glow 2.6s ease-in-out infinite;
+}
+#mh-welcome-popup .mhw-icon{
+  position:relative; z-index:1;
+  font-size:46px; line-height:1;
+  animation:mhw-float 3.4s ease-in-out infinite;
+}
+
+/* ההטבה הגדולה */
+#mh-welcome-popup .mhw-hero{
+  display:flex; align-items:baseline; justify-content:center; gap:6px;
+  margin:0 0 6px;
+  animation:mhw-rise .5s ease both; animation-delay:.12s;
+}
+#mh-welcome-popup .mhw-num{
+  font-size:64px; font-weight:900; line-height:1; letter-spacing:-1px;
+  background:linear-gradient(135deg, #e31e24 0%, #b3161b 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:#e31e24;
+}
+#mh-welcome-popup .mhw-num-label{ font-size:24px; font-weight:800; color:#b3161b; }
+
+#mh-welcome-popup .mhw-title{
+  font-size:21px; font-weight:800; color:#1a1a1a; margin:0 0 6px; line-height:1.4;
+  animation:mhw-rise .5s ease both; animation-delay:.18s;
+}
+#mh-welcome-popup .mhw-sub{
+  font-size:15px; font-weight:500; color:#4a5568; margin:0 0 16px; line-height:1.5;
+  animation:mhw-rise .5s ease both; animation-delay:.24s;
+}
+
+/* תיבת הקוד */
+#mh-welcome-popup .mhw-code-box{
+  font-size:28px; font-weight:800; letter-spacing:3px; color:#b3161b;
+  background:rgba(255,255,255,0.85);
+  border:2px dashed #e31e24; border-radius:16px;
+  padding:14px 10px; margin:0 0 14px;
+  user-select:all;
+  box-shadow:inset 0 1px 3px rgba(179,22,27,0.06);
+  animation:mhw-rise .5s ease both; animation-delay:.30s;
+}
+
+/* כפתור העתקה */
+#mh-welcome-popup .mhw-copy-btn{
+  display:block; width:100%; font-family:inherit;
+  font-size:17px; font-weight:700; color:#fff;
+  background:linear-gradient(135deg, #e31e24 0%, #b3161b 100%);
+  border:none; border-radius:16px; padding:15px; cursor:pointer; margin-bottom:0;
+  transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), box-shadow .3s ease, background .3s ease;
+  box-shadow:0 10px 24px rgba(227,30,36,0.32);
+  position:relative; overflow:hidden;
+  animation:mhw-rise .5s ease both; animation-delay:.36s;
+}
+#mh-welcome-popup .mhw-copy-btn::before{
+  content:''; position:absolute; top:0; left:-60%; width:45%; height:100%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.5), transparent);
+  transform:skewX(-20deg);
+  animation:mhw-shine 3.4s ease-in-out infinite;
+}
+#mh-welcome-popup .mhw-copy-btn:active{ transform:scale(0.97); }
+#mh-welcome-popup .mhw-copy-btn.copied{
+  background:linear-gradient(135deg, #01C267 0%, #019e54 100%);
+  box-shadow:0 10px 24px rgba(1,194,103,0.32);
+}
+/* בזמן "הועתק" — מכבים את הברק כדי לא להסיח מההצלחה */
+#mh-welcome-popup .mhw-copy-btn.copied::before{ display:none; }
+
+/* אנימציות */
+@keyframes mhw-card-in{ from{opacity:0; transform:translateY(20px) scale(0.96);} to{opacity:1; transform:translateY(0) scale(1);} }
+@keyframes mhw-pop{ from{opacity:0; transform:scale(0.6);} to{opacity:1; transform:scale(1);} }
+@keyframes mhw-rise{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+@keyframes mhw-float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);} }
+@keyframes mhw-glow{ 0%,100%{opacity:0.5; transform:scale(1);} 50%{opacity:0.85; transform:scale(1.12);} }
+@keyframes mhw-drift1{ 0%,100%{transform:translate(0,0);} 50%{transform:translate(-14px,12px);} }
+@keyframes mhw-drift2{ 0%,100%{transform:translate(0,0);} 50%{transform:translate(14px,-12px);} }
+@keyframes mhw-shine{ 0%,55%{left:-60%;} 100%{left:150%;} }
+
+/* כיבוד העדפת תנועה מופחתת — הכל גלוי וסטטי */
+@media (prefers-reduced-motion:reduce){
+  #mh-welcome-popup, #mh-welcome-popup *{ animation:none !important; }
+}
+</style>

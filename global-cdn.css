@@ -8305,6 +8305,10 @@ html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card 
     content: attr(data-mh-meta) !important; display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
     font-size: 13px !important; font-weight: 600 !important; line-height: 18px !important; color: #6b7280 !important; }
 html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card [id="AverageRating"] { display: none !important; }   /* הדירוג עובר לשורת המידע: "★ 4.8 · בשרי · מהדרין" */
+/* תג הקופון של Hyperzod (.merchant-offer-chip — מופיע לבד כשלעסק יש קופון ציבורי, 3.12 PARDES10 בהפרדס): "קוד הנחה:" לפני הקוד,
+   שיהיה ברור מה זה (דוד 3.12). הקוד הוא ה-span האחרון (לפניו האייקון והמפריד) */
+html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card .merchant-offer-chip > div > span:last-child::before { content: 'קוד הנחה: ' !important; font-weight: 500 !important; color: #6b7280 !important; }
+html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card .merchant-offer-chip > div > span:last-child { font-weight: 700 !important; }
 /* כרטיס קטן (פריסת "שתי שורות") */
 html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card.merchant-card--compact .cover-img { border-radius: 14px !important; aspect-ratio: 4 / 3 !important; }
 html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card.merchant-card--compact .merchant-card-title { font-size: 14.5px !important; line-height: 20px !important; }
