@@ -4,8 +4,8 @@
        • Type: HTML · Location: Merchant → הפרדס בלבד
        • Visible On: Both (אתר + אפליקציה) · Frequency: Always · Width 500 · Height 500
        • ה-X והרקע הכהה — של Hyperzod
-     ⚠️ אין <script> (Hyperzod מזריק ב-innerHTML); onclick כן רץ: "העתקה" מעתיקה את הקוד, "להזמנה" סוגר.
-        ההעתקה: בחירה של טקסט הקוד + execCommand('copy') בתוך הלחיצה (בלי פוקוס — החלון של Hyperzod תופס פוקוס,
+     ⚠️ אין <script> (Hyperzod מזריק ב-innerHTML); onclick כן רץ: הכפתור הגדול מעתיק את הקוד (דוד 3.12 — במקום "להזמנה",
+        שרק סגר). ההעתקה: בחירה של טקסט הקוד + execCommand('copy') בתוך הלחיצה (בלי פוקוס — החלון של Hyperzod תופס פוקוס,
         ו-textarea נסתר לא נבחר בתוכו); רק אם זה נכשל — navigator.clipboard.
      data-mh-until: אחרי מוצ"ש 5.12 23:59 הפופאפ נסגר לבד (MH PromoEnd ב-custom-footer.js).
      אחר כך לכבות אותו באדמין במתג הסטטוס (לא למחוק) — כשנוח, בלי לחץ.
@@ -16,12 +16,9 @@
   <div class="mhp-in">
     <div class="mhp-h">10% הנחה על כל התפריט</div>
     <div class="mhp-sub">בתוקף עד מוצאי שבת 5.12</div>
-    <div class="mhp-code">
-      <div><small>קוד קופון</small><b dir="ltr">PARDES10</b></div>
-      <button type="button" class="mhp-copy" onclick="event.stopPropagation();var b=this,c='PARDES10',s=window.getSelection(),r=document.createRange(),k=false,h=function(e){e.clipboardData.setData('text/plain',c);e.preventDefault()},ok=function(){b.textContent='הועתק ✓';b.setAttribute('data-on','')};r.selectNodeContents(b.parentNode.querySelector('b'));s.removeAllRanges();s.addRange(r);document.addEventListener('copy',h);try{k=document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);s.removeAllRanges();if(k){ok()}else{try{navigator.clipboard.writeText(c).then(ok)}catch(e){}}return false">העתקה</button>
-    </div>
+    <div class="mhp-code"><small>קוד קופון</small><b dir="ltr">PARDES10</b></div>
     <div class="mhp-note">הקוד מחכה לכם גם בעגלה, ב"הצעות בשבילך"</div>
-    <a class="mhp-btn" href="javascript:void(0)" onclick="var o=this.closest('.v-overlay'),x=o&&o.querySelector('.close-btn,.tw-top-4 .cursor-pointer');if(x)x.click();return false">להזמנה</a>
+    <button type="button" class="mhp-btn" onclick="event.stopPropagation();var b=this,c='PARDES10',s=window.getSelection(),r=document.createRange(),k=false,h=function(e){e.clipboardData.setData('text/plain',c);e.preventDefault()},ok=function(){b.textContent='✓ הקוד הועתק';b.setAttribute('data-on','')};r.selectNodeContents(b.parentNode.querySelector('.mhp-code b'));s.removeAllRanges();s.addRange(r);document.addEventListener('copy',h);try{k=document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);s.removeAllRanges();if(k){ok()}else{try{navigator.clipboard.writeText(c).then(ok)}catch(e){}}return false">העתקת הקוד</button>
   </div>
 </div>
 
@@ -60,22 +57,18 @@
 #mh-pop-pardes .mhp-sub{ font-size:13px; font-weight:600; color:#6b7280; margin:0 0 14px; }
 /* כרטיס הקוד: מסגרת מקווקוות בחום של הפרדס (#c98f55, כמו בהירו של החנות); האדום — רק בכפתור */
 #mh-pop-pardes .mhp-code{
-  display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px;
-  padding:10px 14px 10px 10px; border:1.5px dashed #c98f55; border-radius:14px; background:#fbf6ef;
+  margin:0 0 8px; padding:9px 14px 11px; border:1.5px dashed #c98f55; border-radius:14px; background:#fbf6ef; text-align:center;
 }
-#mh-pop-pardes .mhp-code small{ display:block; font-size:12px; font-weight:600; color:#8a6a48; line-height:1.2; }
-#mh-pop-pardes .mhp-code b{ display:block; font-size:22px; font-weight:900; letter-spacing:1.5px; line-height:1.2; color:#111; text-align:right; }
-#mh-pop-pardes .mhp-copy{
-  flex:none; height:36px; padding:0 16px; margin:0; border-radius:999px; border:1.5px solid #111; background:#fff; color:#111;
-  font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent;
-}
-#mh-pop-pardes .mhp-copy[data-on]{ background:#111; color:#fff; }
-#mh-pop-pardes .mhp-note{ font-size:13px; font-weight:600; color:#6b7280; margin:0 0 16px; }
+#mh-pop-pardes .mhp-code small{ display:block; font-size:12px; font-weight:600; color:#8a6a48; line-height:1.3; }
+#mh-pop-pardes .mhp-code b{ display:block; font-size:26px; font-weight:900; letter-spacing:2px; line-height:1.2; color:#111; text-align:center; }
+#mh-pop-pardes .mhp-note{ font-size:13px; font-weight:600; color:#6b7280; margin:0 0 16px; text-align:center; }
+/* הכפתור הגדול מעתיק את הקוד (דוד 3.12: "להזמנה" רק סגר — כמו ה-X); אחרי ההעתקה — ירוק, כמו בפופאפ WELCOME10 */
 #mh-pop-pardes .mhp-btn{
-  display:flex; align-items:center; justify-content:center; height:48px; border-radius:999px;
+  display:flex; align-items:center; justify-content:center; width:100%; height:48px; margin:0; padding:0; border:0; border-radius:999px;
   background:linear-gradient(135deg,#ff3b41 0%,#c8151b 100%); color:#fff !important;
-  font-size:16px; font-weight:800; text-decoration:none; -webkit-tap-highlight-color:transparent;
+  font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
-#mh-pop-pardes .mhp-btn:active, #mh-pop-pardes .mhp-copy:active{ transform:scale(.97); }
+#mh-pop-pardes .mhp-btn[data-on]{ background:linear-gradient(135deg,#01C267 0%,#019e54 100%); }
+#mh-pop-pardes .mhp-btn:active{ transform:scale(.97); }
 .html-popup #mh-pop-pardes{ max-width:none; }
 </style>
