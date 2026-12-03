@@ -444,6 +444,215 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   if (/Android/i.test(ua)) { html.classList.add('mh-android'); }
 })();
 
+
+/* =========================================================
+   עוגיות + Google Analytics — MH Consent v1.0.0 | 2026-12-03
+   (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
+   - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
+     נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
+   - הבחירה רק בדפדפן: localStorage mh_consent = granted | denied. בלי שרת ובלי סקריפט הסכמה חיצוני.
+   - פס קטן בתחתית, position:fixed (בלי תזוזת תוכן), מעל מה שקבוע שם — סרגל הניווט, כפתור העגלה, בועת הווטסאפ:
+     נמדד ב-elementsFromPoint, בלי רשימת סלקטורים. לא בצ'ק-אאוט ובדפי התשלום וההזמנה (HIDE). שני כפתורים שווים.
+     עד הבחירה בועת הווטסאפ מוסתרת (חוזרת מיד אחריה) — אחרת הפס נערם מעליה וגבוה מדי.
+   - "הגדרות עוגיות" פותח אותו שוב: כל קישור עם href="#cookie-settings" — בפוטר של האתר (מוזרק כאן), בתפריט החשבון
+     (סקריפט #3), ובכל מקום אחר שיוסיפו (למשל דף מדיניות הפרטיות). גם כתובת שמסתיימת ב-#cookie-settings.
+   - ל-Google יוצאת כתובת בלי פרטי הזמנה ותשלום (clean): בכל נתיב חוץ מעסקים/מוצרים/עמודי תוכן, קטע עם ספרה או
+     ארוך (מספר הזמנה, טוקן של קישור תשלום, מזהה תשלום) → ":id"; מהשאילתה נשארים רק utm_*, gclid/gbraid/wbraid ו-q.
+     הכתובת הנקייה מתעדכנת לפני ש-Google סופרת מעבר דף: העטיפה שלנו ל-pushState נוצרת לפני gtag.js (שעוטף אותה).
+   - app_shell = ios / android / web (אפליקציה = window.ReactNativeWebView, כמו Hyperzod; לא mh-ios-app — webkit
+     קיים גם בדפדפנים שבתוך אינסטגרם/פייסבוק, ושם נפתחים קישורי המודעות).
+   - "רק הכרחיות" אחרי "מאשר": ga-disable + מחיקת עוגיות _ga.
+   נכשל-פתוח: בלי הבלוק אין פס ואין מדידה, האתר עובד. בדיקה: window.MH_CONSENT.stats() / .open() / .clean(url)
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__MH_CONSENT__ || window.self !== window.top) { return; }   /* בתוך iframe (חלון התקנון/המדיניות שמציג דף של האתר) — לא פס ולא מדידה */
+  window.__MH_CONSENT__ = true;
+  var GA = 'G-MGSBQ5DSS3', KEY = 'mh_consent', LINK = '#cookie-settings';
+  var TXT = {
+    msg: 'אנחנו משתמשים בעוגיות כדי שהאתר יעבוד, ובאישורך גם כדי למדוד את השימוש בו (Google Analytics).',
+    policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
+  };
+  var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/;
+  var stats = { version: '1.0.0', choice: null, ga: false, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var bar = null, timer = 0;
+
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function put(v) { stats.choice = v; try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  function clean(u) {
+    if (!u) { return ''; }
+    try {
+      var x = new URL(u, location.href), q = [];
+      if (x.origin !== location.origin) { return x.origin + '/'; }
+      var p = /^(\/[a-z]{2})?\/(m|m-category|page)\//.test(x.pathname) ? x.pathname : x.pathname.replace(/\/[^/]*(\d|[^/]{16})[^/]*/g, '/:id');
+      x.searchParams.forEach(function (v, k) { if (/^(utm_\w+|gclid|gbraid|wbraid|q)$/.test(k)) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); } });
+      return x.origin + p + (q.length ? '?' + q.join('&') : '');
+    } catch (e) { return location.origin + '/'; }
+  }
+
+  function load() {
+    if (stats.ga) { return; }
+    stats.ga = true;
+    var w = window, last = clean(location.href);
+    w.dataLayer = w.dataLayer || [];
+    /* SEC-029: ה-gtag.js של G-MGSBQ5DSS3 נשען על המכולה GTM-WHGHCLHM — רק תגים של Google רצים (לא קוד שיפורסם שם בלי commit כאן) */
+    w.dataLayer.push({ 'gtm.allowlist': ['google'] });
+    w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('set', 'user_properties', { app_shell: !w.ReactNativeWebView ? 'web' : /Android/i.test(navigator.userAgent) ? 'android' : 'ios' });
+    w.gtag('set', document.referrer ? { page_location: last, page_referrer: clean(document.referrer) } : { page_location: last });
+    w.gtag('config', GA, { send_page_view: false });
+    function pv(ref) { w.gtag('event', 'page_view', ref ? { page_location: last, page_referrer: ref, page_title: document.title } : { page_location: last, page_title: document.title }); }
+    pv(document.referrer ? clean(document.referrer) : '');
+    /* כותרת הדף מתעדכנת אחרי הניווט — מחכים רגע לפני שסופרים */
+    function upd() { var now = clean(location.href), ref = last; if (now !== last) { last = now; w.gtag('set', { page_location: now, page_referrer: ref }); setTimeout(function () { pv(ref); }, 400); } }
+    ['pushState', 'replaceState'].forEach(function (m) {
+      var orig = history[m];
+      history[m] = function () { var r = orig.apply(this, arguments); try { upd(); } catch (e) { stats.errors++; } return r; };
+    });
+    w.addEventListener('popstate', upd);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    document.head.appendChild(s);
+  }
+
+  function revoke() {
+    window['ga-disable-' + GA] = true;
+    var dom = location.hostname.replace(/^www\./, '');
+    document.cookie.split(/;\s*/).forEach(function (c) {
+      var n = c.split('=')[0];
+      if (/^_ga/.test(n)) { ['', '; domain=.' + dom, '; domain=' + location.hostname].forEach(function (d) { document.cookie = n + '=; Max-Age=0; path=/' + d; }); }
+    });
+  }
+
+  function choose(v) {
+    put(v);
+    if (v === 'granted') { window['ga-disable-' + GA] = false; load(); } else { revoke(); }
+    clearInterval(timer);
+    bar.hidden = true;
+    document.documentElement.classList.remove('mh-consent-open');
+  }
+
+  /* מה שקבוע בתחתית מתחת לפס (סרגל הניווט, כפתור העגלה, בועת הווטסאפ) — הפס עולה מעליו, שכבה אחרי שכבה.
+     דוגמים רצועה של 60px מתחת לפס (3 נקודות לרוחב × 3 גבהים): האלמנט העליון שאינו הפס, ואב fixed/sticky שלו.
+     לא לפי פגיעה במיכל עצמו — המיכל של סרגל הניווט שקוף ללחיצות (pointer-events:none), רק הגלולה נתפסת.
+     מיכל גבוה מ-40% מהמסך (חלון, רקע של פופאפ) — לא נחשב. */
+  function fixedTop(x, y) {
+    var st = document.elementsFromPoint(x, y);
+    for (var j = 0; j < st.length; j++) {
+      if (bar.contains(st[j]) || st[j].closest('.v-overlay')) { continue; }   /* פופאפ פתוח (Vuetify) — מסתכלים מה מתחתיו */
+      for (var e = st[j]; e && e !== document.body; e = e.parentElement) {
+        if (/fixed|sticky/.test(getComputedStyle(e).position)) { var r = e.getBoundingClientRect(); return r.height < innerHeight * 0.4 ? r.top : null; }
+      }
+      return null;
+    }
+    return null;
+  }
+  function place() {
+    try {
+      bar.style.visibility = HIDE.test(location.pathname) ? 'hidden' : '';
+      var r = bar.getBoundingClientRect(), H = innerHeight, lift = 0, xs = [r.left + 16, (r.left + r.right) / 2, r.right - 16];
+      for (var k = 0; k < 5; k++) {
+        var top = null;
+        for (var dy = 2; dy <= 62; dy += 30) {
+          for (var i = 0; i < 3; i++) { var t = fixedTop(xs[i], H - lift - dy); if (t !== null && (top === null || t < top)) { top = t; } }
+        }
+        if (top === null || H - top <= lift) { break; }
+        lift = H - top;
+      }
+      if (lift !== stats.lift) { stats.lift = lift; bar.style.setProperty('--mhc-lift', lift + 'px'); }
+    } catch (e) { stats.errors++; }
+  }
+
+  function show() {
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'mh-consent';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', TXT.link);
+      bar.setAttribute('dir', 'rtl');
+      bar.innerHTML = '<p>' + TXT.msg + ' <a href="/he/page/privacy-policy">' + TXT.policy + '</a></p>' +
+        '<div class="mhc-b"><button type="button" data-v="granted">' + TXT.yes + '</button><button type="button" data-v="denied">' + TXT.no + '</button></div>';
+      bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (b) { choose(b.getAttribute('data-v')); } });
+      document.body.appendChild(bar);
+    }
+    bar.hidden = false;
+    document.documentElement.classList.add('mh-consent-open');   /* בועת הווטסאפ מוסתרת עד הבחירה — הפס יושב ישר מעל הסרגל */
+    stats.shown++;
+    place();
+    clearInterval(timer);
+    timer = setInterval(place, 800);
+  }
+
+  /* הנוסח מהאדמין (דוד 3.12 דרך maale-ops: מילים באתר = תוכן באדמין, לא בקוד) — עמוד תוכן cookie-banner, נקרא רק כשהפס
+     עומד להופיע (אין עדיין בחירה). טקסט בלבד: DOMParser לא מריץ סקריפטים ולא טוען תמונות; עד 400 תווים, עד 1.5 שנ'.
+     אין עמוד / שגיאה / איטי → TXT.msg. הכפתורים והקישור — כאן. */
+  function withText(done) {
+    var fin = false;
+    function end(m) { if (fin) { return; } fin = true; if (m) { TXT.msg = m; stats.text = 'page'; } done(); }
+    setTimeout(end, 1500);
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'https://api.hyperzod.app/store/v1/page?slug=cookie-banner&locale=he');
+      x.setRequestHeader('X-Tenant', location.hostname);
+      x.onload = function () {
+        try {
+          var j = JSON.parse(x.responseText), b = j && j.success && j.data && j.data.body;
+          if (!b) { end(); return; }
+          var d = new DOMParser().parseFromString(b, 'text/html'), rm = d.querySelectorAll('script,style,template,noscript'), ps, t = '';
+          for (var i = 0; i < rm.length; i++) { rm[i].remove(); }
+          ps = d.querySelectorAll('p');   /* הנוסח = הפסקאות בעמוד (כותרת העמוד לא נכנסת); בלי פסקאות — כל הטקסט */
+          for (var k = 0; k < ps.length; k++) { t += ' ' + ps[k].textContent; }
+          end((ps.length ? t : d.body.textContent).replace(/\s+/g, ' ').trim().slice(0, 400));
+        } catch (e) { end(); }
+      };
+      x.onerror = function () { end(); };
+      x.send();
+    } catch (e) { end(); }
+  }
+
+  function footerLink() {
+    var f = document.getElementById('MainFooter');
+    if (!f || f.querySelector('.mhc-link')) { return; }
+    var a = document.createElement('a');
+    a.className = 'mhc-link';
+    a.href = LINK;
+    a.textContent = TXT.link;
+    (f.querySelector('.v-container') || f).appendChild(a);   /* הפוטר עצמו flex בשורה — בתוך המכל הקישור מקבל שורה מלאה */
+  }
+
+  window.MH_CONSENT = { version: stats.version, stats: function () { return stats; }, open: show, clean: clean };
+  try {
+    var st = document.createElement('style');
+    st.textContent =
+      'html body #mh-consent{position:fixed!important;z-index:1600!important;left:12px!important;right:12px!important;max-width:560px;margin:0 auto!important;' +
+      'bottom:max(calc(var(--mhc-lift,0px) + 10px),calc(12px + env(safe-area-inset-bottom)))!important;box-sizing:border-box!important;padding:12px 14px!important;' +
+      'background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(0,0,0,.08)!important;' +
+      'border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.16)!important;font-family:Heebo,Inter,-apple-system,sans-serif!important;color:#1a1a1a!important;text-align:right!important}' +
+      'html body #mh-consent[hidden]{display:none!important}html.mh-consent-open body #mh-wa{visibility:hidden!important}' +
+      'html body #mh-consent p{margin:0 0 10px!important;font-size:13px!important;line-height:1.45!important;font-weight:500!important;color:#1a1a1a!important}' +
+      'html body #mh-consent p a{color:inherit!important;text-decoration:underline!important;font-weight:700!important}' +
+      'html body #mh-consent .mhc-b{display:flex!important;gap:8px!important}' +
+      'html body #mh-consent .mhc-b button{flex:1 1 0!important;height:44px!important;margin:0!important;padding:0 12px!important;border-radius:999px!important;border:1.5px solid #1a1a1a!important;' +
+      'background:#fff!important;color:#1a1a1a!important;font:800 14px/1 Heebo,Inter,-apple-system,sans-serif!important;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      'html body #mh-consent .mhc-b button:focus-visible{outline:3px solid #c8151b!important;outline-offset:2px!important}' +
+      '@media (min-width:900px){html body #mh-consent{left:auto!important;right:24px!important;width:400px!important;margin:0!important;bottom:calc(var(--mhc-lift,0px) + 24px)!important}}' +
+      'html body #MainFooter .mhc-link{display:block!important;text-align:center!important;font-size:12px!important;color:#6b7280!important;text-decoration:underline!important;padding:8px 0 14px!important}';
+    document.head.appendChild(st);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href$="' + LINK + '"]');
+      if (a) { e.preventDefault(); e.stopPropagation(); show(); }
+    }, true);
+    stats.choice = get();
+    if (stats.choice === 'granted') { load(); }
+    if (stats.choice !== 'granted' && stats.choice !== 'denied' || location.hash === LINK) { withText(show); }
+    footerLink();
+    new MutationObserver(function () { try { footerLink(); } catch (e) { stats.errors++; } }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) { stats.errors++; }
+  /* mh-consent-v1 */
+})();
 /* =========================================================
    Welcome Page - Terms acceptance sentence + Terms popup
    Date: 2026-06-27 (14.11: + מדיניות הפרטיות באותו פופאפ, בלי "שקראת")
@@ -608,7 +817,8 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     var PAGES = [
         { id:'mh-link-takanon',  icon:'📜', text:'תקנון האתר',      href:'/he/page/takanon' },
         { id:'mh-link-privacy',  icon:'🔒', text:'מדיניות הפרטיות', href:'/he/page/privacy-policy' },
-        { id:'mh-link-negishut', icon:'♿', text:'הצהרת נגישות',     href:'/he/page/negishut' }
+        { id:'mh-link-negishut', icon:'♿', text:'הצהרת נגישות',     href:'/he/page/negishut' },
+        { id:'mh-link-cookies',  icon:'🍪', text:'הגדרות עוגיות',   href:'#cookie-settings' }   // 3.12: פותח את פס העוגיות (MH Consent)
     ];
 
     function buildLink(p) {
