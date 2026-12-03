@@ -7423,7 +7423,8 @@ log('פעיל');
    v1.4.0 5.11, דוד: ריקו סלט במקום השני ב"חלבי?" כשהוא פתוח — PINS; באדמין אי אפשר לסדר את העסקים באוסף;
    v1.5.0 29.11, דוד: Milk ראשונה ב"מכולות וסופרים" — גם כשהיא סגורה / "בקרוב נפתח" (PINS עם always);
    v1.6.0 29.11, דוד: הסדר (פתוחים קודם) גם ב"שתי שורות" — grid2(), רשת עם מקום לכל כרטיס; snap רק אחרי נגיעה ראשונה —
-   ב-WebKit שורות נפתחו באמצע/בסוף אחרי הסידור)
+   ב-WebKit שורות נפתחו באמצע/בסוף אחרי הסידור;
+   v1.7.0 3.12, maale-ops/דוד: הפרדס ראשון ב"חלבי?" עד מוצ"ש 5.12 23:59 (מבצע PARDES10) — PINS עם until, כמה קבועים באוסף אחד)
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7440,7 +7441,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.6.0';
+  var VERSION = '1.7.0';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -7554,19 +7555,29 @@ log('פעיל');
 
   /* מקום קבוע לעסק באוסף (דוד 5.11: ריקו סלט שני ב"חלבי?"). באדמין אי אפשר לסדר — רק לסמן, והרשימה נשמרת בסדר של
      רשימת הבחירה שם. רק כשהעסק פתוח: סגור נשאר עם הסגורים לפי שעת הפתיחה; פתוח יחיד = ראשון.
-     always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים"). */
+     always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים").
+     until = עד מתי (מבצע זמני) — אחריו הקבוע נעלם והסדר חוזר לבד, בלי לכבות (3.12: הפרדס עד מוצ"ש). */
   var PINS = [
+    { title: /חלבי/, id: '6b0811f7a0103c9df20f0572', pos: 1, until: Date.parse('2026-12-05T23:59:00+02:00') },   /* HaPardes — PARDES10 */
     { title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 },                    /* Ricco salad */
     { title: /מכולות/, id: '6a96c723644ae747fe064e93', pos: 1, always: true }     /* Milk */
   ];
-  function pinFor(title) { for (var i = 0; i < PINS.length; i++) { if (PINS[i].title.test(title || '')) { return PINS[i]; } } return null; }
-  /* items בסדר ה-DOM ({rank, id} או null) → style.order לכל אינדקס: לפי rank ואז ה-DOM, והעסק הקבוע במקומו בין הפתוחים */
-  function pinned(items, pin) {
-    var list = [], out = [], open = 0, k = -1;
+  /* כל הקבועים הפעילים של האוסף לפי המקום (1 לפני 2), או null */
+  function pinFor(title) {
+    var now = Date.now(), out = PINS.filter(function (p) { return p.title.test(title || '') && !(now >= p.until); });
+    return out.length ? out.sort(function (a, b) { return a.pos - b.pos; }) : null;
+  }
+  /* items בסדר ה-DOM ({rank, id} או null) → style.order לכל אינדקס: לפי rank ואז ה-DOM, וכל עסק קבוע במקומו בין הפתוחים */
+  function pinned(items, pins) {
+    var list = [], out = [], open = 0;
     items.forEach(function (x, i) { if (x) { list.push({ r: Math.min(x.rank, 1e7), id: x.id, i: i }); } });
     list.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
-    list.forEach(function (o, j) { if (o.r === 0) { open++; } if (o.id === pin.id && (o.r === 0 || pin.always)) { k = j; } });
-    if (k >= 0) { list.splice(Math.min(pin.pos, pin.always ? list.length : open) - 1, 0, list.splice(k, 1)[0]); }
+    list.forEach(function (o) { if (o.r === 0) { open++; } });
+    pins.forEach(function (pin) {
+      var k = -1;
+      list.forEach(function (o, j) { if (o.id === pin.id && (o.r === 0 || pin.always)) { k = j; } });
+      if (k >= 0) { list.splice(Math.min(pin.pos, pin.always ? list.length : open) - 1, 0, list.splice(k, 1)[0]); }
+    });
     list.forEach(function (o, j) { out[o.i] = j; });
     return out;
   }
@@ -9299,6 +9310,53 @@ log('פעיל');
   } catch (e) { stats.errors++; }
   window.MH_CATCV = { version: '1.1.0', run: run, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-catcv-v1 */
+})();
+
+/* ============================================================
+   סוף מבצע בלי לזכור לכבות — MH PromoEnd v1.0.0 | 2026-12-03
+   (maale-ops/דוד 3.12: פופאפ הפרדס עד מוצ"ש 5.12 23:59, "נעלם לבד"; לפופאפים של Hyperzod אין תאריך סיום)
+   תוכן עם data-mh-until="<ISO עם אזור זמן>" — אחרי הזמן הזה הוא לא מוצג:
+   - בפופאפ (Promotions → Popups, HTML): נסגר ב-X של Hyperzod (הבא בתור קופץ כרגיל), ועד שנסגר — מוסתר עם הרקע הכהה,
+     בלי הבהוב. ההסתרה ב-:has על התוכן ולא על המעטפת — Vue יכול למחזר את המעטפת לפופאפ הבא.
+   - בכל מקום אחר (למשל סקשן Custom HTML): display:none.
+   נכשל-פתוח: בלי ה-JS הפופאפ ממשיך לקפוץ עד שמכבים אותו באדמין. בדיקה: window.MH_PROMOEND.stats()
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_PROMOEND__) { return; }
+  window.__MH_PROMOEND__ = true;
+  var stats = { version: '1.0.0', closed: 0, hidden: 0, errors: 0 };
+  function end(el) {
+    el.setAttribute('data-mh-ended', '');   /* ה-CSS למטה מסתיר את המעטפת מיד */
+    if (!el.closest('.v-overlay')) { el.style.display = 'none'; stats.hidden++; return; }
+    (function close(k) {
+      var ov = el.closest('.v-overlay'), x = ov && ov.querySelector('.close-btn, .tw-top-4 .cursor-pointer');
+      if (x) { x.click(); stats.closed++; } else if (ov && k < 30) { setTimeout(function () { close(k + 1); }, 100); }
+    })(0);
+  }
+  function scan(root) {
+    var els = root.querySelectorAll('[data-mh-until]:not([data-mh-ended])'), now = Date.now();
+    for (var i = 0; i < els.length; i++) { if (now >= Date.parse(els[i].getAttribute('data-mh-until'))) { end(els[i]); } }   /* תאריך שגוי (NaN) = לא נוגעים */
+  }
+  try {
+    var st = document.createElement('style');
+    st.textContent = 'html body .v-overlay:has([data-mh-ended]) { visibility: hidden !important; }';
+    document.head.appendChild(st);
+    /* רק צמתים חדשים: הפופאפ נכנס ב-innerHTML, והקריאה (microtask) רצה לפני הציור */
+    new MutationObserver(function (recs) {
+      try {
+        for (var i = 0; i < recs.length; i++) {
+          for (var j = 0, a = recs[i].addedNodes; j < a.length; j++) {
+            var n = a[j];
+            if (n.nodeType === 1 && (n.hasAttribute('data-mh-until') || n.querySelector('[data-mh-until]'))) { scan(n.parentNode || n); }
+          }
+        }
+      } catch (e) { stats.errors++; }
+    }).observe(document.documentElement, { subtree: true, childList: true });
+    scan(document);
+  } catch (e) { stats.errors++; }
+  window.MH_PROMOEND = { version: '1.0.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-promoend-v1 */
 })();
 
 

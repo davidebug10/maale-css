@@ -1,0 +1,81 @@
+<!-- ============================================================
+     פופאפ מבצע הפרדס | 3.12–5.12.2026 (מוצ"ש 23:59) | Liquid Glass, כמו הפופאפ של קצפת
+     הגדרות ב-Hyperzod (Promotions → Popups, לא בקוד):
+       • Type: HTML · Location: Merchant → הפרדס בלבד
+       • Visible On: Both (אתר + אפליקציה) · Frequency: Always · Width 500 · Height 500
+       • ה-X והרקע הכהה — של Hyperzod
+     ⚠️ אין <script> (Hyperzod מזריק ב-innerHTML); onclick כן רץ: "העתקה" מעתיקה את הקוד, "להזמנה" סוגר.
+        ההעתקה: בחירה של טקסט הקוד + execCommand('copy') בתוך הלחיצה (בלי פוקוס — החלון של Hyperzod תופס פוקוס,
+        ו-textarea נסתר לא נבחר בתוכו); רק אם זה נכשל — navigator.clipboard.
+     data-mh-until: אחרי מוצ"ש 5.12 23:59 הפופאפ נסגר לבד (MH PromoEnd ב-custom-footer.js).
+     אחר כך לכבות אותו באדמין במתג הסטטוס (לא למחוק) — כשנוח, בלי לחץ.
+     הקופון PARDES10 (maale-ops 3.12): 10% על כל ההזמנה, רק בהפרדס, עד 5.12 23:59; מופיע גם בעגלה ב"הצעות בשבילך".
+     ============================================================ -->
+<div id="mh-pop-pardes" dir="rtl" data-mh-until="2026-12-05T23:59:00+02:00">
+  <div class="mhp-img"><img src="https://davidebug10.github.io/maale-css/hapardes-popup.webp" alt="המנות של הפרדס"></div>
+  <div class="mhp-in">
+    <div class="mhp-h">10% הנחה על כל התפריט</div>
+    <div class="mhp-sub">בתוקף עד מוצאי שבת 5.12</div>
+    <div class="mhp-code">
+      <div><small>קוד קופון</small><b dir="ltr">PARDES10</b></div>
+      <button type="button" class="mhp-copy" onclick="event.stopPropagation();var b=this,c='PARDES10',s=window.getSelection(),r=document.createRange(),k=false,h=function(e){e.clipboardData.setData('text/plain',c);e.preventDefault()},ok=function(){b.textContent='הועתק ✓';b.setAttribute('data-on','')};r.selectNodeContents(b.parentNode.querySelector('b'));s.removeAllRanges();s.addRange(r);document.addEventListener('copy',h);try{k=document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);s.removeAllRanges();if(k){ok()}else{try{navigator.clipboard.writeText(c).then(ok)}catch(e){}}return false">העתקה</button>
+    </div>
+    <div class="mhp-note">הקוד מחכה לכם גם בעגלה, ב"הצעות בשבילך"</div>
+    <a class="mhp-btn" href="javascript:void(0)" onclick="var o=this.closest('.v-overlay'),x=o&&o.querySelector('.close-btn,.tw-top-4 .cursor-pointer');if(x)x.click();return false">להזמנה</a>
+  </div>
+</div>
+
+<style>
+/* מרכוז המעטפת של Hyperzod — רק לפופאפ הזה (כמו בפופאפ של קצפת) */
+.v-overlay__content:has(#mh-pop-pardes),
+.v-bottom-sheet__content:has(#mh-pop-pardes){
+  top:50% !important; bottom:auto !important; left:0 !important; right:0 !important;
+  margin:auto !important; transform:translateY(-50%) !important; height:max-content !important;
+}
+/* בלי הגיליון הלבן של Hyperzod סביב הכרטיס (נייד) ובלי מסגרת הכרטיס שלה (מחשב) */
+.v-bottom-sheet__content:has(#mh-pop-pardes) > .tw-bg-white{ background:transparent !important; }
+.v-bottom-sheet__content:has(#mh-pop-pardes) .tw-pb-6{ padding-bottom:0 !important; }
+.html-popup:has(#mh-pop-pardes){ padding:0 !important; background:transparent !important; box-shadow:none !important; border-radius:22px !important; }
+/* ה-X של Hyperzod: עיגול לבן 32px בתוך הפינה הימנית של התמונה (נייד + מחשב) */
+.v-bottom-sheet__content:has(#mh-pop-pardes) .tw-top-4.tw-right-4{ top:12px !important; right:28px !important; }
+.v-bottom-sheet__content:has(#mh-pop-pardes) .tw-top-4.tw-right-4 > div{
+  width:32px !important; height:32px !important; background:rgba(255,255,255,.92) !important; box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.v-overlay__content:has(#mh-pop-pardes) .close-btn{
+  position:absolute !important; top:12px !important; right:12px !important; left:auto !important; margin:0 !important; z-index:3 !important;
+  width:32px !important; height:32px !important; min-width:0 !important; border-radius:50% !important;
+  background:rgba(255,255,255,.92) !important; color:#111 !important; box-shadow:0 2px 8px rgba(0,0,0,.18) !important;
+}
+#mh-pop-pardes{
+  box-sizing:border-box; width:100%; max-width:404px; margin:0 auto;
+  background:#fff; border-radius:22px; overflow:hidden;
+  font-family:'Heebo','Inter',-apple-system,sans-serif; direction:rtl; text-align:right;
+  box-shadow:0 24px 60px rgba(0,0,0,.18);
+}
+#mh-pop-pardes *{ box-sizing:border-box; }
+#mh-pop-pardes .mhp-img{ height:138px; background:#e9e3dc; }
+#mh-pop-pardes .mhp-img img{ display:block; width:100%; height:100%; object-fit:cover; }
+#mh-pop-pardes .mhp-in{ padding:18px 20px 20px; }
+#mh-pop-pardes .mhp-h{ font-size:24px; font-weight:900; line-height:1.15; color:#111; margin:0 0 4px; }
+#mh-pop-pardes .mhp-sub{ font-size:13px; font-weight:600; color:#6b7280; margin:0 0 14px; }
+/* כרטיס הקוד: מסגרת מקווקוות בחום של הפרדס (#c98f55, כמו בהירו של החנות); האדום — רק בכפתור */
+#mh-pop-pardes .mhp-code{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px;
+  padding:10px 14px 10px 10px; border:1.5px dashed #c98f55; border-radius:14px; background:#fbf6ef;
+}
+#mh-pop-pardes .mhp-code small{ display:block; font-size:12px; font-weight:600; color:#8a6a48; line-height:1.2; }
+#mh-pop-pardes .mhp-code b{ display:block; font-size:22px; font-weight:900; letter-spacing:1.5px; line-height:1.2; color:#111; text-align:right; }
+#mh-pop-pardes .mhp-copy{
+  flex:none; height:36px; padding:0 16px; margin:0; border-radius:999px; border:1.5px solid #111; background:#fff; color:#111;
+  font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+#mh-pop-pardes .mhp-copy[data-on]{ background:#111; color:#fff; }
+#mh-pop-pardes .mhp-note{ font-size:13px; font-weight:600; color:#6b7280; margin:0 0 16px; }
+#mh-pop-pardes .mhp-btn{
+  display:flex; align-items:center; justify-content:center; height:48px; border-radius:999px;
+  background:linear-gradient(135deg,#ff3b41 0%,#c8151b 100%); color:#fff !important;
+  font-size:16px; font-weight:800; text-decoration:none; -webkit-tap-highlight-color:transparent;
+}
+#mh-pop-pardes .mhp-btn:active, #mh-pop-pardes .mhp-copy:active{ transform:scale(.97); }
+.html-popup #mh-pop-pardes{ max-width:none; }
+</style>
