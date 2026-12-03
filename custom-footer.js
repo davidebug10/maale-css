@@ -446,7 +446,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics — MH Consent v1.0.0 | 2026-12-03
+   עוגיות + Google Analytics — MH Consent v1.0.1 | 2026-12-03 (v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -474,7 +474,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
   var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/;
-  var stats = { version: '1.0.0', choice: null, ga: false, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var stats = { version: '1.0.1', choice: null, ga: false, shown: 0, lift: 0, text: 'default', errors: 0 };
   var bar = null, timer = 0;
 
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -573,8 +573,12 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
       bar.setAttribute('role', 'region');
       bar.setAttribute('aria-label', TXT.link);
       bar.setAttribute('dir', 'rtl');
-      bar.innerHTML = '<p>' + TXT.msg + ' <a href="/he/page/privacy-policy">' + TXT.policy + '</a></p>' +
+      bar.innerHTML = '<p><a href="/he/page/privacy-policy"></a></p>' +
         '<div class="mhc-b"><button type="button" data-v="granted">' + TXT.yes + '</button><button type="button" data-v="denied">' + TXT.no + '</button></div>';
+      /* v1.0.1 (SEC-029): הנוסח מהאדמין נכנס כטקסט בלבד. textContent של העמוד מפענח &lt;img…&gt; לתג אמיתי — בתוך innerHTML הוא היה רץ */
+      var p = bar.firstChild;
+      p.insertBefore(document.createTextNode(TXT.msg + ' '), p.firstChild);
+      p.lastChild.textContent = TXT.policy;
       bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (b) { choose(b.getAttribute('data-v')); } });
       document.body.appendChild(bar);
     }
@@ -2757,7 +2761,7 @@ log('פעיל | גרסה', CFG.VERSION);
 })();
 
 /* =========================================================================
-   SEO לדפי האתר — MH SEO  |  v1.0.4 | 2026-11-13
+   SEO לדפי האתר — MH SEO  |  v1.0.5 | 2026-12-03
    -------------------------------------------------------------------------
    מה זה עושה (רק head/meta, לא נוגע בעגלה, בתשלום או בהזמנה):
      1. כותרת (<title>) ותיאור (meta description) לכל דף לפי הנתיב:
@@ -2783,6 +2787,9 @@ log('פעיל | גרסה', CFG.VERSION);
    v1.0.4 (B-35, מהסשן של maale-seo): בין 11.11 ל-12.11 Hyperzod התחילה להגיש מהשרת <link rel="canonical"> משלה
    (= הכתובת שנפתחה כמו שהיא: /, /m/…, /en/m/…), ו-link() חיפש רק את התגית שלנו → בדף היו שתי canonical סותרות.
    עכשיו link() מאמץ את התגית הקיימת (מסמן data-mh, מציב את הערך שלנו) ומוחק כל כפולה. הערכים עצמם — בלי שינוי.
+
+   v1.0.5 (3.12, מהסשן של maale-seo): /he/page/cookie-banner — עמוד הנוסח של פס העוגיות (MH Consent קורא ממנו) — noindex.
+   באדמין אין noindex לעמודי תוכן, והעמוד במפת האתר. ה-robots של Hyperzod מהשרת (index,follow,…) נשמר ומוחזר בכל דף אחר.
 
    אבחון: localStorage.setItem('mh_seo_debug','1') → רענן. MH_SEO.apply(), MH_SEO.last()
    ========================================================================= */
@@ -2865,6 +2872,15 @@ function link(rel, href){
   if (!el.hasAttribute('data-mh')) el.setAttribute('data-mh', '1');
   for (var i = 0; i < all.length; i++) { if (all[i] !== el) all[i].remove(); }
   if (el.getAttribute('href') !== href) el.setAttribute('href', href);
+}
+var NOINDEX = /\/page\/cookie-banner\/?$/, ROBOTS0 = null;
+function robots(no){
+  var el = document.head.querySelector('meta[name="robots"]');
+  if (ROBOTS0 === null) ROBOTS0 = el ? el.getAttribute('content') || '' : '';
+  var want = no ? 'noindex,follow' : ROBOTS0;
+  if (!el && !want) return;
+  if (!el) { el = document.createElement('meta'); el.setAttribute('name', 'robots'); document.head.appendChild(el); }
+  if (el.getAttribute('content') !== want) el.setAttribute('content', want);
 }
 function jsonld(id, obj){
   var el = document.getElementById(id);
@@ -3005,6 +3021,7 @@ function compute(){
 
 function apply(){
   try {
+    robots(NOINDEX.test(location.pathname));   /* לפני compute: בעמוד בלי H1 הוא מחזיר null */
     var r = compute(); if (!r) { return; }
     document.documentElement.setAttribute('lang', 'he');
     if (r.title && document.title !== r.title) document.title = r.title;
@@ -3022,7 +3039,7 @@ new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 
 new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 400); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 window.addEventListener('popstate', function(){ setTimeout(apply, 300); });
 setTimeout(apply, 800); setTimeout(apply, 2500);
-window.MH_SEO = { version: '1.0.4', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
+window.MH_SEO = { version: '1.0.5', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
 log('פעיל');
 })();
 
