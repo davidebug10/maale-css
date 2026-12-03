@@ -60,10 +60,11 @@ Sources: David's screen recording "איך לעלות סקשן html לחנות?" 
 - **Discovery page:** Custom Code blocks sit between the collections:
   - home-film hero (172267, first);
   - Katsefet promo (281007);
-  - Dalia promo (281008);
+  - Dagei Yahalom promo (281008, `dagei-yahalom-home.html`, under "מכולות וסופרים"; it held the Dalia promo until 2.12);
   - Goa promo (274175);
-  - two hidden legacy script blocks (168865, 197545);
-  - a leftover copy of the Patricks hero at the very end (274135). It looks like a store hero pasted on the wrong page and is invisible on the live page (see Pitfalls). Ask David before removing it.
+  - two hidden legacy script blocks (168865, 197545).
+
+  A stray copy of the Patricks hero (274135) sat at the very end until it was deleted on 28.11.
 
 ## Public read API (no login)
 
@@ -195,6 +196,7 @@ for(const s of p.sections){const h=((s.attributes.find(a=>a.key=="CustomHTML")||
 
 - **The builder opens on the Discovery page.** Always check the selector before you paste. The stray Patricks hero copy at the end of the Discovery page (274135) is probably this mistake.
 - **"Save and Apply" is not live;** only the top **Save** is. Save is grey when nothing changed.
+- **When David pastes it himself, the file must be in short lines (2.12).** He copied a single-line block from the chat and only the first 914 characters were saved: the image showed, and the text and button were missing. Split the HTML into short lines (the whitespace between tags collapses), tell him to use the code block's copy button, and add the plain link `https://raw.githubusercontent.com/davidebug10/maale-css/main/<file>` as a fallback. Afterwards, compare the API with the file.
 - **Scrolling inside the builder sometimes stops working (it recurs; David 28.11).** In a builder tab opened by navigating straight to `/page-builder`, and after a window resize, neither the `scroll` action nor the keyboard reached the cross-origin iframe. Only about the first 14 rows were reachable, and the Discovery page has 29.
   - **What works (David's tip):** close the tab, open `https://xcfqtqgd.hyperzod.app/merchants` and click **Theme** in the sidebar. The builder opens in a NEW tab, and there `scroll` over the section list works normally.
   - Do not try drag tricks on rows. They can reorder sections.
