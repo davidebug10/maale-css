@@ -9657,5 +9657,58 @@ log('פעיל');
   /* mh-promoend-v1 */
 })();
 
+/* ============================================================
+   שאלה לכל מוצר בשדה "הוראות מוצר" — MH NoteQ v1.0.0 | 2026-12-04
+   (maale-ops 4.12, דוד "מאשר את כל ההמלצות"; Milk: "סוכריות גומי במשקל" → "איזה גומי לשים?")
+   בתיאור המוצר (באדמין) משפט שנגמר ב-"?" מיד לפני 'כתבו למטה, ב"הוראות מוצר"' — הוא נכנס במקום התווית הכללית
+   "הערות מיוחדות למנה" בשדה ההערה של חלון המוצר, ודוגמת המנה ("למשל: בלי בצל…") יורדת. הנוסח = נתון (תיאור המוצר),
+   לא קוד: מוצר חדש מקבל שאלה כשכותבים אותה בתיאור. בלי משפט כזה — התווית והדוגמה של Hyperzod (גם כש-Vue ממחזר את השדה).
+   המוצר הפתוח: $store.getters.getAddItem (עד שהנתונים מגיעים יש בו רק _id + no_product_data). רק צומת הטקסט של התווית
+   מתחלף — ה-<!----> של Vue נשאר. נכשל-פתוח: בלי ה-JS = התווית הכללית. בדיקה: window.MH_NOTEQ.stats()
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_NOTEQ__) { return; }
+  window.__MH_NOTEQ__ = true;
+  var stats = { version: '1.0.0', asked: 0, plain: 0, errors: 0 };
+  var RE = /([^.!?\n]+\?)\s*כתבו למטה,?\s*ב["״”“]?הוראות מוצר/, pending = false;
+  function product() {
+    var a = document.getElementById('app'), s = a && a.__vue_app__ && a.__vue_app__.config.globalProperties.$store;
+    return s && s.getters.getAddItem;
+  }
+  function ask(p) {
+    var t = (p.language_translation || []).filter(function (x) { return x.key === 'description' && x.locale === 'he'; })[0],
+      m = String((t && t.value) || p.description || '').replace(/<[^>]*>/g, ' ').match(RE), q = m ? m[1].trim() : '';
+    return q.length <= 80 ? q : '';
+  }
+  function text(label, v) {   /* צומת הטקסט עם התווית — לא ה-<!----> ולא הצומת הריק ש-Vue משאיר אחריו */
+    for (var n = label.firstChild; n; n = n.nextSibling) { if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = v; return; } }
+  }
+  function run() {
+    pending = false;
+    var ta = document.querySelector('.product-popup .v-textarea textarea'), p = product(), f, ls, q, i;
+    if (!ta || !p || !p._id || p.no_product_data || !('description' in p) || ta.getAttribute('data-mh-noteq') === p._id) { return; }
+    f = ta.closest('.v-field'); ls = f ? f.querySelectorAll('.v-field-label') : [];
+    if (!ta.hasAttribute('data-mh-noteq')) {   /* המקור של Hyperzod — לשחזור כשאותו שדה עובר למוצר בלי שאלה */
+      ta.setAttribute('data-mh-noteq-ph', ta.getAttribute('placeholder') || '');
+      ta.setAttribute('data-mh-noteq-label', ls[0] ? ls[0].textContent.trim() : '');
+    }
+    q = ask(p);
+    for (i = 0; i < ls.length; i++) { text(ls[i], q || ta.getAttribute('data-mh-noteq-label')); }
+    ta.setAttribute('placeholder', q ? (ls.length ? '' : q) : ta.getAttribute('data-mh-noteq-ph'));
+    ta.setAttribute('data-mh-noteq', p._id);
+    if (q) { stats.asked++; } else { stats.plain++; }
+  }
+  try {
+    new MutationObserver(function () {
+      if (pending) { return; }
+      pending = true;
+      requestAnimationFrame(function () { try { run(); } catch (e) { pending = false; stats.errors++; } });
+    }).observe(document.documentElement, { subtree: true, childList: true });
+  } catch (e) { stats.errors++; }
+  window.MH_NOTEQ = { version: '1.0.0', run: run, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-noteq-v1 */
+})();
+
 
 }   /* סוף השומר מטעינה כפולה (window.__MH_FOOTER__) — בראש הקובץ */
