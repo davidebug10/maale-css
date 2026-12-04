@@ -124,7 +124,22 @@ for(const s of p.sections){const h=((s.attributes.find(a=>a.key=="CustomHTML")||
 9. **Save.** Click **Save** at the top right. The toast "**Changes saved successfully!** Page and settings changes are now live." appears and Save turns grey again. This is the publish: the page builder has no separate Publish step.
 10. **Finish.** Run the snippet again and do the checks below. Then close the tab.
 
-## Add a new Custom Code section (unverified, never done on camera)
+## Add a new Custom Code section (verified 4.12 by Claude on מיני 06 and דוידוב)
+
+**Verified flow (4.12):**
+1. Open the store page with the direct link.
+2. Click **Add elements** in the rail, then **click** the **Custom Code** tile. Dragging is not needed.
+3. The new "Custom Code" row is **appended after Merchant Products, above Footer**, which is the SEO position. Its panel opens at once, and **Save** turns black.
+4. Click **Edit Custom HTML**. The editor opens with Hyperzod's placeholder (`<div style="height: 48px;">`). Replace it as in step 6 above, then click **Save and Apply**, then **Save**.
+5. Each new section gets a new id (288866 and 288867). The API showed the other sections unchanged.
+
+**Pitfall (4.12):** the Chrome extension disconnected in the middle of a job.
+- The session lost its tab group. The old builder tab stayed open in Chrome, but this session could no longer see or control it, and it may have held an unsaved section.
+- The clipboard backup was gone with it: sessionStorage belongs to one tab.
+- Next time, keep the backup in `localStorage` (the admin origin, shared by tabs) and remove it at the end.
+- If the tab is lost, ask David to close it **without saving**. A later Save from that stale tab would overwrite the page.
+
+**Older notes, from before 4.12:**
 
 1. Choose the store page, then **Add elements** in the rail. On a store page the panel offers Hero Banner, **Custom Code**, Collection Grid, Banners, Product Highlights, Image With Text, Customer Reviews and Offers. On the Discovery page it offers Hero Banner, Banners, Custom Code, Product Highlights, Image With Text, Collection Grid and Merchant Collection.
 2. Add the **Custom Code** tile; it is not known whether you click or drag it. A new "Custom Code" row should appear in **Sections**. Drag it by ⋮⋮ into place: the hero goes right after Cover, and the SEO block right after Merchant Products. Then do steps 5–10 above.
