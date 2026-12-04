@@ -446,7 +446,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics — MH Consent v1.0.1 | 2026-12-03 (v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
+   עוגיות + Google Analytics + Meta — MH Consent v1.1.0 | 2026-12-04 (v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -459,36 +459,99 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    - ל-Google יוצאת כתובת בלי פרטי הזמנה ותשלום (clean): בכל נתיב חוץ מעסקים/מוצרים/עמודי תוכן, קטע עם ספרה או
      ארוך (מספר הזמנה, טוקן של קישור תשלום, מזהה תשלום) → ":id"; מהשאילתה נשארים רק utm_*, gclid/gbraid/wbraid ו-q.
      הכתובת הנקייה מתעדכנת לפני ש-Google סופרת מעבר דף: העטיפה שלנו ל-pushState נוצרת לפני gtag.js (שעוטף אותה).
-   - app_shell = ios / android / web (אפליקציה = window.ReactNativeWebView, כמו Hyperzod; לא mh-ios-app — webkit
-     קיים גם בדפדפנים שבתוך אינסטגרם/פייסבוק, ושם נפתחים קישורי המודעות).
-   - "רק הכרחיות" אחרי "מאשר": ga-disable + מחיקת עוגיות _ga.
+   - app_shell = ios / android / web (shell): אפליקציה = הגשר window.ReactNativeWebView (ה-isNative של Hyperzod) או
+     devicePlatform שהאפליקציה שומרת (getDeviceInfo) — כל אחד מהשניים מספיק. לא mh-ios-app ולא תבנית WebView כללית —
+     webkit/wv קיימים גם בדפדפנים שבתוך אינסטגרם/פייסבוק, ושם נפתחים קישורי המודעות.
+   - Meta (פיקסל 1788008865625574 — B-13 של השיווק, SEC-032 של האבטחה): רק app_shell = web, נבדק בכל שליחה (נכשל-סגור);
+     רק אחרי "מאשר" על פס שהנוסח שלו מזכיר את Meta (mh_consent_m — מי שאישר לפני כן רק את Google נשאל שוב, באתר,
+     וגם זה רק כשהנוסח החדש כבר באדמין); לא בצ'ק-אאוט ובדפי התשלום (NOPX). בלי fbevents.js — שולחים בעצמנו את תג
+     התמונה של Meta (facebook.com/tr): id, ev, dl/rl נקיים (clean, מהשאילתה רק utm_*), ts, fbp/fbc, ובקנייה גם
+     cd[value] ו-cd[currency]. בלי Referer ובלי שום פרט משתמש. אין קוד של Meta בדף, ולכן אין לחיצות אוטומטיות
+     (inferredEvents שבהגדרות הפיקסל), אין מעברי דף אוטומטיים ואין advanced matching — רק מה שכתוב כאן.
+   - קנייה (Meta Purchase + Google purchase, דוד 4.12): בדף /order/success/<מספר>, כשההזמנה שב-getViewOrder מאושרת (סטטוס 1–5),
+     פעם אחת לכל הזמנה בדפדפן (mh_buy_sent). value = cart.total_amount ("סה״כ לתשלום"), ILS. ל-Meta רק אלה (SEC-032: בלי מספר הזמנה);
+     ל-Google גם affiliation = שם העסק ו-transaction_id = מספר ההזמנה של Hyperzod, נקי (SEC-029, 4.12) — ולא שום דבר אחר.
+     purchase של Google — בכל app_shell, כמו שאר Google (SEC-030, 4.12).
+   - הנוסח מהאדמין גם בפתיחה מ"הגדרות עוגיות" (לא רק בביקור ראשון) — maale-ops 4.12.
+   - "רק הכרחיות" אחרי "מאשר": ga-disable + מחיקת עוגיות _ga, _fbp, _fbc; Meta נעצרת מיד.
    נכשל-פתוח: בלי הבלוק אין פס ואין מדידה, האתר עובד. בדיקה: window.MH_CONSENT.stats() / .open() / .clean(url)
    ========================================================= */
 (function () {
   'use strict';
   if (window.__MH_CONSENT__ || window.self !== window.top) { return; }   /* בתוך iframe (חלון התקנון/המדיניות שמציג דף של האתר) — לא פס ולא מדידה */
   window.__MH_CONSENT__ = true;
-  var GA = 'G-MGSBQ5DSS3', KEY = 'mh_consent', LINK = '#cookie-settings';
+  var GA = 'G-MGSBQ5DSS3', PX = '1788008865625574', KEY = 'mh_consent', MKEY = 'mh_consent_m', BOUGHT = 'mh_buy_sent', LINK = '#cookie-settings';
   var TXT = {
-    msg: 'אנחנו משתמשים בעוגיות כדי שהאתר יעבוד, ובאישורך גם כדי למדוד את השימוש בו (Google Analytics).',
+    msg: 'אנחנו משתמשים בעוגיות כדי שהאתר יעבוד, ובאישורך גם כדי למדוד את השימוש בו (Google Analytics) ואת המודעות שלנו (Meta).',
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
-  var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/;
-  var stats = { version: '1.0.1', choice: null, ga: false, shown: 0, lift: 0, text: 'default', errors: 0 };
-  var bar = null, timer = 0;
+  var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/, NOPX = /\/(checkout|pay|pg)(\/|$)/, UTM = /^utm_\w+$/, META = /meta|מטא|פייסבוק|facebook/i;
+  var stats = { version: '1.1.0', choice: null, ga: false, px: 0, buy: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var bar = null, timer = 0, pxPrev = '', pxHref = '';
+  /* fbclid של כניסה ממודעה — מכתובת הכניסה המקורית (Hyperzod מחליפה כתובת בניווט); בזיכרון בלבד, עוגייה רק אחרי "מאשר".
+     כל אחד יכול לשלוח קישור עם כל ערך: רק תווים בטוחים לעוגייה ועד 500 (SEC-032) — אחרת ריק */
+  var FBCLID = (function () { try { var n = performance.getEntriesByType('navigation')[0], v = new URL(n ? n.name : location.href).searchParams.get('fbclid') || ''; return /^[A-Za-z0-9_-]{1,500}$/.test(v) ? v : ''; } catch (e) { return ''; } })();
 
-  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function get() { return ls(KEY); }
   function put(v) { stats.choice = v; try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function shell() {
+    var dp = (ls('devicePlatform') || '').toLowerCase();
+    return !window.ReactNativeWebView && !dp ? 'web' : /android/.test(dp) || !dp && /Android/i.test(navigator.userAgent) ? 'android' : 'ios';
+  }
 
-  function clean(u) {
+  function clean(u, keep) {
     if (!u) { return ''; }
     try {
       var x = new URL(u, location.href), q = [];
       if (x.origin !== location.origin) { return x.origin + '/'; }
       var p = /^(\/[a-z]{2})?\/(m|m-category|page)\//.test(x.pathname) ? x.pathname : x.pathname.replace(/\/[^/]*(\d|[^/]{16})[^/]*/g, '/:id');
-      x.searchParams.forEach(function (v, k) { if (/^(utm_\w+|gclid|gbraid|wbraid|q)$/.test(k)) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); } });
+      x.searchParams.forEach(function (v, k) { if ((keep || /^(utm_\w+|gclid|gbraid|wbraid|q)$/).test(k)) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); } });
       return x.origin + p + (q.length ? '?' + q.join('&') : '');
     } catch (e) { return location.origin + '/'; }
+  }
+
+  /* ---------- Meta: רק כאן נבנית כל שליחה ---------- */
+  function pxOn() { return shell() === 'web' && get() === 'granted' && ls(MKEY) === '1' && !NOPX.test(location.pathname); }
+  function cookieOf(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? m[1] : ''; }
+  function cookie(n, v) { document.cookie = n + '=' + v + '; Max-Age=7776000; path=/; domain=.' + location.hostname.replace(/^www\./, '') + '; SameSite=Lax; Secure'; }   /* 90 יום, כמו של Meta */
+  function px(ev, rl, cd) {
+    if (!pxOn()) { return false; }
+    var fbp = cookieOf('_fbp') || 'fb.1.' + Date.now() + '.' + Math.floor(Math.random() * 2147483647), fbc = cookieOf('_fbc'), q = [], k, img;
+    if (FBCLID && fbc.split('.').slice(3).join('.') !== FBCLID) { fbc = 'fb.1.' + Date.now() + '.' + FBCLID; }
+    cookie('_fbp', fbp);
+    if (fbc) { cookie('_fbc', fbc); }
+    var p = { id: PX, ev: ev, dl: clean(location.href, UTM), rl: rl, ts: Date.now(), fbp: fbp, fbc: fbc };
+    for (k in cd || {}) { p['cd[' + k + ']'] = cd[k]; }
+    for (k in p) { if (p[k]) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(p[k])); } }
+    img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = 'https://www.facebook.com/tr/?' + q.join('&');
+    stats.px++;
+    return true;
+  }
+  /* PageView — רק מכאן: בטעינה ובכל מעבר דף (pv של load) ואחרי "מאשר"; פעם אחת לכל כניסה לדף (גם חזרה אחרי דף תשלום נספרת).
+     rl = הדף הקודם שנשלח, לכן אף פעם לא דף תשלום */
+  function mpv() {
+    var dl = clean(location.href, UTM);
+    if (NOPX.test(location.pathname)) { pxHref = location.href; return; }
+    if (location.href !== pxHref && px('PageView', pxPrev || clean(document.referrer, UTM))) { pxHref = location.href; pxPrev = dl; }
+  }
+  /* קנייה — בדף ההזמנה שאחרי הזמנה/תשלום (/order/success/<מספר>), כש-Hyperzod כבר משכה את ההזמנה (getViewOrder) והיא מאושרת:
+     סטטוס 1–5 (0 = ממתינה לתשלום, 6 = בוטלה). פעם אחת לכל הזמנה בדפדפן; בלי זיכרון (localStorage חסום) — לא שולחים.
+     מספר ההזמנה יוצא רק ל-Google (transaction_id), לא ל-Meta */
+  function buy() {
+    var m = location.pathname.match(/\/order\/success\/(\d+)\/?$/), a, s, o, st, v, done, ga, mt, name;
+    if (!m) { return; }
+    ga = get() === 'granted' && stats.ga && typeof window.gtag === 'function'; mt = pxOn();
+    if (!ga && !mt) { return; }
+    a = document.getElementById('app'); s = a && a.__vue_app__ && a.__vue_app__.config.globalProperties.$store; o = s && s.getters.getViewOrder;
+    st = Number(o && o.order_status); v = Number(o && o.cart && o.cart.total_amount);
+    if (!o || String(o.order_id) !== m[1] || !(st >= 1 && st <= 5) || !(v > 0)) { return; }
+    try { done = JSON.parse(localStorage.getItem(BOUGHT) || '[]'); if (done.indexOf(m[1]) !== -1) { return; } done.push(m[1]); localStorage.setItem(BOUGHT, JSON.stringify(done.slice(-30))); } catch (e) { return; }
+    if (mt) { px('Purchase', pxPrev || clean(document.referrer, UTM), { value: v.toFixed(2), currency: 'ILS' }); }
+    if (ga) { name = o.merchant && o.merchant.name; window.gtag('event', 'purchase', name ? { transaction_id: m[1], value: v, currency: 'ILS', affiliation: name } : { transaction_id: m[1], value: v, currency: 'ILS' }); }
+    stats.buy++;
   }
 
   function load() {
@@ -500,10 +563,10 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     w.dataLayer.push({ 'gtm.allowlist': ['google'] });
     w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
     w.gtag('js', new Date());
-    w.gtag('set', 'user_properties', { app_shell: !w.ReactNativeWebView ? 'web' : /Android/i.test(navigator.userAgent) ? 'android' : 'ios' });
+    w.gtag('set', 'user_properties', { app_shell: shell() });
     w.gtag('set', document.referrer ? { page_location: last, page_referrer: clean(document.referrer) } : { page_location: last });
     w.gtag('config', GA, { send_page_view: false });
-    function pv(ref) { w.gtag('event', 'page_view', ref ? { page_location: last, page_referrer: ref, page_title: document.title } : { page_location: last, page_title: document.title }); }
+    function pv(ref) { w.gtag('event', 'page_view', ref ? { page_location: last, page_referrer: ref, page_title: document.title } : { page_location: last, page_title: document.title }); mpv(); }
     pv(document.referrer ? clean(document.referrer) : '');
     /* כותרת הדף מתעדכנת אחרי הניווט — מחכים רגע לפני שסופרים */
     function upd() { var now = clean(location.href), ref = last; if (now !== last) { last = now; w.gtag('set', { page_location: now, page_referrer: ref }); setTimeout(function () { pv(ref); }, 400); } }
@@ -520,16 +583,20 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
   function revoke() {
     window['ga-disable-' + GA] = true;
+    try { localStorage.removeItem(MKEY); localStorage.removeItem(BOUGHT); } catch (e) {}
     var dom = location.hostname.replace(/^www\./, '');
     document.cookie.split(/;\s*/).forEach(function (c) {
       var n = c.split('=')[0];
-      if (/^_ga/.test(n)) { ['', '; domain=.' + dom, '; domain=' + location.hostname].forEach(function (d) { document.cookie = n + '=; Max-Age=0; path=/' + d; }); }
+      if (/^(_ga|_fbp$|_fbc$)/.test(n)) { ['', '; domain=.' + dom, '; domain=' + location.hostname].forEach(function (d) { document.cookie = n + '=; Max-Age=0; path=/' + d; }); }
     });
   }
 
   function choose(v) {
     put(v);
-    if (v === 'granted') { window['ga-disable-' + GA] = false; load(); } else { revoke(); }
+    if (v === 'granted') {
+      try { if (META.test(bar.firstChild.textContent)) { localStorage.setItem(MKEY, '1'); } } catch (e) {}   /* Meta נספרת רק כשהנוסח שהוצג מזכיר אותה */
+      window['ga-disable-' + GA] = false; load(); mpv();
+    } else { revoke(); }
     clearInterval(timer);
     bar.hidden = true;
     document.documentElement.classList.remove('mh-consent-open');
@@ -582,6 +649,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
       bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (b) { choose(b.getAttribute('data-v')); } });
       document.body.appendChild(bar);
     }
+    bar.firstChild.firstChild.nodeValue = TXT.msg + ' ';   /* הנוסח העדכני גם כשהפס כבר נבנה קודם (טקסט בלבד) */
     bar.hidden = false;
     document.documentElement.classList.add('mh-consent-open');   /* בועת הווטסאפ מוסתרת עד הבחירה — הפס יושב ישר מעל הסרגל */
     stats.shown++;
@@ -647,11 +715,14 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     document.head.appendChild(st);
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href$="' + LINK + '"]');
-      if (a) { e.preventDefault(); e.stopPropagation(); show(); }
+      if (a) { e.preventDefault(); e.stopPropagation(); if (stats.text === 'page') { show(); } else { withText(show); } }
     }, true);
     stats.choice = get();
     if (stats.choice === 'granted') { load(); }
     if (stats.choice !== 'granted' && stats.choice !== 'denied' || location.hash === LINK) { withText(show); }
+    /* אישר רק את Google (לפני Meta) — באתר שואלים שוב, ורק כשהנוסח באדמין כבר מזכיר את Meta (לא נדנוד על אותו נוסח) */
+    else if (stats.choice === 'granted' && shell() === 'web' && ls(MKEY) !== '1') { withText(function () { if (META.test(TXT.msg)) { show(); } }); }
+    setInterval(function () { try { buy(); } catch (e) { stats.errors++; } }, 1000);
     footerLink();
     new MutationObserver(function () { try { footerLink(); } catch (e) { stats.errors++; } }).observe(document.body, { childList: true, subtree: true });
   } catch (e) { stats.errors++; }
