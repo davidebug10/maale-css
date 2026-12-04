@@ -446,7 +446,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics + Meta — MH Consent v1.1.0 | 2026-12-04 (v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
+   עוגיות + Google Analytics + Meta — MH Consent v1.2.0 | 2026-12-04 (v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -462,8 +462,9 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    - app_shell = ios / android / web (shell): אפליקציה = הגשר window.ReactNativeWebView (ה-isNative של Hyperzod) או
      devicePlatform שהאפליקציה שומרת (getDeviceInfo) — כל אחד מהשניים מספיק. לא mh-ios-app ולא תבנית WebView כללית —
      webkit/wv קיימים גם בדפדפנים שבתוך אינסטגרם/פייסבוק, ושם נפתחים קישורי המודעות.
-   - Meta (פיקסל 1788008865625574 — B-13 של השיווק, SEC-032 של האבטחה): רק app_shell = web, נבדק בכל שליחה (נכשל-סגור);
-     רק אחרי "מאשר" על פס שהנוסח שלו מזכיר את Meta (mh_consent_m — מי שאישר לפני כן רק את Google נשאל שוב, באתר,
+   - Meta (פיקסל 1788008865625574 — B-13 של השיווק, SEC-032 של האבטחה): רק app_shell = web או android, נבדק בכל שליחה
+     (נכשל-סגור). לא ב-iOS: אין שם ATT, ובחנות של Apple מוצהר "No tracking". android — רק אחרי המדיניות (maale-ops 4.12) והצהרת
+     Data safety ב-Google Play. רק אחרי "מאשר" על פס שהנוסח שלו מזכיר את Meta (mh_consent_m — מי שאישר לפני כן רק את Google נשאל שוב, באתר/Android,
      וגם זה רק כשהנוסח החדש כבר באדמין); לא בצ'ק-אאוט ובדפי התשלום (NOPX). בלי fbevents.js — שולחים בעצמנו את תג
      התמונה של Meta (facebook.com/tr): id, ev, dl/rl נקיים (clean, מהשאילתה רק utm_*), ts, fbp/fbc, ובקנייה גם
      cd[value] ו-cd[currency]. בלי Referer ובלי שום פרט משתמש. אין קוד של Meta בדף, ולכן אין לחיצות אוטומטיות
@@ -486,7 +487,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
   var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/, NOPX = /\/(checkout|pay|pg)(\/|$)/, UTM = /^utm_\w+$/, META = /meta|מטא|פייסבוק|facebook/i;
-  var stats = { version: '1.1.0', choice: null, ga: false, px: 0, buy: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var stats = { version: '1.2.0', choice: null, ga: false, px: 0, buy: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
   var bar = null, timer = 0, pxPrev = '', pxHref = '';
   /* fbclid של כניסה ממודעה — מכתובת הכניסה המקורית (Hyperzod מחליפה כתובת בניווט); בזיכרון בלבד, עוגייה רק אחרי "מאשר".
      כל אחד יכול לשלוח קישור עם כל ערך: רק תווים בטוחים לעוגייה ועד 500 (SEC-032) — אחרת ריק */
@@ -512,7 +513,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   }
 
   /* ---------- Meta: רק כאן נבנית כל שליחה ---------- */
-  function pxOn() { return shell() === 'web' && get() === 'granted' && ls(MKEY) === '1' && !NOPX.test(location.pathname); }
+  function pxOn() { var s = shell(); return (s === 'web' || s === 'android') && get() === 'granted' && ls(MKEY) === '1' && !NOPX.test(location.pathname); }
   function cookieOf(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? m[1] : ''; }
   function cookie(n, v) { document.cookie = n + '=' + v + '; Max-Age=7776000; path=/; domain=.' + location.hostname.replace(/^www\./, '') + '; SameSite=Lax; Secure'; }   /* 90 יום, כמו של Meta */
   function px(ev, rl, cd) {
@@ -721,7 +722,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     if (stats.choice === 'granted') { load(); }
     if (stats.choice !== 'granted' && stats.choice !== 'denied' || location.hash === LINK) { withText(show); }
     /* אישר רק את Google (לפני Meta) — באתר שואלים שוב, ורק כשהנוסח באדמין כבר מזכיר את Meta (לא נדנוד על אותו נוסח) */
-    else if (stats.choice === 'granted' && shell() === 'web' && ls(MKEY) !== '1') { withText(function () { if (META.test(TXT.msg)) { show(); } }); }
+    else if (stats.choice === 'granted' && shell() !== 'ios' && ls(MKEY) !== '1') { withText(function () { if (META.test(TXT.msg)) { show(); } }); }
     setInterval(function () { try { buy(); } catch (e) { stats.errors++; } }, 1000);
     footerLink();
     new MutationObserver(function () { try { footerLink(); } catch (e) { stats.errors++; } }).observe(document.body, { childList: true, subtree: true });
