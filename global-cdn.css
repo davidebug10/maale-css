@@ -467,51 +467,117 @@ html body .scheme-wallet-page input[type="text"] {
     min-width: 0 !important;
 }
 
-/* 11. חלונית "ערוך פרופיל" (.scheme-edit-profile-actions): "שמור"/"סגור" היו קישורי טקסט כחולים בגובה 36 —
-   "שמור" (.scheme-edit-profile-primary) עכשיו כפתור הפעולה האדום, "סגור" (.scheme-edit-profile-secondary) לבן עם קו דק, שניהם 46
-   ובאותו רוחב. "מחיקת חשבון לצמיתות" (הכפתור השלישי, בלי מחלקה שלנו) — קישור כמו שהיה (14/500), בשורה משלו מתחת לכפתורים.
-   השורה מיושרת לעמודת השדות (padding-inline). לפי המחלקות של Hyperzod, לא לפי מיקום — סדר אחר לא יצבע את המחיקה באדום. */
-html body .scheme-edit-profile-actions {
-    flex-wrap: wrap !important;
-    gap: 8px 10px !important;
-    padding-inline: 28px !important;
+/* 11. חלונית "ערוך פרופיל" (sidePanel editProfile, .edit-profile-model) — 4.12, בילד BSlLIj_e. Hyperzod בנו אותה מחדש
+   (.scheme-edit-profile-header / -label / -footer), והמחלקה הקודמת .scheme-edit-profile-actions נעלמה — לכן החלונית נראתה גולמית.
+   דוד 4.12 (דרך היועץ הטכני): "שתעצב יפה". מסך מלא בלי קליפת החלונית הכללית (ריפוד 24/20, פינות 32) — הכותרת מקצה לקצה.
+   שדות כמו בטופס הכתובת (אפור #f5f5f7, רדיוס 14, 54px; במוקד לבן + קו אדום). "שמור" (.scheme-edit-profile-primary) = כפתור
+   הפעולה האדום ברוחב מלא. "מחיקת חשבון לצמיתות" (.scheme-edit-profile-secondary) בשורה משלו מתחת, אחרי קו מפריד: לבן, טקסט אדום כהה
+   — ברור שזו מחיקה ולא נלחץ בטעות. חובה של Apple (5.1.1v) ו-Google: הכפתור נשאר גלוי וקל למצוא — לא להסתיר ולא להקטין.
+   אחריו Hyperzod פותחת חלון אישור (sidePanel confirmDeleteAcc — כבר מעוצב, "ביטול" / מחיקה באדום). */
+html body .edit-profile-model.scheme-edit-profile-surface {
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
 }
-@media (min-width: 960px) {   /* במחשב החלונית היא מגירה צדדית — השדות 20px מהקצה */
-    html body .scheme-edit-profile-actions {
-        padding-inline: 20px !important;
-    }
+html body .edit-profile-model .scheme-edit-profile-header {
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid rgba(227, 30, 36, 0.12) !important;
+    padding: 0 12px !important;
 }
-html body .scheme-edit-profile-actions > .v-spacer {
+html body .edit-profile-model .scheme-edit-profile-header > button {
+    background: rgba(0, 0, 0, 0.04) !important;
+    color: #111 !important;
+}
+html body .edit-profile-model .scheme-edit-profile-header__title {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: #111 !important;
+}
+html body .edit-profile-model .scheme-edit-profile-label {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #111 !important;
+}
+html body .edit-profile-model .scheme-edit-profile-label .tw-text-red-500 {
+    color: #e31e24 !important;
+}
+html body .edit-profile-model .auth-input .v-field {
+    background: #f5f5f7 !important;
+    border: 1.5px solid transparent !important;
+    border-radius: 14px !important;
+    min-height: 54px !important;
+    box-shadow: none !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+html body .edit-profile-model .auth-input .v-field--focused {
+    background: #fff !important;
+    border-color: #e31e24 !important;
+    box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.10) !important;
+}
+html body .edit-profile-model .auth-input :is(.v-field__outline, .v-field__loader) {
     display: none !important;
 }
-html body .scheme-edit-profile-actions > .v-btn:is(.scheme-edit-profile-primary, .scheme-edit-profile-secondary) {
-    flex: 1 1 0 !important;
-    height: 46px !important;
-    border-radius: 14px !important;
-    padding: 0 20px !important;
+html body .edit-profile-model .auth-input input {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #111 !important;
+}
+/* הכפתורים: עמודה — "שמור" ראשון, קו מפריד (::before), ואז המחיקה */
+html body .edit-profile-model .scheme-edit-profile-footer {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    margin-top: 28px !important;
+}
+html body .edit-profile-model .scheme-edit-profile-footer::before {
+    content: "" !important;
+    order: 0 !important;
+    height: 1px !important;
+    margin: 28px 0 20px !important;
+    background: rgba(0, 0, 0, 0.08) !important;
+}
+html body .edit-profile-model .scheme-edit-profile-footer > .v-btn {
+    flex: 0 0 auto !important;
+    width: 100% !important;
     margin: 0 !important;
-    font-size: 15px !important;
+    border-radius: 14px !important;
     letter-spacing: 0 !important;
     text-transform: none !important;
 }
-html body .scheme-edit-profile-actions > .v-btn.scheme-edit-profile-primary {
+html body .edit-profile-model .scheme-edit-profile-footer > .v-btn.scheme-edit-profile-primary {
+    order: -1 !important;
+    height: 54px !important;
     background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
+    border: 0 !important;
     color: #fff !important;
+    font-size: 16px !important;
     font-weight: 800 !important;
     box-shadow: 0 8px 20px rgba(227, 30, 36, 0.28) !important;
 }
-html body .scheme-edit-profile-actions > .v-btn.scheme-edit-profile-secondary {
+html body .edit-profile-model .scheme-edit-profile-footer > .v-btn.scheme-edit-profile-secondary {
+    order: 1 !important;
+    height: 48px !important;
     background: #fff !important;
-    border: 1px solid rgba(0, 0, 0, 0.12) !important;
-    color: #111 !important;
+    border: 1.5px solid rgba(227, 30, 36, 0.28) !important;
+    color: #c8151b !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
 }
-html body .scheme-edit-profile-actions > .v-btn:not(.scheme-edit-profile-primary, .scheme-edit-profile-secondary) {
-    order: 2 !important;
-    flex: 1 1 100% !important;
-    margin: 0 !important;
-    letter-spacing: 0 !important;
-    text-transform: none !important;
+html body .edit-profile-model .scheme-edit-profile-footer > .v-btn.scheme-edit-profile-secondary:active {
+    background: #fff5f5 !important;
+}
+@media (hover: hover) {
+    html body .edit-profile-model .scheme-edit-profile-footer > .v-btn.scheme-edit-profile-secondary:hover {
+        background: #fff5f5 !important;
+    }
+}
+html body .edit-profile-model .scheme-edit-profile-footer > .v-btn.v-btn--disabled {
+    opacity: 0.55 !important;
 }
 /* 23.10 (ניקוי 2): הסתרת .v-btn__overlay/.v-btn__underlay כאן הוסרה — כפילות של "4. ניקוי לוגי" בראש הקובץ */
 
