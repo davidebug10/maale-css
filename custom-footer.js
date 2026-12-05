@@ -2833,7 +2833,7 @@ log('פעיל | גרסה', CFG.VERSION);
 })();
 
 /* =========================================================================
-   SEO לדפי האתר — MH SEO  |  v1.0.5 | 2026-12-03
+   SEO לדפי האתר — MH SEO  |  v1.0.6 | 2026-12-05
    -------------------------------------------------------------------------
    מה זה עושה (רק head/meta, לא נוגע בעגלה, בתשלום או בהזמנה):
      1. כותרת (<title>) ותיאור (meta description) לכל דף לפי הנתיב:
@@ -2862,6 +2862,8 @@ log('פעיל | גרסה', CFG.VERSION);
 
    v1.0.5 (3.12, מהסשן של maale-seo): /he/page/cookie-banner — עמוד הנוסח של פס העוגיות (MH Consent קורא ממנו) — noindex.
    באדמין אין noindex לעמודי תוכן, והעמוד במפת האתר. ה-robots של Hyperzod מהשרת (index,follow,…) נשמר ומוחזר בכל דף אחר.
+
+   v1.0.6 (5.12): גם /he/page/self-delivery — הנוסח של "המשלוח מבוצע על ידי בית העסק" (MH SelfDel קורא ממנו) — noindex.
 
    אבחון: localStorage.setItem('mh_seo_debug','1') → רענן. MH_SEO.apply(), MH_SEO.last()
    ========================================================================= */
@@ -2945,7 +2947,7 @@ function link(rel, href){
   for (var i = 0; i < all.length; i++) { if (all[i] !== el) all[i].remove(); }
   if (el.getAttribute('href') !== href) el.setAttribute('href', href);
 }
-var NOINDEX = /\/page\/cookie-banner\/?$/, ROBOTS0 = null;
+var NOINDEX = /\/page\/(?:cookie-banner|self-delivery)\/?$/, ROBOTS0 = null;
 function robots(no){
   var el = document.head.querySelector('meta[name="robots"]');
   if (ROBOTS0 === null) ROBOTS0 = el ? el.getAttribute('content') || '' : '';
@@ -3111,7 +3113,7 @@ new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 
 new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 400); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 window.addEventListener('popstate', function(){ setTimeout(apply, 300); });
 setTimeout(apply, 800); setTimeout(apply, 2500);
-window.MH_SEO = { version: '1.0.5', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
+window.MH_SEO = { version: '1.0.6', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
 log('פעיל');
 })();
 
@@ -8190,6 +8192,87 @@ log('פעיל');
 })();
 
 /* =========================================================================
+   משלוח על ידי בית העסק — MH SelfDel  |  v1.0.0 | 2026-12-05 (דוד 5.12: "רשימה חדשה שפתוחה, כמו הרשימה עם המזומן" — כרגע רק קפית)
+   -------------------------------------------------------------------------
+   עסקים שהשליח בהם הוא של העסק עצמו. ב-Hyperzod אין לזה תצוגה: delivery_by הוא tenant בכל העסקים, ולא משנים אותו בשביל
+   תווית — הוא מנתב את השליחים ב-Autozod ואת דמי המשלוח (maale-ops 5.12). לכן הרשימה כאן.
+   להוספת עסק: שורה ב-SELF (המזהה מופיע בכתובת /m/<slug>/<id>).
+   הנוסח מהאדמין, לא מהקוד (דוד 3.12 דרך maale-ops): הפסקה הראשונה בעמוד התוכן self-delivery (maale-ops מתחזקים).
+   אין עמוד / שגיאה → לא מוצג כלום, וניסיון נוסף אחרי 30 שנ'. אותו משפט בשלושה מקומות (CSS חלק 69):
+     1. דף העסק — #mh-selfdel-chip בסוף שורת הדירוג והמרחק (בטלפון יורד לשורה משלו), לפי המזהה בכתובת.
+     2. צ'ק-אאוט — #mh-selfdel-co בתחתית כרטיס "סוג הזמנה" (#mbOrderTypeSelect), לפי עסק העגלה.
+     3. "ההזמנה שלי" — שורה .mh-ot-self ב-MH OrderTrack (שלבים 1–4), דרך MH_SELFDEL.text(merchant_id).
+   בדיקה: window.MH_SELFDEL.stats()
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (window.__MH_SELFDEL__) { return; }
+  window.__MH_SELFDEL__ = true;
+  var VERSION = '1.0.0';
+  var SELF = {
+    '6a95042205b27b504d058bc5': 'קפית אגם אדומים'   /* דוד 5.12 */
+  };
+  var PAGE = 'https://api.hyperzod.app/store/v1/page?slug=self-delivery&locale=he';
+  var txt = null, asked = 0, pend = false;
+  var stats = { version: VERSION, merchants: Object.keys(SELF).length, text: 'none', chip: 0, co: 0, errors: 0 };
+
+  /* הנוסח: רק כשעסק מהרשימה על המסך. טקסט בלבד (DOMParser לא מריץ ולא טוען), עד 80 תווים — כמו withText של MH Consent */
+  function load() {
+    if (txt || Date.now() - asked < 30000) { return; }
+    asked = Date.now();
+    if (typeof window.__MH_SELFDEL_TEXT__ === 'string') { txt = window.__MH_SELFDEL_TEXT__; stats.text = 'test'; return; }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', PAGE);
+      x.setRequestHeader('X-Tenant', location.hostname);
+      x.onload = function () {
+        try {
+          var j = JSON.parse(x.responseText), b = j && j.success && j.data && j.data.body, d;
+          if (!b) { stats.text = 'empty'; return; }
+          d = new DOMParser().parseFromString(b, 'text/html');
+          txt = ((d.querySelector('p') || d.body).textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) || null;
+          stats.text = txt ? 'page' : 'empty';
+          kick();
+        } catch (e) { stats.errors++; }
+      };
+      x.send();
+    } catch (e) { stats.errors++; }
+  }
+  function text(mid) { if (!mid || !SELF[mid]) { return null; } load(); return txt; }
+
+  function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
+  function cartMid() {   /* כמו MH NoCash */
+    var st = store();
+    try { var m = st.getters.getCartMerchant; if (m && (m._id || m.id)) { return m._id || m.id; } } catch (e) {}
+    try { var c = st.getters.getCart; return (c && (c.merchant_id || (c.cart_items && c.cart_items[0] && c.cart_items[0].merchant_id))) || null; } catch (e) { return null; }
+  }
+  /* צומת אחד עם id: inside → הילד האחרון של ref, אחרת מיד אחריו. בלי טקסט או בלי ref — יוצא */
+  function put(id, ref, inside, t, key) {
+    var el = document.getElementById(id);
+    if (!t || !ref) { if (el) { el.remove(); } return; }
+    if (!el) { el = document.createElement('div'); el.id = id; }
+    if (el.textContent !== t) { el.textContent = t; }
+    if ((inside ? ref.lastElementChild : ref.nextElementSibling) !== el) { if (inside) { ref.appendChild(el); } else { ref.insertAdjacentElement('afterend', el); } stats[key]++; }
+  }
+  function sync() {
+    pend = false;
+    try {
+      var m = /\/m\/[^/]+\/([0-9a-f]{24})/.exec(location.pathname), hd = document.getElementById('merchant-header-v3');
+      var row = hd && hd.querySelector('#MerchantDistance, #MerchantRating');   /* ponytail: בלי שורת דירוג/מרחק — בלי גלולה; המרחק מוצג תמיד (גם במיקום ברירת המחדל) */
+      put('mh-selfdel-chip', row && row.parentElement, true, m && text(m[1]), 'chip');
+      var ot = document.querySelector('#checkout #mbOrderTypeSelect');
+      put('mh-selfdel-co', ot, false, ot && text(cartMid()), 'co');
+    } catch (e) { stats.errors++; }
+  }
+  function kick() { if (!pend) { pend = true; requestAnimationFrame(sync); } }
+  try { new MutationObserver(kick).observe(document.documentElement, { subtree: true, childList: true }); } catch (e) { stats.errors++; }
+  kick();
+
+  window.MH_SELFDEL = { version: VERSION, text: text, list: function () { return JSON.parse(JSON.stringify(SELF)); }, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-selfdel-v1 */
+})();
+
+/* =========================================================================
    החיפוש בתוך חנות — MH StoreSearch  |  v1.1.0 | 2026-11-28 (v1.0.0 20.10, דוד: "לעצב את מנגנון החיפוש שיהיה נוח")
    -------------------------------------------------------------------------
    הדף: #MerchantSearchPage (הנתיב merchant-search — הזכוכית בראש דף העסק). Hyperzod כבר מחפשת תוך כדי
@@ -8571,7 +8654,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.3.0 | 2026-11-23 (v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
+   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.4.0 | 2026-12-05 (v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
    העיצוב שאושר (דוד 28.10, "מאשר הכל"): capture/order-screen-27.10/design/r2/final (markup.html = ה-DOM המדויק
    שהבלוק כותב, DECISIONS §7/§11). ה-CSS: חלק 66 ב-global-cdn.css.
    מה הבלוק עושה (tick אחד כל 400ms, רק כשיש .scheme-order-details או #ongoingOrders בדף; אחרת אין טיימר):
@@ -8590,6 +8673,8 @@ log('פעיל');
        "לתשלום לשליח במזומן" + "סה״כ לתשלום" של Hyperzod מאותו מסך. ראו cashDue().
      - תעודת זהות (v1.3.0, דוד 23.11: "חובה להציג תעודת זהות לשליח, וללא תעודת זהות, השליח אינו יכול למסור את הפריטים"):
        בשלבים 1–4, בהזמנה עם מוצרי 18+ — שורה .mh-ot-id לפני שורת המזומן. 18+ = אותו כלל כמו MH AgeDoor בצ'ק-אאוט. ראו ageDue().
+     - משלוח על ידי בית העסק (v1.4.0, דוד 5.12): בשלבים 1–4, עסק ברשימה של MH SelfDel — שורה .mh-ot-self אחרי המזומן, במקום
+       שורת השליח. הנוסח מהאדמין (MH_SELFDEL.text); אין נוסח → אין שורה.
    השעון: clockView() — מודל research2/eta-model.mjs + תיקוני הביקורת (28.10): חסד 2 דק' לאיחור Realtime, prev אחד לכל
      הזמנה (מסך+כפתור), תקרת טבעת 0.94 ו"ממש עוד רגע" ב-≤2 דק' בתוך המודל, היסט שעון שרת (HEAD, פעם אחת לטעינה, רק מעל 60 שנ'; עד התשובה — שלבים בלבד).
      ייצוב (QA r2): ההבטחה בדקות שלמות, זזה רק מעל 3′ ולכל היותר פעם ב-2′, תזוזה מאוחרת = "זמן הגעה מעודכן", הטבעת לא חוזרת אחורה.
@@ -8605,7 +8690,7 @@ log('פעיל');
   if (window.__MH_OT__) { return; }
   window.__MH_OT__ = true;
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var CLOCK_ON = true;             /* דחיפה 2 (29.10, דוד: "להדליק עכשיו" אחרי הזמנה חיה באייפון): שעון דלוק. false = מצב שלבים בלבד */
   var TICK = 400, LIVE_GRACE = 60000, BEAT_FRESH = 120000, TILES_WAIT = 4000;
   var FAILS = 3;                   /* QA r4: כשלים רצופים של ציור המסך עד שמוציאים את הצמתים שלנו (~1.2 שנ'); כשל בודד משאיר את הציור האחרון */
@@ -8962,6 +9047,9 @@ log('פעיל');
       h += '<div class="mh-ot-row mh-ot-cash"><span class="mh-ot-ico" aria-hidden="true">' + ico('cash') + '</span><span class="mh-ot-rt"><b>לתשלום לשליח במזומן</b>' +
         '<span>זכרו להכין את הסכום לפני שהשליח מגיע</span></span>' + (d.cash.amt ? '<b class="mh-ot-amt"><bdi dir="ltr">' + esc(d.cash.amt) + '</bdi></b>' : '') + '</div>';
     }
+    if (d.self) {   /* משלוח על ידי בית העסק (v1.4.0, דוד 5.12) — הנוסח מהאדמין דרך MH SelfDel; במקום שורת השליח, לעסקים האלה אין שליח שלנו */
+      h += '<div class="mh-ot-row mh-ot-self"><span class="mh-ot-ico" aria-hidden="true">' + ico('scooter') + '</span><span class="mh-ot-rt"><b>' + esc(d.self) + '</b></span></div>';
+    }
     if (d.courier) {
       /* צ'אט עם השליח (דוד 27.10: "צ'אט אם יש", QA r1): רק כש-Hyperzod מציירת את כפתור הצ'אט שלה; הלחיצה = הכפתור שלה (מאזין הלחיצה למטה) */
       var cn = d.chat && d.chat.n, chat = !d.chat ? '' : '<button type="button" class="mh-ot-chat" aria-label="צ׳אט עם השליח' + (!cn ? '' : cn === '1' ? ', הודעה חדשה אחת' : ', ' + esc(cn) + ' הודעות חדשות') + '">' +
@@ -9059,7 +9147,7 @@ log('פעיל');
     if (ag && ag.name && (st === 'on_the_way' || (chat && d.stage >= 1 && d.stage <= 3))) { d.courier = String(ag.name).trim().split(/\s+/)[0]; d.chat = chat || null; }
     var da = o.delivery_address;
     if (d.stage != null && d.stage < 5 && da && da.address) { d.drop = { addr: da.address, note: da.landmark || '' }; }
-    if (d.stage >= 1 && d.stage <= 4) { d.cash = cashDue(o); d.id18 = ageDue(o); }   /* 0 = תשלום אונליין בהמתנה; נמסרה / בוטלה — כבר לא */
+    if (d.stage >= 1 && d.stage <= 4) { d.cash = cashDue(o); d.id18 = ageDue(o); d.self = window.MH_SELFDEL ? window.MH_SELFDEL.text(o.merchant_id) : null; }   /* 0 = תשלום אונליין בהמתנה; נמסרה / בוטלה — כבר לא */
     d.merchant = (o.merchant && o.merchant.name) || '';
     d.wa = waHref(o.order_id);
     return d;
