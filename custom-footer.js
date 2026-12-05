@@ -8192,14 +8192,15 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   משלוח על ידי בית העסק — MH SelfDel  |  v1.0.0 | 2026-12-05 (דוד 5.12: "רשימה חדשה שפתוחה, כמו הרשימה עם המזומן" — כרגע רק קפית)
+   משלוח על ידי בית העסק — MH SelfDel  |  v1.1.0 | 2026-12-05 (דוד 5.12: "רשימה חדשה שפתוחה, כמו הרשימה עם המזומן" — כרגע רק קפית)
    -------------------------------------------------------------------------
    עסקים שהשליח בהם הוא של העסק עצמו. ב-Hyperzod אין לזה תצוגה: delivery_by הוא tenant בכל העסקים, ולא משנים אותו בשביל
    תווית — הוא מנתב את השליחים ב-Autozod ואת דמי המשלוח (maale-ops 5.12). לכן הרשימה כאן.
    להוספת עסק: שורה ב-SELF (המזהה מופיע בכתובת /m/<slug>/<id>).
    הנוסח מהאדמין, לא מהקוד (דוד 3.12 דרך maale-ops): הפסקה הראשונה בעמוד התוכן self-delivery (maale-ops מתחזקים).
-   אין עמוד / שגיאה → לא מוצג כלום, וניסיון נוסף אחרי 30 שנ'. אותו משפט בשלושה מקומות (CSS חלק 69):
-     1. דף העסק — #mh-selfdel-chip בסוף שורת הדירוג והמרחק (בטלפון יורד לשורה משלו), לפי המזהה בכתובת.
+   אין עמוד / שגיאה → לא מוצג כלום, וניסיון נוסף אחרי 30 שנ'. אותו משפט בשני מקומות (CSS חלק 69):
+     1. דף העסק — v1.1.0: לא בקוד. השורה בהודעת החנות של העסק עצמו (storefront_message, באדמין Custom Text → Custom Message,
+        שורה ראשונה — maale-ops), כדי שלא תופיע פעמיים. v1.0.0 הוסיף גלולה, שבאפליקציה (חלון מעל דף הבית) לא הופיעה.
      2. צ'ק-אאוט — #mh-selfdel-co בתחתית כרטיס "סוג הזמנה" (#mbOrderTypeSelect), לפי עסק העגלה.
      3. "ההזמנה שלי" — שורה .mh-ot-self ב-MH OrderTrack (שלבים 1–4), דרך MH_SELFDEL.text(merchant_id).
    בדיקה: window.MH_SELFDEL.stats()
@@ -8208,13 +8209,13 @@ log('פעיל');
   'use strict';
   if (window.__MH_SELFDEL__) { return; }
   window.__MH_SELFDEL__ = true;
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var SELF = {
     '6a95042205b27b504d058bc5': 'קפית אגם אדומים'   /* דוד 5.12 */
   };
   var PAGE = 'https://api.hyperzod.app/store/v1/page?slug=self-delivery&locale=he';
   var txt = null, asked = 0, pend = false;
-  var stats = { version: VERSION, merchants: Object.keys(SELF).length, text: 'none', chip: 0, co: 0, errors: 0 };
+  var stats = { version: VERSION, merchants: Object.keys(SELF).length, text: 'none', co: 0, errors: 0 };
 
   /* הנוסח: רק כשעסק מהרשימה על המסך. טקסט בלבד (DOMParser לא מריץ ולא טוען), עד 80 תווים — כמו withText של MH Consent */
   function load() {
@@ -8246,22 +8247,19 @@ log('פעיל');
     try { var m = st.getters.getCartMerchant; if (m && (m._id || m.id)) { return m._id || m.id; } } catch (e) {}
     try { var c = st.getters.getCart; return (c && (c.merchant_id || (c.cart_items && c.cart_items[0] && c.cart_items[0].merchant_id))) || null; } catch (e) { return null; }
   }
-  /* צומת אחד עם id: inside → הילד האחרון של ref, אחרת מיד אחריו. בלי טקסט או בלי ref — יוצא */
-  function put(id, ref, inside, t, key) {
+  /* צומת אחד עם id מיד אחרי ref; בלי טקסט או בלי ref — יוצא */
+  function put(id, ref, t) {
     var el = document.getElementById(id);
     if (!t || !ref) { if (el) { el.remove(); } return; }
     if (!el) { el = document.createElement('div'); el.id = id; }
     if (el.textContent !== t) { el.textContent = t; }
-    if ((inside ? ref.lastElementChild : ref.nextElementSibling) !== el) { if (inside) { ref.appendChild(el); } else { ref.insertAdjacentElement('afterend', el); } stats[key]++; }
+    if (ref.nextElementSibling !== el) { ref.insertAdjacentElement('afterend', el); stats.co++; }
   }
   function sync() {
     pend = false;
     try {
-      var m = /\/m\/[^/]+\/([0-9a-f]{24})/.exec(location.pathname), hd = document.getElementById('merchant-header-v3');
-      var row = hd && hd.querySelector('#MerchantDistance, #MerchantRating');   /* ponytail: בלי שורת דירוג/מרחק — בלי גלולה; המרחק מוצג תמיד (גם במיקום ברירת המחדל) */
-      put('mh-selfdel-chip', row && row.parentElement, true, m && text(m[1]), 'chip');
       var ot = document.querySelector('#checkout #mbOrderTypeSelect');
-      put('mh-selfdel-co', ot, false, ot && text(cartMid()), 'co');
+      put('mh-selfdel-co', ot, ot && text(cartMid()));
     } catch (e) { stats.errors++; }
   }
   function kick() { if (!pend) { pend = true; requestAnimationFrame(sync); } }

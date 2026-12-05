@@ -9446,32 +9446,12 @@ html body .scheme-product-options-card .simple-slider .simple-slider-controls .v
 /* mh-optcards-v1 */
 
 /* =========================================================================
-   חלק 69: משלוח על ידי בית העסק — MH SelfDel v1.0.0 | 2026-12-05 (דוד 5.12)
+   חלק 69: משלוח על ידי בית העסק — MH SelfDel v1.1.0 | 2026-12-05 (דוד 5.12; v1.1.0: בלי הגלולה בדף העסק — שם השורה בהודעת החנות)
    מחליף: כלום (חדש). הצמתים נכתבים ע"י MH SelfDel רק לעסק ברשימה SELF, והנוסח מהאדמין (עמוד self-delivery).
-   סקופ: #merchant-header-v3 #mh-selfdel-chip + השורה שמכילה אותו (דף העסק) · #checkout #mh-selfdel-co (כרטיס "סוג הזמנה").
+   סקופ: #checkout #mh-selfdel-co (כרטיס "סוג הזמנה"). בדף העסק אין כלל: השורה בהודעת החנות (חלק 47).
    השורה במסך "ההזמנה שלי" (.mh-ot-self) מקבלת את העיצוב של שורות חלק 66 בלי תוספת.
    ניטרלי בכוונה: עובדה על העסק, לא פעולה — האדום נשאר לכפתור ולפריט הפעיל. סמל הקטנוע = אותו סמל של "בדרך" במסך ההזמנה.
    ========================================================================= */
-html body .merchant-page #merchant-header-v3 .tw-flex:has(> #mh-selfdel-chip) {   /* השורה של Hyperzod נשברת רק כשהגלולה בפנים */
-    flex-wrap: wrap !important;
-    row-gap: 8px !important;
-}
-html body .merchant-page #merchant-header-v3 #mh-selfdel-chip {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    margin: 0 !important;
-    padding: 7px 13px !important;
-    border-radius: 999px !important;
-    background: #f4f2ef !important;
-    color: #2b2a29 !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    line-height: 1.3 !important;
-}
-html body .merchant-page #merchant-header-v3 #mh-selfdel-chip::before,
 html body #checkout #mh-selfdel-co::before {
     content: '' !important;
     flex: 0 0 16px !important;
