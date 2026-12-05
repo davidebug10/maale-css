@@ -9493,3 +9493,49 @@ html body #checkout #mh-selfdel-co {
     line-height: 1.35 !important;
 }
 /* mh-selfdel-v1 */
+
+
+/* =========================================================================
+   חלק 70: טבעת "פותחים לראשונה" סביב כרטיס עסק בדף הבית ובדף "הכול" | 2026-12-05 (דוד: "טבעת כזאת מסביב למילק… פותחים מחר פעם ראשונה")
+   בלי JS משלה: נדלקת כשבשורת המידע של הכרטיס (data-mh-meta, שכותב MH Collections מתוך הודעת החנות של העסק) יש 🎉.
+   הנוסח והתזמון — בהודעת החנות באדמין (maale-ops): Milk 5.12 "🎉 פותחים מחר לראשונה", 6.12 "🎉 פתיחה חגיגית היום",
+   7.12 נמחק → הטבעת נעלמת לבד. ההודעה = רק המשפט (עם "כשרות:"/"אלרגנים:"/"להמחשה" MH Collections לא מציג אותה בכרטיס).
+   מזהה הכרטיס — data-merchant-id של Hyperzod (גם באפליקציה, שם הכרטיס div). סקופ: אוספי הבית ודף "הכול" בלבד.
+   ========================================================================= */
+html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card:has(.merchant-card-body[data-mh-meta*="🎉"]) {
+    overflow: visible !important;
+}
+html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card:has(.merchant-card-body[data-mh-meta*="🎉"]) .cover-img {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px #e31e24, 0 10px 26px rgba(227, 30, 36, 0.32) !important;
+    animation: mh-debut 2.6s ease-in-out infinite !important;
+}
+/* 🎉 בפינה של התמונה */
+html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card:has(.merchant-card-body[data-mh-meta*="🎉"])::before {
+    content: '🎉' !important;
+    position: absolute !important;
+    top: -9px !important;
+    left: -9px !important;
+    z-index: 3 !important;
+    width: 34px !important;
+    height: 34px !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+}
+/* שורת המידע (הנוסח מהאדמין) — באדום של הזהות, מודגשת */
+html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card .merchant-card-body[data-mh-meta*="🎉"]:not([data-mh-meta=""])::after {   /* :not — כדי לגבור על כלל השורה של חלק 59 */
+    color: #c8151b !important;
+    font-weight: 800 !important;
+}
+@keyframes mh-debut {
+    0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #e31e24, 0 8px 20px rgba(227, 30, 36, 0.22); }
+    50% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff3b41, 0 10px 30px rgba(227, 30, 36, 0.48); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card:has(.merchant-card-body[data-mh-meta*="🎉"]) .cover-img { animation: none !important; }
+}
+/* mh-debut-v1 */
