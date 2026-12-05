@@ -66,9 +66,9 @@
 .v-bottom-sheet__content:has(#mh-getapp-popup) .tw-pb-6{ padding-bottom:0 !important; }
 .html-popup:has(#mh-getapp-popup){ padding:0 !important; background:transparent !important; box-shadow:none !important; border-radius:22px !important; }
 .html-popup #mh-getapp-popup{ max-width:none; }
-/* ה-X של Hyperzod: עיגול אפור-בהיר 32px בתוך הפינה הימנית של הכרטיס (נייד + מחשב) */
-.v-bottom-sheet__content:has(#mh-getapp-popup) .tw-top-4.tw-right-4{ top:14px !important; right:30px !important; z-index:5 !important; }
-.v-bottom-sheet__content:has(#mh-getapp-popup) .tw-top-4.tw-right-4 > div{
+/* ה-X של Hyperzod: עיגול אפור-בהיר 32px בתוך הפינה הימנית של הכרטיס (נייד + מחשב; נייד מבילד 5.12: button.close-touch עם padding 12 — 2/18 שם את העיגול ב-14/30 כמו קודם) */
+.v-bottom-sheet__content:has(#mh-getapp-popup) .close-touch{ top:2px !important; right:18px !important; z-index:5 !important; }
+.v-bottom-sheet__content:has(#mh-getapp-popup) .close-touch > span{
   width:32px !important; height:32px !important; background:#f1f2f4 !important; box-shadow:none !important;
 }
 .v-overlay__content:has(#mh-getapp-popup) .close-btn{

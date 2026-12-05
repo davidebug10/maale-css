@@ -53,9 +53,9 @@
 /* בלי הגיליון הלבן של Hyperzod סביב הכרטיס (נייד) — זה היה ה"מרובע על רקע" */
 .v-bottom-sheet__content:has(#mh-welcome-popup) > .tw-bg-white{ background:transparent !important; }
 .v-bottom-sheet__content:has(#mh-welcome-popup) .tw-pb-6{ padding-bottom:0 !important; }
-/* ה-X של Hyperzod: עיגול אפור-בהיר 32px בתוך הפינה הימנית של הכרטיס */
-.v-bottom-sheet__content:has(#mh-welcome-popup) .tw-top-4.tw-right-4{ top:14px !important; right:30px !important; z-index:5 !important; }
-.v-bottom-sheet__content:has(#mh-welcome-popup) .tw-top-4.tw-right-4 > div{
+/* ה-X של Hyperzod: עיגול אפור-בהיר 32px בתוך הפינה הימנית של הכרטיס (מבילד 5.12: button.close-touch עם padding 12 — 2/18 שם את העיגול ב-14/30 כמו קודם) */
+.v-bottom-sheet__content:has(#mh-welcome-popup) .close-touch{ top:2px !important; right:18px !important; z-index:5 !important; }
+.v-bottom-sheet__content:has(#mh-welcome-popup) .close-touch > span{
   width:32px !important; height:32px !important; background:#f1f2f4 !important; box-shadow:none !important;
 }
 
