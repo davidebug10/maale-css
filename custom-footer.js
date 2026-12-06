@@ -735,7 +735,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 })();
 /* =========================================================
    Welcome Page - Terms acceptance sentence + Terms popup
-   Date: 2026-06-27 (14.11: + מדיניות הפרטיות באותו פופאפ, בלי "שקראת")
+   Date: 2026-06-27 (14.11: + מדיניות הפרטיות באותו פופאפ, בלי "שקראת"; 6.12: מעל הודעת reCAPTCHA)
    מזריק משפט אישור תקנון מתחת לכפתורים בדף ההתחברות,
    ופותח את דף התקנון החי כפופאפ (iframe).
    מסתיר את .back-btn רק בתוך ה-iframe הזה (לא דולף החוצה).
@@ -744,20 +744,27 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 (function(){
   function injectTerms(){
     const form = document.getElementById('Phone');
-    if(!form || document.getElementById('mh-terms-row')) return;
-    const buttons = [...form.querySelectorAll('button')];
-    const skipBtn = buttons.find(b=>b.textContent.trim()==='דלג');
-    const anchor = skipBtn || buttons.find(b=>b.classList.contains('login-btn'));
-    if(!anchor) return;
+    if(!form) return;
+    let row = document.getElementById('mh-terms-row');
+    if(!row){
+      const buttons = [...form.querySelectorAll('button')];
+      const skipBtn = buttons.find(b=>b.textContent.trim()==='דלג');
+      const anchor = skipBtn || buttons.find(b=>b.classList.contains('login-btn'));
+      if(!anchor) return;
 
-    const row = document.createElement('div');
-    row.id = 'mh-terms-row';
-    /* 14.11 (דוד, דרך היועץ העסקי): בלי "שקראת" (חוק החוזים האחידים 4(12)) + קישור למדיניות הפרטיות */
-    row.innerHTML = 'בלחיצה על "המשך" את/ה מסכים/ה ל<span id="mh-terms-link">תקנון האתר</span> ול<span id="mh-privacy-link">מדיניות הפרטיות</span>';
-    anchor.parentElement.appendChild(row);
+      row = document.createElement('div');
+      row.id = 'mh-terms-row';
+      /* 14.11 (דוד, דרך היועץ העסקי): בלי "שקראת" (חוק החוזים האחידים 4(12)) + קישור למדיניות הפרטיות */
+      row.innerHTML = 'בלחיצה על "המשך" את/ה מסכים/ה ל<span id="mh-terms-link">תקנון האתר</span> ול<span id="mh-privacy-link">מדיניות הפרטיות</span>';
+      anchor.parentElement.appendChild(row);
 
-    row.querySelector('#mh-terms-link').addEventListener('click', function(){ openDoc('תקנון השימוש', 'takanon'); });
-    row.querySelector('#mh-privacy-link').addEventListener('click', function(){ openDoc('מדיניות הפרטיות', 'privacy-policy'); });
+      row.querySelector('#mh-terms-link').addEventListener('click', function(){ openDoc('תקנון השימוש', 'takanon'); });
+      row.querySelector('#mh-privacy-link').addEventListener('click', function(){ openDoc('מדיניות הפרטיות', 'privacy-policy'); });
+    }
+    /* 6.12 (דוד: "שהרקפצ'ה יהיה הכי למטה ובלחיצה על המשך יהיה מעליו"): הודעת reCAPTCHA של Hyperzod מופיעה אחרי "המשך"
+       הראשון, ו-Vue מכניס אותה במקום שלה — מעל המשפט שלנו. המשפט שלנו (רק הוא — לא צמתים של Vue) עובר מעליה. */
+    const rc = form.querySelector('.recaptcha-branding');
+    if(rc && form.contains(row) && row.nextElementSibling !== rc) rc.before(row);
   }
 
   function openDoc(title, slug){
@@ -3322,7 +3329,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_SEARCH__) { return; }
   window.__MH_SEARCH__ = true;
-  var VERSION = '3.1.0';
+  var VERSION = '3.2.0';
   /* MH-SEARCH-CORE-START — הליבה של מנוע החיפוש: טהורה (בלי DOM ובלי רשת), כדי שאפשר לבדוק אותה גם ב-node.
      מילון כללי לעברית של אוכל — לא רשימה לפי חנות: חנויות ומוצרים חדשים נכנסים לבד (דוד 9.10). */
   var CORE = (function () {

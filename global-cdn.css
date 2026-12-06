@@ -2756,6 +2756,14 @@ html body .v-bottom-sheet__content:has(#Phone) #Phone #mh-terms-link,
 html body .v-bottom-sheet__content:has(#Phone) #Phone #mh-privacy-link{
   color:#e31e24 !important;font-weight:800 !important;text-decoration:underline !important;
   cursor:pointer !important;white-space:nowrap !important;}
+/* 6.12 (דוד: "שהרקפצ'ה יהיה הכי למטה ובלחיצה על המשך יהיה מעליו"): הודעת reCAPTCHA של Hyperzod (בעברית — MH Recaptcha) — אותיות
+   קטנות בתחתית הטופס, מתחת למשפט התקנון (הסדר — custom-footer.js, בלוק משפט התקנון). עד היום כלל הכותרת-משנה (.tw-text-[#918D8D],
+   "הזן מספר טלפון להתחברות") תפס גם אותה: 14px כהה וצמודה. עכשיו כמו שורת התקנון: 12px, Heebo, אפור (#6b7280 — ניגודיות AA). */
+html body #WelcomePage form#Phone .recaptcha-branding.tw-text-\[\#918D8D\],
+html body .v-bottom-sheet__content:has(#Phone) #Phone .recaptcha-branding.tw-text-\[\#918D8D\],
+html body .v-navigation-drawer #Phone .recaptcha-branding{
+  margin:10px 0 8px !important;font-family:'Heebo',sans-serif !important;font-size:12px !important;line-height:1.6 !important;
+  font-weight:400 !important;color:#6b7280 !important;}
 /* 23.10 (ליטוש p2): (1) משטח אחד — הכרטיס הפנימי קיבל מהקליפה הכללית (8z) פינות 32 וצל משלו בתוך החלונית (פינות 28):
    "כרטיס בתוך כרטיס" עם הילה אפורה בפינות. (2) שורת ה-X: 8z ריפדה אותה (20 + קו + 20) ודרסה את ה-tw--mb-5 של Hyperzod —
    פס ריק של ~120px עם קו מתחת ל-X, וה-overflow:hidden של השורה חתך את צד הבועה. עכשיו ה-X למעלה, בלי קו, והבועה שלמה. */
