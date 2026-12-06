@@ -446,7 +446,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics + Meta — MH Consent v1.2.0 | 2026-12-04 (v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
+   עוגיות + Google Analytics + Meta — MH Consent v1.2.1 | 2026-12-06 (v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -475,6 +475,10 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
      purchase של Google — בכל app_shell, כמו שאר Google (SEC-030, 4.12).
    - הנוסח מהאדמין גם בפתיחה מ"הגדרות עוגיות" (לא רק בביקור ראשון) — maale-ops 4.12.
    - "רק הכרחיות" אחרי "מאשר": ga-disable + מחיקת עוגיות _ga, _fbp, _fbc; Meta נעצרת מיד.
+   - v1.2.1 (6.12, maale-seo — app_shell "(not set)" ב-18% מהמשתמשים ב-5.12): gtag.js שולח user property רק כשהערך השתנה מאז
+     טעינת הדף (המטמון מתאפס רק בטעינה / שחזור bfcache), ולכן סשן שמתחיל בלי טעינה — אפליקציה שחוזרת מהרקע אחרי 30+ דק', לשונית
+     פתוחה — יוצא בלי app_shell. set/config חוזרים לא עוזרים (gtag מסנן ערך זהה). לכן app_shell: shell() גם כפרמטר בכל page_view
+     ו-purchase שלנו (ep.app_shell — המימד "app_shell event" ב-GA). אותו ערך שכבר נשלח, בלי מידע חדש; ה-user property נשאר.
    נכשל-פתוח: בלי הבלוק אין פס ואין מדידה, האתר עובד. בדיקה: window.MH_CONSENT.stats() / .open() / .clean(url)
    ========================================================= */
 (function () {
@@ -487,7 +491,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
   var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/, NOPX = /\/(checkout|pay|pg)(\/|$)/, UTM = /^utm_\w+$/, META = /meta|מטא|פייסבוק|facebook/i;
-  var stats = { version: '1.2.0', choice: null, ga: false, px: 0, buy: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var stats = { version: '1.2.1', choice: null, ga: false, px: 0, buy: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
   var bar = null, timer = 0, pxPrev = '', pxHref = '';
   /* fbclid של כניסה ממודעה — מכתובת הכניסה המקורית (Hyperzod מחליפה כתובת בניווט); בזיכרון בלבד, עוגייה רק אחרי "מאשר".
      כל אחד יכול לשלוח קישור עם כל ערך: רק תווים בטוחים לעוגייה ועד 500 (SEC-032) — אחרת ריק */
@@ -551,7 +555,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     if (!o || String(o.order_id) !== m[1] || !(st >= 1 && st <= 5) || !(v > 0)) { return; }
     try { done = JSON.parse(localStorage.getItem(BOUGHT) || '[]'); if (done.indexOf(m[1]) !== -1) { return; } done.push(m[1]); localStorage.setItem(BOUGHT, JSON.stringify(done.slice(-30))); } catch (e) { return; }
     if (mt) { px('Purchase', pxPrev || clean(document.referrer, UTM), { value: v.toFixed(2), currency: 'ILS' }); }
-    if (ga) { name = o.merchant && o.merchant.name; window.gtag('event', 'purchase', name ? { transaction_id: m[1], value: v, currency: 'ILS', affiliation: name } : { transaction_id: m[1], value: v, currency: 'ILS' }); }
+    if (ga) { name = o.merchant && o.merchant.name; window.gtag('event', 'purchase', name ? { transaction_id: m[1], value: v, currency: 'ILS', affiliation: name, app_shell: shell() } : { transaction_id: m[1], value: v, currency: 'ILS', app_shell: shell() }); }
     stats.buy++;
   }
 
@@ -567,7 +571,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     w.gtag('set', 'user_properties', { app_shell: shell() });
     w.gtag('set', document.referrer ? { page_location: last, page_referrer: clean(document.referrer) } : { page_location: last });
     w.gtag('config', GA, { send_page_view: false });
-    function pv(ref) { w.gtag('event', 'page_view', ref ? { page_location: last, page_referrer: ref, page_title: document.title } : { page_location: last, page_title: document.title }); mpv(); }
+    function pv(ref) { w.gtag('event', 'page_view', ref ? { page_location: last, page_referrer: ref, page_title: document.title, app_shell: shell() } : { page_location: last, page_title: document.title, app_shell: shell() }); mpv(); }
     pv(document.referrer ? clean(document.referrer) : '');
     /* כותרת הדף מתעדכנת אחרי הניווט — מחכים רגע לפני שסופרים */
     function upd() { var now = clean(location.href), ref = last; if (now !== last) { last = now; w.gtag('set', { page_location: now, page_referrer: ref }); setTimeout(function () { pv(ref); }, 400); } }
