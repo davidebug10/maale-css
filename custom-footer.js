@@ -2833,7 +2833,7 @@ log('פעיל | גרסה', CFG.VERSION);
 })();
 
 /* =========================================================================
-   SEO לדפי האתר — MH SEO  |  v1.0.6 | 2026-12-05
+   SEO לדפי האתר — MH SEO  |  v1.0.7 | 2026-12-06
    -------------------------------------------------------------------------
    מה זה עושה (רק head/meta, לא נוגע בעגלה, בתשלום או בהזמנה):
      1. כותרת (<title>) ותיאור (meta description) לכל דף לפי הנתיב:
@@ -2864,6 +2864,7 @@ log('פעיל | גרסה', CFG.VERSION);
    באדמין אין noindex לעמודי תוכן, והעמוד במפת האתר. ה-robots של Hyperzod מהשרת (index,follow,…) נשמר ומוחזר בכל דף אחר.
 
    v1.0.6 (5.12): גם /he/page/self-delivery — הנוסח של "המשלוח מבוצע על ידי בית העסק" (MH SelfDel קורא ממנו) — noindex.
+   v1.0.7 (6.12): גם /he/page/recaptcha-notice — הנוסח של הודעת reCAPTCHA במסכי הכניסה (MH Recaptcha קורא ממנו) — noindex.
 
    אבחון: localStorage.setItem('mh_seo_debug','1') → רענן. MH_SEO.apply(), MH_SEO.last()
    ========================================================================= */
@@ -2947,7 +2948,7 @@ function link(rel, href){
   for (var i = 0; i < all.length; i++) { if (all[i] !== el) all[i].remove(); }
   if (el.getAttribute('href') !== href) el.setAttribute('href', href);
 }
-var NOINDEX = /\/page\/(?:cookie-banner|self-delivery)\/?$/, ROBOTS0 = null;
+var NOINDEX = /\/page\/(?:cookie-banner|self-delivery|recaptcha-notice)\/?$/, ROBOTS0 = null;
 function robots(no){
   var el = document.head.querySelector('meta[name="robots"]');
   if (ROBOTS0 === null) ROBOTS0 = el ? el.getAttribute('content') || '' : '';
@@ -3113,7 +3114,7 @@ new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 
 new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 400); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 window.addEventListener('popstate', function(){ setTimeout(apply, 300); });
 setTimeout(apply, 800); setTimeout(apply, 2500);
-window.MH_SEO = { version: '1.0.6', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
+window.MH_SEO = { version: '1.0.7', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
 log('פעיל');
 })();
 
@@ -3268,7 +3269,7 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   דף תוצאות החיפוש — MH Search  |  v3.1.0 | 2026-11-28  (v1.0.0 6.9: טקסטים בלבד; v2.0.1: זמני משלוח מוסתרים; v3.0.0: הדף החדש של Hyperzod מ-3.11)
+   דף תוצאות החיפוש — MH Search  |  v3.2.0 | 2026-12-05  (v1.0.0 6.9: טקסטים בלבד; v2.0.1: זמני משלוח מוסתרים; v3.0.0: הדף החדש של Hyperzod מ-3.11; v3.1.0: 28.11)
    -------------------------------------------------------------------------
    דוד 9.10: "רטרופיט לדף תוצאות החיפוש" — חנויות קודם, ורלוונטיות חכמה (פלאפל → חנויות פלאפל, הקרובה קודם;
    חביתה → מקומות של ארוחת בוקר; איטלקי → פיצה/פסטה גם בלי המילה בשם), וגם לחנויות ומוצרים עתידיים.
@@ -3304,6 +3305,11 @@ log('פעיל');
         (ב) "חנויות · 3 תוצאות" בלי כרטיסים: merchant-card-basic של Hyperzod קורא getMerchantCategories.filter בלי בדיקה;
         בכניסה ישירה לדף עסק (קישור, גוגל — בלי דף הבית) הוא null, כל כרטיס נופל בציור (Vue מצייר הערה). בדף החיפוש:
         null → [] (כרטיסים בלי תגיות קטגוריה; דף הבית ממלא את הרשימה האמיתית כשנכנסים אליו).
+     6. v3.2.0 (דוד 5.12: "כשמישהו מחפש… לא רשום לו מה סגור כרגע… אני רוצה שיש שם האפרה"): בקבוצות המוצרים —
+        (א) מה שאפשר להזמין עכשיו קודם (כמו בחנויות; עד היום "המנה עצמה" גברה על "פתוח"), (ב) קבוצה של עסק סגור / שלא מקבל
+        הזמנות: data-mh-closed על .search-group ו-data-mh-when על שורת המידע ("נפתח מחר 08:00" — אותו נוסח כמו בכרטיסי דף
+        הבית, דרך MH_COLLECTIONS.status; "לא מקבל הזמנות כרגע"). ה-CSS (חלק 26ב §8ב) מאפיר את האריחים ומראה את הסטטוס.
+        העסק של כל קבוצה — מ-products של Hyperzod באותו סדר; שם שלא תואם לכותרת → לא נוגעים (נכשל-פתוח).
    מיון/סינון בצ'יפים (sort_by/filters) → אותה רלוונטיות שלנו, ועליה הסינון והמיון (applyChips). בקשה בלי זוג (פתיחת חלון
    הסינון, "ניקוי", חיפוש חדש כשסינון פעיל) — מחושבת לבד ולא מחכה לזוג שלא יבוא. נכשל-פתוח: שגיאה / 4 שניות → המקור.
    בדיקה: MH_SEARCH.stats() · MH_SEARCH.last() · MH_SEARCH.explain('פלאפל') · capture/search-retrofit/eval.mjs · capture/search-4.11/page/snap.mjs
@@ -3697,12 +3703,12 @@ log('פעיל');
       });
       rows = rows.filter(function (r) { return r.rel > 0 && r.obj; });      /* בלי אובייקט חי = לא מגיעה ללקוח הזה */
       var stores = CORE.order(CORE.pickStores(rows));
-      /* מוצרים: חזק (המילה היא המנה) קודם, ואז מה שאפשר להזמין עכשיו, ואז הציון */
+      /* מוצרים: מה שאפשר להזמין עכשיו קודם (v3.2.0), ואז חזק (המילה היא המנה), ואז הציון */
       var groups = rows.map(function (r) {
         var items = r.items.filter(function (it) { return it.lit ? it.s >= 0.6 : it.s >= 0.5; });   /* 0.665 = מנה מתוך "פיצות אדומות" */
         return { r: r, items: items, strong: items.some(function (it) { return it.s >= 0.9; }) };
       }).filter(function (g) { return g.items.length; });
-      groups.sort(function (a, b) { return (b.strong ? 1 : 0) - (a.strong ? 1 : 0) || (b.r.avail ? 1 : 0) - (a.r.avail ? 1 : 0) || b.r.final - a.r.final; });
+      groups.sort(function (a, b) { return (b.r.avail ? 1 : 0) - (a.r.avail ? 1 : 0) || (b.strong ? 1 : 0) - (a.strong ? 1 : 0) || b.r.final - a.r.final; });   /* v3.2.0: פתוח קודם */
       if (!stores.length && !groups.length) { return retryKeyboard(null); }  /* כלום — מקלדת באנגלית? ואם לא: Hyperzod (fuzzy) כגיבוי */
       /* מוצרים מהאינדקס שלא הגיעו בחיפוש של Hyperzod: מושכים אותם חיים לפי מזהה (מחיר ומלאי עדכניים) */
       var need = [];
@@ -3895,7 +3901,16 @@ log('פעיל');
     var n = it.items.length;
     return { names: it.items.slice(0, 2).join(' · '), more: n > 2 ? ' · ועוד ' + (n - 2) : '' };
   }
-  function attr(el, a, v) { if (el && el.getAttribute(a) !== v) { el.setAttribute(a, v); } }
+  function attr(el, a, v) { if (el && el.getAttribute(a) !== v) { if (v == null) { el.removeAttribute(a); } else { el.setAttribute(a, v); } } }
+  /* v3.2.0: עסק סגור / שלא מקבל הזמנות → נוסח קצר כמו בכרטיסי דף הבית; פתוח → null */
+  var DAYTOK = { sunday: 'ראשון', monday: 'שני', tuesday: 'שלישי', wednesday: 'רביעי', thursday: 'חמישי', friday: 'שישי', saturday: 'שבת' };
+  function closedWhen(m) {
+    if (!m || (m.is_open !== false && m.is_accepting_orders !== false)) { return null; }
+    if (m.is_open !== false) { return 'לא מקבל הזמנות כרגע'; }
+    var c = String(m.comment || ''), d = /\{(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\}/.exec(c), t = /(\d{1,2}:\d{2})/.exec(c), st = null;
+    try { st = d && t && window.MH_COLLECTIONS && window.MH_COLLECTIONS.status(DAYTOK[d[1]] + ' ' + t[1]); } catch (e) { st = null; }
+    return st && st.state === 'closed' ? 'נפתח ' + (st.day === 'מוצ״ש' ? 'במוצ״ש ' : st.day ? st.day + ' ' : '') + st.time : 'סגור כרגע';
+  }
   /* "כל התוצאות" של קבוצת מנות → החיפוש בחנות (Hyperzod: merchant-search, הדף קורא את q בעצמו) */
   function moreTo(a, q) {
     var m = /\/m\/([^/]+)\/([^/?#]+)\/search/.exec(a.getAttribute('href') || '');
@@ -3915,6 +3930,13 @@ log('פעיל');
     /* שורת המידע של קבוצה (הזמן מוסתר ב-CSS; "קילומטר"), המונים, "אין תוצאות", המרחק בכרטיס חנות, צ'יפ הדירוג */
     var texts = main.querySelectorAll('.search-group__meta, .search-result-count, .scheme-global-search-results h6, #merchantDistance, .scheme-global-search-filter .tw-truncate');
     for (var i = 0; i < texts.length; i++) { walk(texts[i]); }
+    /* v3.2.0 (6): קבוצה של עסק סגור — מסמנים; העסק מ-products של Hyperzod באותו סדר, ורק כשהשם תואם לכותרת */
+    var gEls = main.querySelectorAll('.search-group'), gData = p && Array.isArray(p.products) ? p.products : [];
+    for (var gi = 0; gi < gEls.length; gi++) {
+      var gm = gData[gi], gt = gEls[gi].querySelector('.search-group__title'), when = null;
+      if (gm && gt && heName(gm).trim() === gt.textContent.trim()) { when = closedWhen(gm); }
+      attr(gEls[gi], 'data-mh-closed', when ? '' : null); attr(gEls[gi].querySelector('.search-group__meta'), 'data-mh-when', when);
+    }
     var ratings = main.querySelectorAll('.search-group__rating');
     for (var j = 0; j < ratings.length; j++) {
       var un = /לא מדורג|not rated/i.test(ratings[j].textContent);
@@ -7725,7 +7747,8 @@ log('פעיל');
    v1.5.0 29.11, דוד: Milk ראשונה ב"מכולות וסופרים" — גם כשהיא סגורה / "בקרוב נפתח" (PINS עם always);
    v1.6.0 29.11, דוד: הסדר (פתוחים קודם) גם ב"שתי שורות" — grid2(), רשת עם מקום לכל כרטיס; snap רק אחרי נגיעה ראשונה —
    ב-WebKit שורות נפתחו באמצע/בסוף אחרי הסידור;
-   v1.7.0 3.12, maale-ops/דוד: הפרדס ראשון ב"חלבי?" עד מוצ"ש 5.12 23:59 (מבצע PARDES10) — PINS עם until, כמה קבועים באוסף אחד)
+   v1.7.0 3.12, maale-ops/דוד: הפרדס ראשון ב"חלבי?" עד מוצ"ש 5.12 23:59 (מבצע PARDES10) — PINS עם until, כמה קבועים באוסף אחד;
+   v1.7.1 6.12: ההצמדה של הפרדס הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר)
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7742,7 +7765,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.7.0';
+  var VERSION = '1.7.1';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -7859,7 +7882,6 @@ log('פעיל');
      always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים").
      until = עד מתי (מבצע זמני) — אחריו הקבוע נעלם והסדר חוזר לבד, בלי לכבות (3.12: הפרדס עד מוצ"ש). */
   var PINS = [
-    { title: /חלבי/, id: '6b0811f7a0103c9df20f0572', pos: 1, until: Date.parse('2026-12-05T23:59:00+02:00') },   /* HaPardes — PARDES10 */
     { title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 },                    /* Ricco salad */
     { title: /מכולות/, id: '6a96c723644ae747fe064e93', pos: 1, always: true }     /* Milk */
   ];
@@ -8268,6 +8290,82 @@ log('פעיל');
 
   window.MH_SELFDEL = { version: VERSION, text: text, list: function () { return JSON.parse(JSON.stringify(SELF)); }, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-selfdel-v1 */
+})();
+
+/* =========================================================================
+   הודעת reCAPTCHA במסכי הכניסה — MH Recaptcha  |  v1.0.0 | 2026-12-06 (דוד 6.12 דרך maale-ops: "דרך JavaScript"; הנוסח של maale-ops — דוד "מאשר")
+   -------------------------------------------------------------------------
+   Hyperzod כותבת את המשפט קשיח באנגלית, בלי מפתח תרגום באדמין: "This site is protected by reCAPTCHA and the Google Privacy Policy
+   and Terms of Service apply." — div.recaptcha-branding של הרכיב google-recaptcha, בתוך הטופס #Phone של מסכי הכניסה / הקוד /
+   ההרשמה / "שכחתי סיסמה", רק כש-loginIntent אומר שה-reCAPTCHA פעיל (אחרי "המשך" הראשון). כאן — אותו משפט בעברית, עם שני הקישורים
+   של Google (חובה כשהתג של Google מוסתר).
+   הנוסח מהאדמין, לא מהקוד (דוד 3.12): הפסקה הראשונה בעמוד התוכן recaptcha-notice (maale-ops מתחזקים), טקסט בלבד; הקישורים שבעמוד
+   רק אומרים איזה חלק הוא "פרטיות" ואיזה "תנאים". הצמתים של Hyperzod נשארים ומקבלים רק טקסט (טקסט, קישור פרטיות, טקסט, קישור
+   תנאים, טקסט) — ב-Vue הילדים האלה שמורים במטמון ולא מצוירים מחדש, והגיליון נבנה מחדש בכל פתיחה (לכן MutationObserver).
+   העמוד נטען רק כשטופס כניסה על המסך. אין עמוד / מבנה אחר (אצלם או בעמוד) → האנגלית נשארת; ניסיון נוסף אחרי 30 שנ'.
+   בדיקה: window.MH_RECAPTCHA.stats()
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (window.__MH_RECAPTCHA__) { return; }
+  window.__MH_RECAPTCHA__ = true;
+  var VERSION = '1.0.0';
+  var PAGE = 'https://api.hyperzod.app/store/v1/page?slug=recaptcha-notice&locale=he';
+  var parts = null, asked = 0, pend = false;
+  var stats = { version: VERSION, text: 'none', done: 0, skipped: 0, errors: 0 };
+
+  function link(n) { var m = n && n.nodeName === 'A' && /^https:\/\/policies\.google\.com\/(privacy|terms)(?:[/?#]|$)/.exec(n.getAttribute('href') || ''); return m ? m[1] : null; }
+  /* פסקה → [טקסט, פרטיות, טקסט, תנאים, טקסט]; כל מבנה אחר → null */
+  function split(p) {
+    var seg = [''], ks = [];
+    for (var c = p.firstChild; c; c = c.nextSibling) {
+      var k = link(c);
+      if (k) { ks.push(k); seg.push(c.textContent, ''); } else { seg[seg.length - 1] += c.textContent; }
+    }
+    seg = seg.map(function (s) { return s.replace(/\s+/g, ' '); });
+    return ks.join() === 'privacy,terms' && seg[1].trim() && seg[3].trim() && seg.join('').length <= 300 ? seg : null;
+  }
+  function load() {
+    if (parts || Date.now() - asked < 30000) { return; }
+    asked = Date.now();
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', PAGE);
+      x.setRequestHeader('X-Tenant', location.hostname);
+      x.onload = function () {
+        try {
+          var j = JSON.parse(x.responseText), b = j && j.success && j.data && j.data.body;
+          var p = b && new DOMParser().parseFromString(b, 'text/html').querySelector('p');
+          parts = p ? split(p) : null;
+          stats.text = parts ? 'page' : b ? 'bad' : 'empty';
+          if (parts) { kick(); }
+        } catch (e) { stats.errors++; }
+      };
+      x.send();
+    } catch (e) { stats.errors++; }
+  }
+  function apply(div) {
+    var n = div.childNodes;
+    if (n.length !== 5 || n[0].nodeType !== 3 || link(n[1]) !== 'privacy' || n[2].nodeType !== 3 || link(n[3]) !== 'terms' || n[4].nodeType !== 3) {
+      div.setAttribute('data-mh-rc', 'skip'); stats.skipped++; return;
+    }
+    n[0].nodeValue = parts[0]; n[1].textContent = parts[1]; n[2].nodeValue = parts[2]; n[3].textContent = parts[3]; n[4].nodeValue = parts[4];
+    div.setAttribute('dir', 'rtl'); div.setAttribute('data-mh-rc', VERSION); stats.done++;
+  }
+  function sync() {
+    pend = false;
+    try {
+      var d = document.querySelectorAll('.recaptcha-branding:not([data-mh-rc])');
+      if (!parts) { if (d.length || document.getElementById('Phone')) { load(); } return; }
+      for (var i = 0; i < d.length; i++) { apply(d[i]); }
+    } catch (e) { stats.errors++; }
+  }
+  function kick() { if (!pend) { pend = true; requestAnimationFrame(sync); } }
+  try { new MutationObserver(kick).observe(document.documentElement, { subtree: true, childList: true }); } catch (e) { stats.errors++; }
+  kick();
+
+  window.MH_RECAPTCHA = { version: VERSION, stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-recaptcha-v1 */
 })();
 
 /* =========================================================================

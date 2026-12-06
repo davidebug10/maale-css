@@ -3788,6 +3788,26 @@ html body main#MultiVendorSearch .search-group__dot { background: #c4c7cc !impor
 /* המסילה עד שולי הכרטיס (Hyperzod: עד שולי המסך) */
 html body main#MultiVendorSearch .search-group__rail { margin: 12px -14px 0 !important; padding: 0 14px 2px !important; scroll-padding-inline: 14px !important; gap: 10px !important; }
 
+/* 8ב. עסק סגור / שלא מקבל הזמנות בקבוצת מוצרים (MH Search v3.2.0, דוד 5.12: "שיש שם האפרה") — JS: data-mh-closed + data-mh-when.
+   האריחים אפורים (תמונה בשחור-לבן, מחיר אפור), ובשורת המידע גלולה עם השעון: "נפתח מחר 08:00" — כמו בכרטיסי דף הבית. ה"+" נשאר (אפור). */
+html body main#MultiVendorSearch .search-group[data-mh-closed] .search-dish__tap { filter: grayscale(1) !important; opacity: 0.5 !important; }
+html body main#MultiVendorSearch .search-group[data-mh-closed] .search-dish__body { opacity: 0.6 !important; }
+html body main#MultiVendorSearch .search-group[data-mh-closed] .search-dish__price { color: #6b7280 !important; }
+html body main#MultiVendorSearch .search-group[data-mh-closed] .search-dish__add { filter: grayscale(1) !important; opacity: 0.7 !important; }
+html body main#MultiVendorSearch .search-group__meta[data-mh-when]::after {   /* שעון בתחילת הגלולה (ימין) */
+    content: attr(data-mh-when);
+    margin-inline-start: 4px;
+    padding: 3px 10px;
+    padding-inline-start: 26px;
+    border-radius: 999px;
+    background: #f1f2f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") no-repeat right 9px center / 13px 13px;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
 /* 9. אריח מנה: תמונה בפינות 14, שם מודגש, מחיר אדום (כמו בכל האתר), "+" לבן בעיגול. בלי תמונה — אריח טקסט */
 html body main#MultiVendorSearch .search-dish__tap { background: #f3f4f6 !important; border: 1px solid rgba(0, 0, 0, 0.05) !important; }
 html body main#MultiVendorSearch .search-dish__body { padding-top: 7px !important; }
