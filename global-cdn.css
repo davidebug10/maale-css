@@ -3944,7 +3944,7 @@ html body #MerchantRecommendations .merchant-card {
 /* mh-search-v3 */
 
 /* =========================================================
-   חלק 22ט: רשימת האופציות בפופאפ המוצר — MH Options v1.2.0 | 2026-09-23 (§8 מגבלת בחירה), 2026-11-28 (§9 מחיר סופי במשקל, §10 בלי קיפול עד 15)
+   חלק 22ט: רשימת האופציות בפופאפ המוצר — MH Options v1.3.0 | 2026-09-23 (§8 מגבלת בחירה), 2026-11-28 (§9 מחיר סופי במשקל, §10 בלי קיפול עד 15), 2026-12-16 (v1.3.0: תג "נדרש" ושורת המחיר לפי המבנה — הבילד m2mgGGZB של Hyperzod מ-14.12 החליף את tw-text-xs ו-tw-mt-1.5)
    מחליף (הוסרו): 22א §2 הדר דביק שקוף · 22ב §2–4 (כותרות קבוצות, אריחי זכוכית, "תכשיט") ·
    22ג+ד §2–4, §6 (קילוף מעטפת, אריחים, אפקט בחירה, צביעת V, underlay) · 22ח FIX 2 (padding/checkbox).
    סקופ: html body .product-popup בלבד (לא נוגע ב-mhq — רבעי הפיצה — ולא בשום מודאל אחר).
@@ -3969,7 +3969,8 @@ html body .product-popup .addon-heading h2 {
     color: #111111 !important;
     line-height: 1.3 !important;
 }
-html body .product-popup .addon-heading .tw-text-xs {
+/* 14.12: התג = ה-div שבתוך הכותרת (בבילד m2mgGGZB המחלקה tw-text-xs הוחלפה ב-tw-text-[12px]) */
+html body .product-popup .addon-heading h2 > div {
     background: rgba(227, 30, 36, 0.10) !important;
     color: #c8151b !important;
     border-radius: 999px !important;
@@ -4060,14 +4061,15 @@ html body .product-popup .scheme-product-options-card .v-list-item-title {
     overflow: visible !important;
     max-height: none !important;
 }
-html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full > .tw-mt-1\.5 {
+/* 14.12: שורת המחיר = ה-div שאחרי שם האפשרות שאינו התיאור (.v-list-item-subtitle). בבילד m2mgGGZB tw-mt-1.5 → tw-mt-1, וגם התיאור tw-mt-1 — לפי המבנה, לא לפי מחלקת הריווח */
+html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full > .v-list-item-title ~ div:not(.v-list-item-subtitle) {
     font-size: 13.5px !important;
     font-weight: 700 !important;
     color: #6b7280 !important;
     margin-top: 2px !important;
     opacity: 1 !important;
 }
-html body .product-popup .scheme-product-options-card .v-list-item:is(.mh-opt-on, :has(.v-selection-control--dirty)) .tw-w-full > .tw-mt-1\.5 {
+html body .product-popup .scheme-product-options-card .v-list-item:is(.mh-opt-on, :has(.v-selection-control--dirty)) .tw-w-full > .v-list-item-title ~ div:not(.v-list-item-subtitle) {
     color: #c8151b !important;
 }
 
@@ -4199,7 +4201,7 @@ html body .product-popup .mh-lim-grp .scheme-product-options-card .v-list-item.m
 }
 /* 9. מוצר במשקל (28.11, JS: MH Options v1.3.0 — data-mh-total על עמודת הטקסט): במקום "+₪6.45" של Hyperzod (תוספת, ובבסיס כלום) —
       המחיר הסופי של האפשרות ("1 ק״ג" / "₪12.90"), באותו מקום ובאותו סגנון */
-html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full[data-mh-total] > .tw-mt-1\.5 { display: none !important; }
+html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full[data-mh-total] > .v-list-item-title ~ div:not(.v-list-item-subtitle) { display: none !important; }
 html body .product-popup .scheme-product-options-card .v-list-item .tw-w-full[data-mh-total]::after {
     content: attr(data-mh-total) !important;
     display: block !important;
@@ -4215,7 +4217,7 @@ html body .product-popup [data-mh-allopts] > .scheme-product-options-card button
 /* mh-optlimit-css-v1 */
 
 /* =========================================================
-   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.1.0 | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב) — אדום QLED
+   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.2.0 | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב), 2026-12-16 (v1.2.0: במחשב שורה רק בחלון הישן — בחלון של m2mgGGZB פס "הוספה" ברוחב מלא מתחת) — אדום QLED
    מחליף את כל חלקי 22א–22ח (שלד, הדר, זהות, טופס, פוטר, תמונה, סליידר, תיקונים) שהוסרו מהקובץ.
    רשימת האופציות = חלק 22ט (MH Options) שלפני זה; רבעי הפיצה (mhq) לא נגעו.
    סקופ: html body .product-popup בלבד. הבלוק הגנרי של ה-Bottom Sheet (חלק "Bottom Sheet" למעלה,
@@ -4242,9 +4244,13 @@ html body .product-popup {
 }
 /* במחשב החלון (.product-dialog) של Hyperzod הוא שתי עמודות — תמונה | פרטים. העמודה האחת שלמעלה כיווצה את התמונה לאפס
    (נשארה רק הממוזערת של 64px מעל ריק לבן) — 23.10: חוזרים לשורה, הפינות של החלון עצמו (14) */
+/* 14.12 (בילד m2mgGGZB): בחלון החדש של Hyperzod התמונה והפרטים בתוך .product-popup-scroll, ופס "הוספה" מתחתיהם — השורה רק
+   בחלון הישן (עמודת התמונה ילד ישיר); בחדש היא דחפה את פס "הוספה" לעמודה צרה משמאל */
 html body .product-dialog > .product-popup {
-    flex-direction: row !important;
     border-radius: 0 !important;
+}
+html body .product-dialog > .product-popup:has(> #productImages) {
+    flex-direction: row !important;
 }
 /* עמודת התמונה: ריבוע בגובה החלון פחות פס הממוזערות (72). של Hyperzod (aspect-square + flex-1) יוצא ברוחב 0 גם בלי ה-CSS שלנו */
 html body .product-dialog > .product-popup > #productImages {
