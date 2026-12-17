@@ -1072,8 +1072,13 @@ html body #checkout h2.tw-text-xs.tw-font-medium:not(#mbOrderTypeSelect h2) {
 #summary svg path {
     fill: #e31e24 !important; /* צבע מותג לאייקון הקבלה */
 }
-/* 23.10 (ליטוש p2): הסכום — אדום ומודגש, כמו בחלונית "פרטי חשבון" (§3) וכמו כל מחיר באתר (היה שחור 14). הסכום עצמו — בלי שינוי. */
-html body #summary table.summary-card td.text-end > span.tw-font-semibold {
+/* 23.10 (ליטוש p2): הסכום — אדום ומודגש, כמו בחלונית "פרטי חשבון" (§3) וכמו כל מחיר באתר (היה שחור 14). הסכום עצמו — בלי שינוי.
+   17.12 (בילד 6QzPkKXK): Hyperzod עטפה את הסכום בשני div (td > div.inline-flex > div.flex-col > span, ומתחתיו תג "חסכת" כשיש הנחה),
+   והבן הישיר (>) הפסיק לתפוס — הסכום יצא שחור 14. עכשיו צאצא; התג (tw-font-medium) לא נתפס. */
+/* 17.12 (אותו בילד): גם התווית וגם הסכום בתוך div.tw-inline-flex — כקופסאות inline הן ישבו על קו הבסיס של השורה והתווית עלתה 3px
+   מעל הסכום. כשורות flex רגילות ה-vertical-align: middle של התא (למעלה) ממרכז את שתיהן, כמו לפני הבילד. */
+html body #summary table.summary-card td > div.tw-inline-flex { display: flex !important; }
+html body #summary table.summary-card td.text-end span.tw-font-semibold {
     font-size: 16px !important;
     font-weight: 800 !important;
     color: #c8151b !important;
