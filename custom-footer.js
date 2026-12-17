@@ -2844,7 +2844,7 @@ log('פעיל | גרסה', CFG.VERSION);
 })();
 
 /* =========================================================================
-   SEO לדפי האתר — MH SEO  |  v1.0.7 | 2026-12-06
+   SEO לדפי האתר — MH SEO  |  v1.0.8 | 2026-12-17
    -------------------------------------------------------------------------
    מה זה עושה (רק head/meta, לא נוגע בעגלה, בתשלום או בהזמנה):
      1. כותרת (<title>) ותיאור (meta description) לכל דף לפי הנתיב:
@@ -2876,6 +2876,8 @@ log('פעיל | גרסה', CFG.VERSION);
 
    v1.0.6 (5.12): גם /he/page/self-delivery — הנוסח של "המשלוח מבוצע על ידי בית העסק" (MH SelfDel קורא ממנו) — noindex.
    v1.0.7 (6.12): גם /he/page/recaptcha-notice — הנוסח של הודעת reCAPTCHA במסכי הכניסה (MH Recaptcha קורא ממנו) — noindex.
+   v1.0.8 (17.12, B-66 של seo/geo, אחרי הבדיקה המשפטית של השיווק): דף מוצר בלי תיאור — אחרי שם המוצר בא תיאור העסק מ-Hyperzod
+   (כמו בדף העסק) ורק אחריו d מהטבלה. פטריקס: בלי d (התיאור ב-Hyperzod, ops 17.12) ובלי "בר" ב-c (servesCuisine).
 
    אבחון: localStorage.setItem('mh_seo_debug','1') → רענן. MH_SEO.apply(), MH_SEO.last()
    ========================================================================= */
@@ -2894,8 +2896,7 @@ var HOME = {
 /* ponytail: טבלה קבועה בקוד — 14 עסקים; לעדכן בכל עסק חדש. */
 var SEO_MERCHANTS = {
   /* slug: { he: שם בעברית לכותרות, t: כותרת מאושרת, d: תיאור מאושר, c: servesCuisine, type: סוג Schema } — אושר ע"י דוד 6.9.2026 */
-  'patricks':               { he: 'פטריקס', t: 'פטריקס מעלה אדומים | משלוחים והזמנה אונליין', c: 'בשרים, המבורגרים, בר',
-    d: 'פטריקס מעלה אדומים — בר-מסעדה בשרי, כשר למהדרין. בשר על האש, בירה מהחבית ואווירה של פאב — ועכשיו גם משלוחים עד הבית. מרימים? מזמינים אונליין.' },
+  'patricks':               { he: 'פטריקס', t: 'פטריקס מעלה אדומים | משלוחים והזמנה אונליין', c: 'בשרים, המבורגרים' },
   'bens-pizza-shop':        { he: "בנ'ס פיצה שופ", t: "בנ'ס פיצה שופ מעלה אדומים | משלוחים והזמנה אונליין", c: 'פיצה, איטלקי',
     d: "בנ'ס פיצה שופ מעלה אדומים — פיצה מקומית כשרה למהדרין מכיכר יהלום: בצק טרי, תוספות לפי רבעים, פסטות ולחם שום. משלוחים עד הבית — אז מה בא לכם? הזמינו." },
   'burger-market':          { he: 'בורגר מרקט', t: 'בורגר מרקט מעלה אדומים | משלוחים והזמנה אונליין', c: 'המבורגרים, אמריקאי',
@@ -3076,13 +3077,13 @@ function compute(){
     var nameCity = name.indexOf(CITY) === -1 ? name + ' ' + CITY : name;
     var cats = catNames(d);
     var desc = t.d || ('משלוחים מ' + name + ' ב' + CITY + (cats.length ? ' — ' + cats.join(', ') : '') + '. מזמינים אונליין ב' + SITE + ' והשליחים המקומיים מביאים עד הבית.');
+    var hz = hzMeta(m); if (!hz) return null;                  /* ה-meta של Hyperzod עוד בדרך — ננסה שוב */
     if (prod) {
       var pd = (typeof prod.description === 'string' && prod.description.trim()) || '';
       return { key: 'm:' + m.id + ':' + pm[1], title: prod.name + ' | ' + nameCity + ' | ' + SITE,
-               desc: cut(pd ? prod.name + ' — ' + pd : prod.name + ' במשלוח מ' + nameCity + '. ' + desc, 155),
+               desc: cut(pd ? prod.name + ' — ' + pd : prod.name + ' במשלוח מ' + nameCity + '. ' + (hz.d || desc), 155),
                canon: canon, ld: null, ldId: 'mh-ld-merchant' };
     }
-    var hz = hzMeta(m); if (!hz) return null;                  /* ה-meta של Hyperzod עוד בדרך — ננסה שוב */
     return {
       key: 'm:' + m.id,
       title: (hz.t || t.t || (nameCity + ' | משלוחים והזמנה אונליין')) + ' | ' + SITE,
@@ -3125,7 +3126,7 @@ new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 
 new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 400); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 window.addEventListener('popstate', function(){ setTimeout(apply, 300); });
 setTimeout(apply, 800); setTimeout(apply, 2500);
-window.MH_SEO = { version: '1.0.7', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
+window.MH_SEO = { version: '1.0.8', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
 log('פעיל');
 })();
 
