@@ -1066,7 +1066,7 @@ html body #checkout h2.tw-text-xs.tw-font-medium:not(#mbOrderTypeSelect h2) {
 /* עיצוב שורת המחיר בטריגר */
 #summary .summary-card td {
     padding-top: 8px !important;
-    vertical-align: middle !important;
+    vertical-align: top !important;   /* 17.12: היה middle — עם תג "אתה חסכת" מתחת לסכום התווית ירדה לאמצע בין הסכום לתג; למעלה = בשורה של הסכום */
 }
 
 #summary svg path {
@@ -1076,7 +1076,7 @@ html body #checkout h2.tw-text-xs.tw-font-medium:not(#mbOrderTypeSelect h2) {
    17.12 (בילד 6QzPkKXK): Hyperzod עטפה את הסכום בשני div (td > div.inline-flex > div.flex-col > span, ומתחתיו תג "חסכת" כשיש הנחה),
    והבן הישיר (>) הפסיק לתפוס — הסכום יצא שחור 14. עכשיו צאצא; התג (tw-font-medium) לא נתפס. */
 /* 17.12 (אותו בילד): גם התווית וגם הסכום בתוך div.tw-inline-flex — כקופסאות inline הן ישבו על קו הבסיס של השורה והתווית עלתה 3px
-   מעל הסכום. כשורות flex רגילות ה-vertical-align: middle של התא (למעלה) ממרכז את שתיהן, כמו לפני הבילד. */
+   מעל הסכום. כשורות flex רגילות (גובה 20) שתיהן מתחילות בראש התא, בשורה אחת — כמו לפני הבילד. */
 html body #summary table.summary-card td > div.tw-inline-flex { display: flex !important; }
 html body #summary table.summary-card td.text-end span.tw-font-semibold {
     font-size: 16px !important;
