@@ -9906,5 +9906,52 @@ log('פעיל');
   /* mh-noteq-v1 */
 })();
 
+/* ============================================================
+   חזרה מתשלום באפליקציה כשהלקוח סוגר את חלון התשלום בעצמו — MH PayReturn v1.0.0 | 2026-12-16
+   (B-64 שיווק/SEO: רכישות האייפון חסרות ב-GA; TKT-031 מול Hyperzod מ-3.12)
+   באפליקציית האייפון (window.useNativeExternalBrowser) התשלום נפתח בחלון נפרד. חוזר לבד → handleIncomingIntentURL עם
+   incomingCallbackIntenURL → דף האישור (תקין, לא נוגעים). נסגר ביד → { closeTriggerType: 'cancel' } → confirmPayment של
+   Hyperzod, שאחרי שהתשלום אושר קורס כשבעגלה חנות אחת (cartMerchant.find(h => h.merchant_id !== X).type) → "Payment failed",
+   העגלה נשארת, ואין /order/success — ולכן גם אין purchase ב-GA — למרות שהתשלום עבר.
+   כאן: רק ב-cancel עם hyp_payment_intent_id — pollPaymentIntent של Hyperzod (עד 10×2 ש'; מרוקן את העגלה של העסק ומנקה את
+   פרטי התשלום בעצמו) → עבר: setViewOrder + setOrderSuccess, בדיוק כמו בחזרה הרגילה ששולמה — אנימציית ההצלחה ואחריה דף האישור
+   (push ישיר מהקופה נדחה לפעמים — 16.12 בבדיקה עם עגלה אמיתית נשאר בקופה הריקה; גם Hyperzod בטלפון עוברת דרך האנימציה). לא עבר / לא אושר / שגיאה → ה-handler המקורי (ההתנהגות של היום).
+   הפונקציה גלובלית ב-index של Hyperzod — נבדקת כל שנייה ונעטפת מחדש אם הוחלפה. בדיקה: window.MH_PAYRET.stats()
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_PAYRET__) { return; }
+  window.__MH_PAYRET__ = true;
+  var stats = { version: '1.0.0', wrapped: 0, polled: 0, rescued: 0, passed: 0, errors: 0 }, busy = false;
+  function vue() { try { return document.getElementById('app').__vue_app__.config.globalProperties; } catch (e) { return null; } }
+  function wrap() {
+    var orig = window.handleIncomingIntentURL, fn;
+    if (typeof orig !== 'function' || orig.__mhPayret) { return; }
+    fn = function (e) {
+      var self = this, args = arguments, g = vue(), S = g && g.$store, gt, pd;
+      function old() { stats.passed++; return orig.apply(self, args); }
+      try {
+        gt = S && S.getters; pd = gt && gt.getPaymentDetails;
+        if (!e || e.closeTriggerType !== 'cancel' || gt.getARWindowFlag || !pd || !pd.hyp_payment_intent_id) { return old(); }
+        if (busy) { return; }   /* אותה סגירה דווחה פעמיים — הבדיקה הראשונה עוד רצה */
+        busy = true; stats.polled++;
+        return Promise.resolve(S.dispatch('pollPaymentIntent', pd.hyp_payment_intent_id)).then(function (r) {
+          busy = false;
+          if (!r || !r.success || !r.id) { return old(); }
+          stats.rescued++;
+          S.commit('setPaymentIntentLoading', false); S.commit('placeOrder', false); S.commit('setMerchantInView', null);
+          S.commit('setViewOrder', { getOrderData: String(r.id) }); S.commit('setOrderSuccess', true);
+        }, function () { busy = false; stats.errors++; return old(); });
+      } catch (err) { busy = false; stats.errors++; return old(); }
+    };
+    fn.__mhPayret = true;
+    window.handleIncomingIntentURL = fn;
+    stats.wrapped++;
+  }
+  try { wrap(); setInterval(function () { try { wrap(); } catch (e) { stats.errors++; } }, 1000); } catch (e) { stats.errors++; }
+  window.MH_PAYRET = { version: '1.0.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-payret-v1 */
+})();
+
 
 }   /* סוף השומר מטעינה כפולה (window.__MH_FOOTER__) — בראש הקובץ */
