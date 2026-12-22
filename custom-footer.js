@@ -9991,31 +9991,35 @@ log('פעיל');
 
 
 /* ============================================================
-   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.0.0 | 2026-12-17
+   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.1.0 | 2026-12-22 (v1.0.0: 17.12)
    (שיווק 16.12 + ops 17.12: גוגל מוריד דפים שחלון מכסה כשנכנסים אליהם, ו-40% מהכניסות מגוגל נוחתות בדפי עסק.
    ה-API של Hyperzod שומר location רק global / merchant — 'home' חוזר 422)
    הקוד של Hyperzod (promotional-popup → filteredPopups) כבר מציג חלון כש-location === $route.name. כאן משנים בצד הלקוח את
    location של החלונות שב-HOME ל-'home' — כשה-boot נשמר ב-store (subscribe ל-setBootSettings) וגם אם הוא כבר שם.
    חלון שכבר נפתח בדף אחר יורד מהרשימה, ו-Hyperzod משחררת את נעילת הגלילה ב-beforeUnmount שלו.
-   נכשל-פתוח: בלי store / בלי החלון — Hyperzod כרגיל (החלון בכל הדפים). בדיקה: window.MH_POPHOME.stats()
+   v1.1.0 (שיווק 17.12, דוד 22.12 "מאשר"): מי שעוד לא ענה בפס העוגיות ("מאשר" / "רק הכרחיות") — החלון מחכה לתשובה ונפתח מיד אחריה.
+   קודם הוא כיסה את הפס, ומי שנכנס ממודעה לדף הבית לא נספר. מי שכבר ענה — החלון מיד, כמו קודם.
+   נכשל-פתוח: בלי store / בלי החלון — Hyperzod כרגיל (החלון בכל הדפים); בלי MH Consent — לא מחכים. בדיקה: window.MH_POPHOME.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_POPHOME__) { return; }
   window.__MH_POPHOME__ = true;
   var HOME = { '6a3fe98815992dd0a00d1302': 1 };   /* "הורידו לנייד- רק בדפדפן". ponytail: רשימת מזהים — אם יהיו עוד, סימון בכותרת החלון באדמין */
-  var stats = { version: '1.0.0', hooked: 0, moved: 0, errors: 0 }, S = null, n = 0, t;
+  var stats = { version: '1.1.0', hooked: 0, moved: 0, errors: 0 }, S = null, n = 0, t;
   function fix() {
-    var b = S.getters.getBootSettings, ps = b && b.popups, i, id;
+    var b = S.getters.getBootSettings, ps = b && b.popups, c = window.MH_CONSENT && window.MH_CONSENT.stats().choice, i;
+    var at = c === null ? 'after-consent' : 'home';   /* null = עוד לא ענו; 'after-consent' = שם שאין לו דף, ולכן החלון לא נפתח */
     for (i = 0; ps && i < ps.length; i++) {
-      id = ps[i].id || ps[i]._id;
-      if (HOME[id] && ps[i].location !== 'home') { ps[i].location = 'home'; stats.moved++; }
+      if (HOME[ps[i].id || ps[i]._id] && ps[i].location !== at) { ps[i].location = at; stats.moved++; }
     }
   }
   function hook() {
     try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { S = null; }
     if (!S) { return false; }
-    S.subscribe(function (m) { if (m.type === 'setBootSettings') { try { fix(); } catch (e) { stats.errors++; } } });
+    function again() { try { fix(); } catch (e) { stats.errors++; } }
+    S.subscribe(function (m) { if (m.type === 'setBootSettings') { again(); } });
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#mh-consent button')) { again(); } });   /* הפס שמר את התשובה לפני שהלחיצה מגיעה לכאן */
     stats.hooked++;
     fix();
     return true;
@@ -10023,7 +10027,7 @@ log('פעיל');
   try {
     if (!hook()) { t = setInterval(function () { try { if (hook() || ++n > 1200) { clearInterval(t); } } catch (e) { stats.errors++; clearInterval(t); } }, 25); }
   } catch (e) { stats.errors++; }
-  window.MH_POPHOME = { version: '1.0.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_POPHOME = { version: '1.1.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-pophome-v1 */
 })();
 
