@@ -8767,7 +8767,9 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.4.0 | 2026-12-05 (v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
+   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.5.0 | 2026-12-22 (v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
+   v1.5.0 (22.12, בילד kk7MM4jG): בזמן הזמנה פעילה Hyperzod מציירת מסך חדש משלה (הדר קבוע מחוץ ל-.v-card-text) — שם רק section.mh-ot-lines:
+     תעודת זהות / מזומן / משלוח של העסק / עזרה, לפני כרטיס הכתובות. נמסרה (עדיין המסך הישן) — השעון כמו קודם. ראו renderLines().
    העיצוב שאושר (דוד 28.10, "מאשר הכל"): capture/order-screen-27.10/design/r2/final (markup.html = ה-DOM המדויק
    שהבלוק כותב, DECISIONS §7/§11). ה-CSS: חלק 66 ב-global-cdn.css.
    מה הבלוק עושה (tick אחד כל 400ms, רק כשיש .scheme-order-details או #ongoingOrders בדף; אחרת אין טיימר):
@@ -8803,7 +8805,7 @@ log('פעיל');
   if (window.__MH_OT__) { return; }
   window.__MH_OT__ = true;
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var CLOCK_ON = true;             /* דחיפה 2 (29.10, דוד: "להדליק עכשיו" אחרי הזמנה חיה באייפון): שעון דלוק. false = מצב שלבים בלבד */
   var TICK = 400, LIVE_GRACE = 60000, BEAT_FRESH = 120000, TILES_WAIT = 4000;
   var FAILS = 3;                   /* QA r4: כשלים רצופים של ציור המסך עד שמוציאים את הצמתים שלנו (~1.2 שנ'); כשל בודד משאיר את הציור האחרון */
@@ -8814,7 +8816,7 @@ log('פעיל');
   var P = { courier: 10, wait: 5, tA: 7.5, tB: 1.4, maxKm: 8, preLo: 6, preHi: 12, postLo: 6, postHi: 8, adoptLater: 5, adoptEarlier: 3,
     L1: 5, L2: 15, L3: 30, maxPrep: 120, grace: 2, cap: 0.94, soon: 2 };
   var stats = { version: VERSION, clock: false, css: false, has: false, ticks: 0, renders: 0, discs: 0, stripRenders: 0, mode: null, stage: null, level: 0,
-    mapMode: null, map: null, cover: null, seam: false, chat: false, cash: null, id18: null, fits: 0, redraws: 0, beats: 0, live: null, offsetS: 0, watched: 0, announces: 0, errors: 0, lastError: null };
+    mapMode: null, map: null, cover: null, seam: false, chat: false, cash: null, id18: null, fits: 0, redraws: 0, beats: 0, live: null, offsetS: 0, watched: 0, announces: 0, lines: 0, errors: 0, lastError: null };
 
   function ext(a, b) { var o = {}, k; for (k in a) { o[k] = a[k]; } for (k in b) { o[k] = b[k]; } return o; }
   function err(e) { stats.errors++; stats.lastError = String((e && e.message) || e).slice(0, 140); }
@@ -9152,17 +9154,7 @@ log('פעיל');
       (d.line ? '<p class="mh-ot-line">' + d.line + '</p>' : '') + (d.sub ? '<p class="mh-ot-sub">' + d.sub + '</p>' : '') + '</div>' +
       (d.cta ? '<a class="mh-ot-cta" href="' + wa + '" target="_blank" rel="noopener">' + ico('wa') + '<span>דברו איתנו בוואטסאפ</span></a>' : '') +
       (d.stage != null ? stepsHTML(d.stage) : '') + '</div>';
-    if (d.id18) {   /* תעודת זהות (דוד 23.11) — מוצרי 18+; לפני המזומן: בלי תעודה אין מסירה בכלל. תג 18+ ניטרלי — האדום נשאר לשלב ולסכום */
-      h += '<div class="mh-ot-row mh-ot-id"><span class="mh-ot-ico" aria-hidden="true">' + ico('idcard') + '</span><span class="mh-ot-rt"><b>חובה להציג תעודת זהות לשליח</b>' +
-        '<span>ללא תעודת זהות, השליח אינו יכול למסור את הפריטים</span></span><b class="mh-ot-age">18+</b></div>';
-    }
-    if (d.cash) {   /* מזומן (דוד 22.11) — מתחת לשלבים, לפני השליח. תמיד "לשליח": אצלנו אין איסוף עצמי (pickup = "משלוח עד הבית מורחב" של קפית) */
-      h += '<div class="mh-ot-row mh-ot-cash"><span class="mh-ot-ico" aria-hidden="true">' + ico('cash') + '</span><span class="mh-ot-rt"><b>לתשלום לשליח במזומן</b>' +
-        '<span>זכרו להכין את הסכום לפני שהשליח מגיע</span></span>' + (d.cash.amt ? '<b class="mh-ot-amt"><bdi dir="ltr">' + esc(d.cash.amt) + '</bdi></b>' : '') + '</div>';
-    }
-    if (d.self) {   /* משלוח על ידי בית העסק (v1.4.0, דוד 5.12) — הנוסח מהאדמין דרך MH SelfDel; במקום שורת השליח, לעסקים האלה אין שליח שלנו */
-      h += '<div class="mh-ot-row mh-ot-self"><span class="mh-ot-ico" aria-hidden="true">' + ico('scooter') + '</span><span class="mh-ot-rt"><b>' + esc(d.self) + '</b></span></div>';
-    }
+    h += notesHTML(d);
     if (d.courier) {
       /* צ'אט עם השליח (דוד 27.10: "צ'אט אם יש", QA r1): רק כש-Hyperzod מציירת את כפתור הצ'אט שלה; הלחיצה = הכפתור שלה (מאזין הלחיצה למטה) */
       var cn = d.chat && d.chat.n, chat = !d.chat ? '' : '<button type="button" class="mh-ot-chat" aria-label="צ׳אט עם השליח' + (!cn ? '' : cn === '1' ? ', הודעה חדשה אחת' : ', ' + esc(cn) + ' הודעות חדשות') + '">' +
@@ -9174,8 +9166,27 @@ log('פעיל');
       h += '<div class="mh-ot-row mh-ot-drop"><span class="mh-ot-ico" aria-hidden="true">' + ico('home') + '</span><span class="mh-ot-rt"><span class="mh-ot-cap">כתובת למשלוח</span><b>' + esc(d.drop.addr) + '</b>' +
         (d.drop.note ? '<span class="mh-ot-note">הוראות לשליח: ' + esc(d.drop.note) + '</span>' : '') + '</span></div>';
     }
-    if (!d.cta) { h += '<a class="mh-ot-row mh-ot-help" href="' + wa + '" target="_blank" rel="noopener"><span class="mh-ot-ico" aria-hidden="true">' + ico('wa') + '</span><span class="mh-ot-rt"><b>' + (d.help || 'צריכים עזרה?') + ' <u>דברו איתנו</u></b></span>' + ico('chev', 'mh-ot-chev') + '</a>'; }
+    if (!d.cta) { h += helpHTML(d, wa); }
     return h;
+  }
+  /* השורות שאין במסך של Hyperzod — גם בתוך השעון שלנו וגם לבד (v1.5.0) */
+  function notesHTML(d) {
+    var h = '';
+    if (d.id18) {   /* תעודת זהות (דוד 23.11) — מוצרי 18+; לפני המזומן: בלי תעודה אין מסירה בכלל. תג 18+ ניטרלי — האדום נשאר לשלב ולסכום */
+      h += '<div class="mh-ot-row mh-ot-id"><span class="mh-ot-ico" aria-hidden="true">' + ico('idcard') + '</span><span class="mh-ot-rt"><b>חובה להציג תעודת זהות לשליח</b>' +
+        '<span>ללא תעודת זהות, השליח אינו יכול למסור את הפריטים</span></span><b class="mh-ot-age">18+</b></div>';
+    }
+    if (d.cash) {   /* מזומן (דוד 22.11) — מתחת לשלבים, לפני השליח. תמיד "לשליח": אצלנו אין איסוף עצמי (pickup = "משלוח עד הבית מורחב" של קפית) */
+      h += '<div class="mh-ot-row mh-ot-cash"><span class="mh-ot-ico" aria-hidden="true">' + ico('cash') + '</span><span class="mh-ot-rt"><b>לתשלום לשליח במזומן</b>' +
+        '<span>זכרו להכין את הסכום לפני שהשליח מגיע</span></span>' + (d.cash.amt ? '<b class="mh-ot-amt"><bdi dir="ltr">' + esc(d.cash.amt) + '</bdi></b>' : '') + '</div>';
+    }
+    if (d.self) {   /* משלוח על ידי בית העסק (v1.4.0, דוד 5.12) — הנוסח מהאדמין דרך MH SelfDel; במקום שורת השליח, לעסקים האלה אין שליח שלנו */
+      h += '<div class="mh-ot-row mh-ot-self"><span class="mh-ot-ico" aria-hidden="true">' + ico('scooter') + '</span><span class="mh-ot-rt"><b>' + esc(d.self) + '</b></span></div>';
+    }
+    return h;
+  }
+  function helpHTML(d, wa) {
+    return '<a class="mh-ot-row mh-ot-help" href="' + wa + '" target="_blank" rel="noopener"><span class="mh-ot-ico" aria-hidden="true">' + ico('wa') + '</span><span class="mh-ot-rt"><b>' + (d.help || 'צריכים עזרה?') + ' <u>דברו איתנו</u></b></span>' + ico('chev', 'mh-ot-chev') + '</a>';
   }
 
   /* ---------- מה הלקוח רואה (DECISIONS §7) ---------- */
@@ -9446,7 +9457,7 @@ log('פעיל');
     /* QA r4: גם המפה, וגם התכונות של הקופסה (בלעדיהן אין "המתנה" שקופה של 6 שנ' ואין כיסוי על המפה של Hyperzod) */
     [].forEach.call(scope.querySelectorAll('#order-track-map'), function (el) { detach(el, off); });
     [].forEach.call(scope.querySelectorAll('[data-mh-mapbox]'), function (b) { ['data-mh-mapbox', 'data-mh-map', 'data-mh-mapmode', 'data-mh-cover'].forEach(function (k) { b.removeAttribute(k); }); });
-    [].forEach.call(scope.querySelectorAll('.mh-ot-hero, .mh-ot-mline, .mh-ot-h1'), function (e) { if (e.parentNode) { e.parentNode.removeChild(e); } });
+    [].forEach.call(scope.querySelectorAll('.mh-ot-hero, .mh-ot-mline, .mh-ot-h1, .mh-ot-lines'), function (e) { if (e.parentNode) { e.parentNode.removeChild(e); } });
     [].forEach.call(scope.querySelectorAll('[data-mh-ot-hide]'), function (e) { e.removeAttribute('data-mh-ot-hide'); });
     var h1 = scope.querySelector('.scheme-order-tracking-header h1');
     if (h1 && h1.getAttribute('aria-hidden') === 'true') { h1.removeAttribute('aria-hidden'); }
@@ -9460,13 +9471,32 @@ log('פעיל');
     return [].filter.call(document.querySelectorAll('.scheme-order-details:not(.scheme-order-details-loader)'), function (c) { return !c.querySelector('.scheme-order-details'); });
   }
   var annKey = {};
+  /* v1.5.0 (22.12, בילד kk7MM4jG): בזמן הזמנה פעילה Hyperzod מציירת מסך חדש — הדר קבוע עם פס התקדמות, מפה עם מסלול, כרטיס שליח
+     וכרטיס כתובות. השעון שלנו לא נכנס בו (עד ההחלטה של דוד: להשאיר את שלהם או להחזיר את שלנו). מה שאין אצלם — תעודת זהות, מזומן,
+     משלוח של העסק ועזרה בוואטסאפ — באותן שורות כמו בשעון, לפני כרטיס הכתובות (אין כרטיס כזה → לפני כרטיס החשבון).
+     אותו תנאי כמו בשעון: אותה הזמנה (#id בכרטיס החשבון), אחרת לא מציירים */
+  function renderLines(card, text, st, o, bill) {
+    if (!o || o.order_status == null || !o.order_id || !bill || !text.contains(bill) || !new RegExp('#\\s*' + o.order_id + '(?!\\d)').test(bill.textContent)) { removeOurs(card); return; }
+    [].forEach.call(card.querySelectorAll('.mh-ot-hero, .mh-ot-mline, .mh-ot-h1'), function (e) { e.parentNode.removeChild(e); });
+    ensureWatched(st, o);
+    var nw = now(), v = viewFor(o, nw, isLive()), d = model(o, v, nw, false, null), html = notesHTML(d) + helpHTML(d, esc(d.wa));
+    var addr = text.querySelector('.track-delivery'), spot = addr && addr.parentElement !== text ? addr.parentElement : bill;
+    var sec = card.querySelector('.mh-ot-lines');
+    if (!sec) { sec = document.createElement('section'); sec.className = 'mh-ot-lines'; sec.setAttribute('aria-label', 'חשוב לדעת על ההזמנה'); }
+    if (spot.previousElementSibling !== sec) { spot.parentNode.insertBefore(sec, spot); }
+    if (sec.__mhOt !== html) { sec.innerHTML = html; sec.__mhOt = html; stats.renders++; stats.lines++; }
+    stats.mode = 'lines:' + v.mode; stats.stage = v.stage; stats.cash = d.cash ? d.cash.amt || '?' : null; stats.id18 = d.id18 || null;
+  }
   function renderScreen(card, st) {
     var o = st.getters.getViewOrder, text = card.querySelector(':scope > .v-card-text');
     var table = text && text.querySelector('.c-table'), bill = table && table.closest('.tw-rounded-\\[14px\\], .tw-rounded-\\[16px\\]');
     var head = text && text.querySelector('.scheme-order-tracking-header');
+    /* v1.5.0: המסך החדש של Hyperzod (ההדר קבוע, ילד ישיר של הכרטיס ולא בתוך .v-card-text) — רק השורות */
+    if (!head && text && card.querySelector(':scope > .scheme-order-tracking-header')) { renderLines(card, text, st, o, bill); return; }
     /* הכרטיס של Hyperzod חייב להראות את אותה הזמנה (#id בשורת העסק) — אחרת לא מציירים. וגם בלי ההדר (QA r4: בילד עם מחלקה בשם אחר
        — ההדר עם חץ החזרה הוסתר כ"לא מזוהה") */
     if (!o || o.order_status == null || !o.order_id || !bill || !head || !text.contains(bill) || !new RegExp('#\\s*' + o.order_id + '(?!\\d)').test(bill.textContent)) { removeOurs(card); return; }
+    [].forEach.call(card.querySelectorAll('.mh-ot-lines'), function (e) { e.parentNode.removeChild(e); });   /* חזרה למסך הישן באותו מופע */
     ensureWatched(st, o);
     var nw = now(), lv = isLive(), v = viewFor(o, nw, lv);
     var mapEl = text.querySelector('#order-track-map, #orderTracking'), box = v.mode !== 'cancelled' && v.mode !== 'delivered' && mapEl ? mapEl.parentElement : null;

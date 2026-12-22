@@ -9168,48 +9168,52 @@ html.mh-android-app body #MultiVendorBottomNav .floating-nav-wrapper #ongoingOrd
   }
   html body .scheme-order-details .mh-ot-hero .mh-ot-cta svg { width: 22px !important; height: 22px !important; flex: none !important; }
 
+  /* B6d. (MH OrderTrack v1.5.0, 22.12 בילד kk7MM4jG) המסך החדש של Hyperzod בזמן הזמנה פעילה: בלי השעון שלנו, רק השורות שאין אצלם
+     (תעודת זהות, מזומן, משלוח של העסק, עזרה) — section.mh-ot-lines לפני כרטיס הכתובות, באותו עיצוב כמו בשעון (B6 עד B6c), ברוחב הכרטיסים שלהם (tw-px-2) */
+  html body .scheme-order-details .mh-ot-lines { display: grid !important; gap: 10px !important; margin: 16px 0 0 !important; padding: 0 !important; }
+  html body .scheme-order-details section.mh-ot-lines .mh-ot-row { margin: 0 8px !important; }   /* section — כדי לגבור על ה-12 של B6 שאחריו */
   /* B6. שורות: שליח ("בדרך"; לפני האיסוף רק כשיש צ'אט עם השליח — QA r1; שם פרטי, סמל אדם ניטרלי, בלי טלפון), כתובת (הוראות בשורה נפרדת), עזרה (וואטסאפ).
      אריחי האייקון באדום רך כמו כפתור החזרה בהדר */
-  html body .scheme-order-details .mh-ot-hero .mh-ot-row {
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-row {
     display: flex !important; align-items: center !important; gap: 12px !important; min-height: 60px !important; margin: 0 12px !important; padding: 12px 14px !important;
     background: #fff !important; border: 1px solid #e6e8ec !important; border-radius: 16px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
     color: #111 !important; text-decoration: none !important;
   }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-row.mh-ot-drop { align-items: flex-start !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-ico {
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-row.mh-ot-drop { align-items: flex-start !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-ico {
     flex: 0 0 40px !important; width: 40px !important; height: 40px !important; border-radius: 50% !important; display: grid !important; place-items: center !important;
     background: rgba(227, 30, 36, 0.08) !important; color: #c8151b !important; font-size: 17px !important; line-height: 1 !important; font-weight: 800 !important;
   }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-ico svg { width: 20px !important; height: 20px !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-rt { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-rt > b { font-size: 15px !important; line-height: 21px !important; font-weight: 800 !important; color: #111 !important; overflow-wrap: anywhere !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-rt > span { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #6b7280 !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-rt > .mh-ot-cap { font-size: 12px !important; line-height: 16px !important; font-weight: 700 !important; color: #6b7280 !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-rt > .mh-ot-note { margin-top: 3px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; color: #555 !important; overflow-wrap: anywhere !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-ico svg { width: 20px !important; height: 20px !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-rt { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-rt > b { font-size: 15px !important; line-height: 21px !important; font-weight: 800 !important; color: #111 !important; overflow-wrap: anywhere !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-rt > span { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #6b7280 !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-rt > .mh-ot-cap { font-size: 12px !important; line-height: 16px !important; font-weight: 700 !important; color: #6b7280 !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-rt > .mh-ot-note { margin-top: 3px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; color: #555 !important; overflow-wrap: anywhere !important; }
   /* צ'אט עם השליח (דוד 27.10: "צ'אט אם יש"; QA r1) — בקצה שורת השליח, רק כש-Hyperzod מציעה צ'אט. אותו אריח אדום רך כמו הצ'אט עם העסק
      בכרטיס החשבון (B9), 44 מלא. המונה = מספר ההודעות שלא נקראו של Hyperzod, מעוגל לבן מסביב. בלי כפתור התקשרות */
-  html body .scheme-order-details .mh-ot-hero .mh-ot-courier .mh-ot-chat {
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-courier .mh-ot-chat {
     position: relative !important; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 !important;
     display: grid !important; place-items: center !important; border: 0 !important; border-radius: 50% !important;
     background: #fdecec !important; color: #c8151b !important; box-shadow: none !important; cursor: pointer !important; -webkit-tap-highlight-color: transparent !important;
   }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-courier .mh-ot-chat svg { width: 22px !important; height: 22px !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-courier .mh-ot-unread {
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-courier .mh-ot-chat svg { width: 22px !important; height: 22px !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-courier .mh-ot-unread {
     position: absolute !important; top: -3px !important; right: -3px !important; min-width: 18px !important; height: 18px !important; padding: 0 5px !important;
     border-radius: 999px !important; background: #e31e24 !important; color: #fff !important; box-shadow: 0 0 0 2px #fff !important;
     font-size: 11px !important; line-height: 18px !important; font-weight: 800 !important; text-align: center !important; font-variant-numeric: tabular-nums !important;
   }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-help { min-height: 56px !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-help .mh-ot-rt > b { font-size: 14px !important; font-weight: 600 !important; color: #111 !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-help .mh-ot-rt > b u { text-decoration: none !important; color: #c8151b !important; font-weight: 800 !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-chev { flex: 0 0 16px !important; width: 16px !important; height: 16px !important; color: #9ca3af !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-help { min-height: 56px !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-help .mh-ot-rt > b { font-size: 14px !important; font-weight: 600 !important; color: #111 !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-help .mh-ot-rt > b u { text-decoration: none !important; color: #c8151b !important; font-weight: 800 !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-chev { flex: 0 0 16px !important; width: 16px !important; height: 16px !important; color: #9ca3af !important; }
   /* B6b. מזומן (דוד 22.11, MH OrderTrack v1.2.0): "לתשלום לשליח במזומן" + "סה״כ לתשלום" של Hyperzod בקצה — אדום כהה כמו כל מחיר באתר, מספרים טבלאיים */
-  html body .scheme-order-details .mh-ot-hero .mh-ot-cash .mh-ot-amt { flex: none !important; font-size: 20px !important; line-height: 26px !important; font-weight: 800 !important; color: #c8151b !important; font-variant-numeric: tabular-nums !important; white-space: nowrap !important; }
-  html body .scheme-order-details .mh-ot-hero .mh-ot-cash .mh-ot-amt bdi { unicode-bidi: isolate !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-cash .mh-ot-amt { flex: none !important; font-size: 20px !important; line-height: 26px !important; font-weight: 800 !important; color: #c8151b !important; font-variant-numeric: tabular-nums !important; white-space: nowrap !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-cash .mh-ot-amt bdi { unicode-bidi: isolate !important; }
   /* B6c. תעודת זהות (דוד 23.11, MH OrderTrack v1.3.0): הזמנה עם מוצרי 18+ — "חובה להציג תעודת זהות לשליח" לפני המזומן, תג 18+ ניטרלי בקצה (האדום נשאר לשלב ולסכום) */
-  html body .scheme-order-details .mh-ot-hero .mh-ot-id .mh-ot-age { flex: none !important; padding: 2px 8px !important; border: 1.5px solid #111 !important; border-radius: 999px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 800 !important; color: #111 !important; direction: ltr !important; unicode-bidi: isolate !important; white-space: nowrap !important; }
+  html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) .mh-ot-id .mh-ot-age { flex: none !important; padding: 2px 8px !important; border: 1.5px solid #111 !important; border-radius: 999px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 800 !important; color: #111 !important; direction: ltr !important; unicode-bidi: isolate !important; white-space: nowrap !important; }
   @media (hover: hover) {
-    html body .scheme-order-details .mh-ot-hero a.mh-ot-row:hover { border-color: rgba(227, 30, 36, 0.25) !important; }
+    html body .scheme-order-details :is(.mh-ot-hero, .mh-ot-lines) a.mh-ot-row:hover { border-color: rgba(227, 30, 36, 0.25) !important; }
     html body .scheme-order-details .mh-ot-hero a.mh-ot-cta:hover { filter: brightness(1.05) !important; }
   }
 
