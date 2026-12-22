@@ -446,7 +446,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics + Meta — MH Consent v1.2.1 | 2026-12-06 (v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
+   עוגיות + Google Analytics + Meta — MH Consent v1.3.0 | 2026-12-22 (v1.3.0: אירועי האבחון mh_payret_* של MH PayReturn דרך ev(); v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -479,7 +479,10 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
      טעינת הדף (המטמון מתאפס רק בטעינה / שחזור bfcache), ולכן סשן שמתחיל בלי טעינה — אפליקציה שחוזרת מהרקע אחרי 30+ דק', לשונית
      פתוחה — יוצא בלי app_shell. set/config חוזרים לא עוזרים (gtag מסנן ערך זהה). לכן app_shell: shell() גם כפרמטר בכל page_view
      ו-purchase שלנו (ep.app_shell — המימד "app_shell event" ב-GA). אותו ערך שכבר נשלח, בלי מידע חדש; ה-user property נשאר.
-   נכשל-פתוח: בלי הבלוק אין פס ואין מדידה, האתר עובד. בדיקה: window.MH_CONSENT.stats() / .open() / .clean(url)
+   - v1.3.0 (19.12, B-64 של seo/geo — רכישות מאפליקציית האייפון חסרות ב-GA, והנפילה בקטע שבין הקופה לדף האישור, שאותו GA לא רואה):
+     MH_CONSENT.ev(name) — הדרך היחידה של בלוק אחר לשלוח ל-Google. רק שם מהרשימה EV, רק אחרי "מאשר", ורק app_shell כפרמטר:
+     בלי מספר הזמנה, בלי סכום ובלי שום פרט משתמש (SEC-029). התוצאה בשם האירוע — לא צריך לרשום מימד חדש ב-GA.
+   נכשל-פתוח: בלי הבלוק אין פס ואין מדידה, האתר עובד. בדיקה: window.MH_CONSENT.stats() / .open() / .clean(url) / .ev(name)
    ========================================================= */
 (function () {
   'use strict';
@@ -491,7 +494,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
   var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/, NOPX = /\/(checkout|pay|pg)(\/|$)/, UTM = /^utm_\w+$/, META = /meta|מטא|פייסבוק|facebook/i;
-  var stats = { version: '1.2.1', choice: null, ga: false, px: 0, buy: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var stats = { version: '1.3.0', choice: null, ga: false, px: 0, buy: 0, ev: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
   var bar = null, timer = 0, pxPrev = '', pxHref = '';
   /* fbclid של כניסה ממודעה — מכתובת הכניסה המקורית (Hyperzod מחליפה כתובת בניווט); בזיכרון בלבד, עוגייה רק אחרי "מאשר".
      כל אחד יכול לשלוח קישור עם כל ערך: רק תווים בטוחים לעוגייה ועד 500 (SEC-032) — אחרת ריק */
@@ -557,6 +560,15 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     if (mt) { px('Purchase', pxPrev || clean(document.referrer, UTM), { value: v.toFixed(2), currency: 'ILS' }); }
     if (ga) { name = o.merchant && o.merchant.name; window.gtag('event', 'purchase', name ? { transaction_id: m[1], value: v, currency: 'ILS', affiliation: name, app_shell: shell() } : { transaction_id: m[1], value: v, currency: 'ILS', app_shell: shell() }); }
     stats.buy++;
+  }
+
+  /* אירוע אבחון של בלוק אחר (MH PayReturn) — רק מהרשימה, רק אחרי "מאשר" (ו-gtag כבר נטען), רק app_shell */
+  var EV = ['mh_payret_auto', 'mh_payret_autofail', 'mh_payret_nointent', 'mh_payret_rescued', 'mh_payret_notpaid', 'mh_payret_error'];
+  function ev(name) {
+    if (EV.indexOf(name) === -1 || get() !== 'granted' || !stats.ga || typeof window.gtag !== 'function') { return false; }
+    window.gtag('event', name, { app_shell: shell() });
+    stats.ev++;
+    return true;
   }
 
   function load() {
@@ -700,7 +712,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     (f.querySelector('.v-container') || f).appendChild(a);   /* הפוטר עצמו flex בשורה — בתוך המכל הקישור מקבל שורה מלאה */
   }
 
-  window.MH_CONSENT = { version: stats.version, stats: function () { return stats; }, open: show, clean: clean };
+  window.MH_CONSENT = { version: stats.version, stats: function () { return stats; }, open: show, clean: clean, ev: ev };
   try {
     var st = document.createElement('style');
     st.textContent =
@@ -9943,7 +9955,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   חזרה מתשלום באפליקציה כשהלקוח סוגר את חלון התשלום בעצמו — MH PayReturn v1.0.0 | 2026-12-16
+   חזרה מתשלום באפליקציה כשהלקוח סוגר את חלון התשלום בעצמו — MH PayReturn v1.1.0 | 2026-12-22 (v1.1.0: דיווח ל-GA)
    (B-64 שיווק/SEO: רכישות האייפון חסרות ב-GA; TKT-031 מול Hyperzod מ-3.12)
    באפליקציית האייפון (window.useNativeExternalBrowser) התשלום נפתח בחלון נפרד. חוזר לבד → handleIncomingIntentURL עם
    incomingCallbackIntenURL → דף האישור (תקין, לא נוגעים). נסגר ביד → { closeTriggerType: 'cancel' } → confirmPayment של
@@ -9953,39 +9965,49 @@ log('פעיל');
    פרטי התשלום בעצמו) → עבר: setViewOrder + setOrderSuccess, בדיוק כמו בחזרה הרגילה ששולמה — אנימציית ההצלחה ואחריה דף האישור
    (push ישיר מהקופה נדחה לפעמים — 16.12 בבדיקה עם עגלה אמיתית נשאר בקופה הריקה; גם Hyperzod בטלפון עוברת דרך האנימציה). לא עבר / לא אושר / שגיאה → ה-handler המקורי (ההתנהגות של היום).
    הפונקציה גלובלית ב-index של Hyperzod — נבדקת כל שנייה ונעטפת מחדש אם הוחלפה. בדיקה: window.MH_PAYRET.stats()
+   v1.1.0 (19.12, B-64): 17–18.12 באייפון עדיין 3–11% מההזמנות מגיעות לדף האישור (אנדרואיד 40–50%), וחלון התשלום לא נמדד ב-GA.
+   לכן כל סגירה של החלון נספרת דרך MH_CONSENT.ev (רק אצל מי שאישר, רק השם + app_shell): mh_payret_auto (נסגר לבד, success=true) /
+   autofail (נסגר לבד בלי הצלחה) / nointent (נסגר ביד בלי תשלום בזיכרון) / rescued / notpaid / error. ההתנהגות לא השתנתה.
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_PAYRET__) { return; }
   window.__MH_PAYRET__ = true;
-  var stats = { version: '1.0.0', wrapped: 0, polled: 0, rescued: 0, passed: 0, errors: 0 }, busy = false;
+  var stats = { version: '1.1.0', wrapped: 0, polled: 0, rescued: 0, passed: 0, errors: 0 }, busy = false;
   function vue() { try { return document.getElementById('app').__vue_app__.config.globalProperties; } catch (e) { return null; } }
+  function tell(n) { try { if (window.MH_CONSENT && window.MH_CONSENT.ev) { window.MH_CONSENT.ev('mh_payret_' + n); } } catch (e) {} }
   function wrap() {
     var orig = window.handleIncomingIntentURL, fn;
     if (typeof orig !== 'function' || orig.__mhPayret) { return; }
     fn = function (e) {
-      var self = this, args = arguments, g = vue(), S = g && g.$store, gt, pd;
+      var self = this, args = arguments, g = vue(), S = g && g.$store, gt, pd, q;
       function old() { stats.passed++; return orig.apply(self, args); }
       try {
         gt = S && S.getters; pd = gt && gt.getPaymentDetails;
-        if (!e || e.closeTriggerType !== 'cancel' || gt.getARWindowFlag || !pd || !pd.hyp_payment_intent_id) { return old(); }
+        if (!e || gt && gt.getARWindowFlag) { return old(); }   /* חלון AR / קריאה ריקה — לא תשלום */
+        if (e.closeTriggerType !== 'cancel') {   /* החלון נסגר לבד — החזרה הרגילה של Hyperzod */
+          try { q = new URL(e.incomingCallbackIntenURL).searchParams; } catch (x) { q = null; }
+          tell(q && q.get('success') === 'true' ? 'auto' : 'autofail');
+          return old();
+        }
+        if (!pd || !pd.hyp_payment_intent_id) { tell('nointent'); return old(); }
         if (busy) { return; }   /* אותה סגירה דווחה פעמיים — הבדיקה הראשונה עוד רצה */
         busy = true; stats.polled++;
         return Promise.resolve(S.dispatch('pollPaymentIntent', pd.hyp_payment_intent_id)).then(function (r) {
           busy = false;
-          if (!r || !r.success || !r.id) { return old(); }
-          stats.rescued++;
+          if (!r || !r.success || !r.id) { tell('notpaid'); return old(); }
+          stats.rescued++; tell('rescued');
           S.commit('setPaymentIntentLoading', false); S.commit('placeOrder', false); S.commit('setMerchantInView', null);
           S.commit('setViewOrder', { getOrderData: String(r.id) }); S.commit('setOrderSuccess', true);
-        }, function () { busy = false; stats.errors++; return old(); });
-      } catch (err) { busy = false; stats.errors++; return old(); }
+        }, function () { busy = false; stats.errors++; tell('error'); return old(); });
+      } catch (err) { busy = false; stats.errors++; tell('error'); return old(); }
     };
     fn.__mhPayret = true;
     window.handleIncomingIntentURL = fn;
     stats.wrapped++;
   }
   try { wrap(); setInterval(function () { try { wrap(); } catch (e) { stats.errors++; } }, 1000); } catch (e) { stats.errors++; }
-  window.MH_PAYRET = { version: '1.0.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_PAYRET = { version: '1.1.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-payret-v1 */
 })();
 
