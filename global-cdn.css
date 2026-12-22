@@ -1077,8 +1077,14 @@ html body #checkout h2.tw-text-xs.tw-font-medium:not(#mbOrderTypeSelect h2) {
    והבן הישיר (>) הפסיק לתפוס — הסכום יצא שחור 14. עכשיו צאצא; התג (tw-font-medium) לא נתפס. */
 /* 17.12 (אותו בילד): גם התווית וגם הסכום בתוך div.tw-inline-flex — כקופסאות inline הן ישבו על קו הבסיס של השורה והתווית עלתה 3px
    מעל הסכום. כשורות flex רגילות (גובה 20) שתיהן מתחילות בראש התא, בשורה אחת — כמו לפני הבילד. */
-html body #summary table.summary-card td > div.tw-inline-flex { display: flex !important; }
-html body #summary table.summary-card td.text-end span.tw-font-semibold {
+/* 22.12 (בילד kk7MM4jG): התבנית שוב השתנתה — td.text-end > div.tw-inline-flex.tw-flex-col (סכום + תג "חסכת") ואחריו החץ (i.v-icon) ישירות
+   בתא, והתווית בלי div. ה-flex שלנו הפך את עמודת הסכום לבלוק והחץ ירד לשורה מתחת לסכום → לא נוגעים בעמודת הסכום (:not(.tw-flex-col)).
+   והתג "אתה חסכת" הוא עכשיו span.tw-font-semibold (ירוק על רקע) — היה נצבע אדום 16; הסכום הוא ה-span השחור (tw-text-black, בשני הבילדים). */
+html body #summary table.summary-card td > div.tw-inline-flex:not(.tw-flex-col) { display: flex !important; }
+/* והחץ — בשורה של הסכום, לא באמצע בין הסכום לתג "חסכת" (כמו לפני הבילד: items-start) */
+html body #summary table.summary-card td.text-end > div.tw-flex-col { vertical-align: top !important; }
+html body #summary table.summary-card td.text-end > .v-icon { vertical-align: top !important; margin-top: 2px !important; }
+html body #summary table.summary-card td.text-end span.tw-font-semibold.tw-text-black {
     font-size: 16px !important;
     font-weight: 800 !important;
     color: #c8151b !important;
@@ -1159,6 +1165,13 @@ html body .v-bottom-sheet__content table.summary-card td {
 html body .v-bottom-sheet__content > .v-card:has(table.summary-card) > .tw-border-b.tw-justify-between { padding-bottom: 14px !important; margin-bottom: 14px !important; }
 html body .v-bottom-sheet__content > .v-card:has(table.summary-card) > .tw-border-b.tw-justify-between > .v-card-title { padding: 0 !important; margin: 0 !important; border: 0 !important; }
 html body .v-bottom-sheet__content > .v-card:has(table.summary-card) > .v-list { border-radius: 16px !important; }
+/* 22.12 (בילד kk7MM4jG): אין יותר v-list — הטבלה בתוך div (tw-px-4 tw-py-2), והכרטיס הלבן נעלם. אותו כרטיס על העטיפה החדשה. */
+html body .v-bottom-sheet__content > .v-card:has(table.summary-card) > div:has(> table.summary-card) { background: #fff !important; border-radius: 16px !important; }
+/* באותו בילד הסיומת של התווית ("(כולל)", "(TEST10)") צמודה למילה — רווח קטן לידה (בחלונית ובחלון של המחשב) */
+/* החלון של המחשב הוא שמאל-לימין (כבר לפני הבילד), ולכן הצד של הרווח תלוי בתוכן: "(כולל)" (עברית) תמיד משמאל למילה → ימין פיזי;
+   קוד קופון בלטינית ("(TEST10)") בצד ההתחלה של השורה → inline-start (נמדד בנייד ובמחשב) */
+html body table.summary-card td > span:not([class]) { margin-right: .3em !important; }
+html body table.summary-card td > span.tw-font-bold { margin-inline-start: .3em !important; }
 html body .v-bottom-sheet__content table.summary-card tr.tw-border-t .tw-mt-3 { margin-top: 0 !important; }
 html body .v-bottom-sheet__content table.summary-card tr.tw-border-t td { padding-top: 14px !important; vertical-align: middle !important; font-size: 16px !important; font-weight: 800 !important; color: #111 !important; }
 html body .v-bottom-sheet__content table.summary-card tr.tw-border-t td:is(.text-end, .tw-text-end) { font-size: 18px !important; font-weight: 900 !important; color: #c8151b !important; }
@@ -1201,6 +1214,8 @@ html body #payment-card .payment-method label > div:first-child { display: flex 
 /* 3. אייקון באריח */
 html body #payment-card .method-icon { width: 44px !important; height: 44px !important; flex: 0 0 44px !important; border-radius: 12px !important; background: #f2f0ed !important; isolation: isolate !important; /* התמונה ב-Vuetify היא z-index:-1 — בלי זה היא נעלמת מאחורי הרקע */ filter: none !important; transform: none !important; }
 html body #payment-card .method-icon img.v-img__img { padding: 10px !important; }
+/* 22.12 (בילד kk7MM4jG): האריח עטוף ב-div של 24×24 (tw-w-[24px] tw-h-[24px]) → האריח שלנו (44) נחתך לעיגול קטן. העטיפה בגודל האריח. */
+html body #payment-card .payment-method label > div:first-child > div:has(> .method-icon) { width: 44px !important; height: 44px !important; flex: 0 0 44px !important; }
 
 /* 4. טקסטים */
 html body #payment-card .payment-method .name.tw-text-\[13px\] { font-size: 15px !important; font-weight: 600 !important; color: #1b1c1f !important; line-height: 1.3 !important; padding-inline-start: 0 !important; min-width: 0 !important; }
@@ -1278,6 +1293,9 @@ html body #payment-card .payment-method[data-test-id$="-cod"]:is(.mh-pay-on, :ha
     fill: #1a1a1a !important;
     opacity: 0.7 !important;
 }
+/* 22.12 (בילד kk7MM4jG): ללוגו בפוטר נוספו width="200" height="60" (מקום שמור מראש), ועם object-left הלוגו העגול (60) נצמד לשמאל
+   של קופסה ברוחב 200 — באמצע הפוטר בנייד ו-140px מהצד במחשב, במקום בצד ימין. רוחב טבעי, כמו לפני הבילד. */
+html body footer.v-footer img.logo { width: auto !important; }
 
 /* 2. סרגל ביצוע ההזמנה הצף (The Floating Island) */
 .place-order {
@@ -2188,7 +2206,9 @@ html body .merchant-page > button.v-btn.v-btn--fixed.rounded-pill.bg-button_norm
     font-weight: 800 !important;
 }
 /* (ב1) שורת מוצר: שם ומחיר קריאים (היו 11.75px), תמונה בפינות 12 וכרטיס בפינות 16 עם קו דק — כמו שורות המוצרים בצ'ק-אאוט (חלק 50) */
-html body .v-bottom-sheet__content > .scheme-cart-panel #cartItems2 {   /* חלונית בלבד: במגירה של המחשב הרשימה לבנה על לבן מקצה לקצה — בלי מסגרת */
+/* 22.12 (בילד kk7MM4jG): המחלקה scheme-cart-panel עברה מהכרטיס שבתוך החלונית אל החלונית עצמה (.v-bottom-sheet.scheme-cart-panel > .v-bottom-sheet__content > .v-card)
+   — "> .scheme-cart-panel" הפסיק לתפוס: הרשימה איבדה את הפינות והקו, וה-X ירד מתחת ל"עגלה". שני המבנים. */
+html body :is(.v-bottom-sheet__content > .scheme-cart-panel, .v-bottom-sheet.scheme-cart-panel > .v-bottom-sheet__content) #cartItems2 {   /* חלונית בלבד: במגירה של המחשב הרשימה לבנה על לבן מקצה לקצה — בלי מסגרת */
     border-radius: 16px !important;
     border: 1px solid #eef0f3 !important;
     box-shadow: none !important;
@@ -2231,7 +2251,7 @@ html body .scheme-cart-panel .scheme-cart-checkout-label { font-size: 15px !impo
     html body .scheme-cart-panel .scheme-cart-checkout-label { font-size: 14px !important; }
 }
 /* (ב3) ה-X: בחלונית הקליפה הכללית (8z §2) נותנת לכותרת ריפוד תחתון 20 — ה-X (ממורכז לגובה הכותרת) ישב 10px מתחת ל"עגלה". ריפוד סימטרי + הבועה של שאר החלוניות (12ג) */
-html body .v-bottom-sheet__content > .scheme-cart-panel > .v-card-title { padding: 10px 0 !important; }
+html body :is(.v-bottom-sheet__content > .scheme-cart-panel, .v-bottom-sheet.scheme-cart-panel > .v-bottom-sheet__content > .v-card) > .v-card-title { padding: 10px 0 !important; }
 html body .scheme-cart-panel .scheme-cart-close {
     width: 36px !important;
     height: 36px !important;
