@@ -2844,7 +2844,7 @@ log('פעיל | גרסה', CFG.VERSION);
 })();
 
 /* =========================================================================
-   SEO לדפי האתר — MH SEO  |  v1.0.8 | 2026-12-17
+   SEO לדפי האתר — MH SEO  |  v1.0.9 | 2026-12-22
    -------------------------------------------------------------------------
    מה זה עושה (רק head/meta, לא נוגע בעגלה, בתשלום או בהזמנה):
      1. כותרת (<title>) ותיאור (meta description) לכל דף לפי הנתיב:
@@ -2878,6 +2878,9 @@ log('פעיל | גרסה', CFG.VERSION);
    v1.0.7 (6.12): גם /he/page/recaptcha-notice — הנוסח של הודעת reCAPTCHA במסכי הכניסה (MH Recaptcha קורא ממנו) — noindex.
    v1.0.8 (17.12, B-66 של seo/geo, אחרי הבדיקה המשפטית של השיווק): דף מוצר בלי תיאור — אחרי שם המוצר בא תיאור העסק מ-Hyperzod
    (כמו בדף העסק) ורק אחריו d מהטבלה. פטריקס: בלי d (התיאור ב-Hyperzod, ops 17.12) ובלי "בר" ב-c (servesCuisine).
+   v1.0.9 (22.12, seo/geo): מהבילד kk7MM4jG של Hyperzod ה-index.html שלהם מוסיף <meta name="description"> קבוע באנגלית
+   ("Browse stores and order online quickly.") אחרי התיאור של השרת → בכל דף היו שני תיאורים. עכשיו בכל ריצה נשאר רק הראשון
+   (של השרת; בו MH SEO כותב את שלו) והשאר נמחקים, כמו link() ב-canonical. הטקסטים עצמם — בלי שינוי.
 
    אבחון: localStorage.setItem('mh_seo_debug','1') → רענן. MH_SEO.apply(), MH_SEO.last()
    ========================================================================= */
@@ -3108,6 +3111,8 @@ function compute(){
 
 function apply(){
   try {
+    var ds = document.head.querySelectorAll('meta[name="description"]');   /* v1.0.9: תיאור אחד — הראשון; לפני compute, כמו robots */
+    for (var i = 1; i < ds.length; i++) ds[i].remove();
     robots(NOINDEX.test(location.pathname));   /* לפני compute: בעמוד בלי H1 הוא מחזיר null */
     var r = compute(); if (!r) { return; }
     document.documentElement.setAttribute('lang', 'he');
@@ -3126,7 +3131,7 @@ new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 
 new MutationObserver(function(){ clearTimeout(timer); timer = setTimeout(apply, 400); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 window.addEventListener('popstate', function(){ setTimeout(apply, 300); });
 setTimeout(apply, 800); setTimeout(apply, 2500);
-window.MH_SEO = { version: '1.0.8', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
+window.MH_SEO = { version: '1.0.9', apply: apply, last: function(){ return LAST; }, table: SEO_MERCHANTS, hz: HZ };
 log('פעיל');
 })();
 
