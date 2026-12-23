@@ -5098,7 +5098,7 @@ log('פעיל');
     /* מסך "ניהול כתובות" (23.9): תג הכתובת הפעילה, טעינה, וחלונית "אפשרויות כתובת" (מחרוזות קשיחות באנגלית בקוד של Hyperzod) */
     { sel: '#addresses .scheme-status-badge', text: { 'Active': 'פעילה' } },
     { sel: '#addresses p.tw-mt-4', text: { 'Loading Addresses...': 'טוען כתובות...' } },
-    { sel: '.v-bottom-sheet__content .v-card-title span.tw-text-base', text: { 'Address options': 'אפשרויות כתובת' } },
+    { sel: '.v-bottom-sheet__content .half-sheet__header', text: { 'Address options': 'אפשרויות כתובת' } },   /* 23.12 (h8BT8wnw): הכותרת עברה מ-.v-card-title */
     { sel: '.v-bottom-sheet__content .tw-h-\\[44px\\].tw-cursor-pointer span.tw-font-medium', text: { 'Edit': 'עריכה', 'Delete': 'מחיקה' } }
   ];
   /* החלפת תחילית בתוך טקסט קיים (לא שוויון מלא), לאלמנטים שהטקסט שלהם מורכב מתווית + ערך */
@@ -5966,26 +5966,27 @@ log('פעיל');
 })();
 
 /* ============================================================
-   חלונית "עוד אחד עם אותן תוספות?" — MH Repeat  |  v1.0.1 | 2026-11-15 (v1.0.0: 24.9)
+   חלונית "עוד אחד עם אותן תוספות?" — MH Repeat  |  v1.1.0 | 2026-12-23 (v1.0.0: 24.9)
    הרכיב cart-item-addon-confirm של Hyperzod (#AddonsConfirmation) נפתח כשלוחצים + על מוצר עם תוספות
    שכבר בעגלה. חבילת השפה תרגמה "Repeat" ל"חזור" ו-"I'll choose" ל"בחירה" — הלקוח לא מבין מה קורה.
-   הבלוק מחליף את הטקסטים (רק בתוך #AddonsConfirmation) ומוריד את הפסיק שאחרי כל תוספת
+   הבלוק מחליף את הטקסטים (רק בתוך #AddonsConfirmation) והופך כל תוספת לגלולה (העיצוב בחלק 49).
    (v1.0.1, דוד 15.11: "בחירה" → "תוספות אחרות" במקום "לבחור מחדש")
-   (Hyperzod מרנדרים "שם, " לכל אופציה — העיצוב בחלק 49 הופך כל אחת לגלולה).
+   v1.1.0: בילד h8BT8wnw מחבר את כל התוספות למחרוזת אחת ("א, ב, ג") → הגלולות נבנות מהנתונים (getCartItem), כי בשם של
+   תוספת יכול להיות פסיק. המחרוזת לא זהה לנתונים → נשארת כמו שהיא.
    נכשל-פתוח. בדיקה: window.MH_REPEAT.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_REPEAT__) { return; }
   window.__MH_REPEAT__ = true;
-  var VERSION = '1.0.1', ROOT = '#AddonsConfirmation';
+  var VERSION = '1.1.0', ROOT = '#AddonsConfirmation';
   var TEXT = [
-    { sel: '.v-card-text > .text-subtitle-2', from: ['הבחירות הקודמות שלך', 'Your previous choices'], to: 'להוסיף עוד אחד עם אותן תוספות?' },
+    { sel: '.v-card-text > .tw-font-semibold', from: ['הבחירות הקודמות שלך', 'Your previous choices'], to: 'להוסיף עוד אחד עם אותן תוספות?' },
     { sel: '.repeat-ntn .v-btn__content', from: ['חזור', 'Repeat'], to: 'כן, אותו דבר' },
     { sel: '.chose-btn .v-btn__content', from: ['בחירה', "I'll choose", 'Choose'], to: 'תוספות אחרות' },
-    { sel: '.product-addons > p', from: ['No customizations added'], to: 'בלי תוספות' }
+    { sel: '.scheme-addon-confirm__muted', from: ['No customizations added'], to: 'בלי תוספות' }
   ];
-  var stats = { version: VERSION, applied: 0, trimmed: 0, seen: 0 };
+  var stats = { version: VERSION, applied: 0, pills: 0, seen: 0 };
   function apply() {
     try {
       var root = document.querySelector(ROOT);
@@ -5998,11 +5999,15 @@ log('פעיל');
           if (TEXT[i].from.indexOf(t) >= 0) { els[j].textContent = TEXT[i].to; stats.applied++; }
         }
       }
-      var opts = root.querySelectorAll('.product-addons > span > span');
-      for (var k = 0; k < opts.length; k++) {
-        var s = opts[k].textContent || '';
-        var c = s.replace(/[\s,،]+$/, '').trim();
-        if (c !== s) { opts[k].textContent = c; stats.trimmed++; }
+      var p = root.querySelector('.scheme-addon-confirm__muted');
+      if (p && !p.firstElementChild) {
+        var item = document.getElementById('app').__vue_app__.config.globalProperties.$store.getters.getCartItem, names = [];
+        ((item && item.product_options) || []).forEach(function (g) { (g.options || []).forEach(function (o) { if (o && o.name) { names.push(o.name); } }); });
+        if (names.length && names.join(', ') === p.textContent) {
+          p.textContent = '';
+          names.forEach(function (n) { var x = document.createElement('span'); x.textContent = n; p.appendChild(x); });
+          p.classList.add('mh-rp-opts'); stats.pills += names.length;
+        }
       }
     } catch (e) { /* נכשל-פתוח */ }
   }
@@ -7106,7 +7111,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_SCHEDUI__) { return; }
   window.__MH_SCHEDUI__ = true;
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';   /* 1.0.1 (23.12, בילד h8BT8wnw): בנייד הכותרת עברה ל-.half-sheet__header */
   var PICKER = {
     'בחר תאריך': 'מתי לשלוח?',
     'בחר תאריך עבור תזמון ההזמנה': 'בוחרים יום, ואז חלון זמן',
@@ -7171,7 +7176,7 @@ log('פעיל');
       var ovs = document.querySelectorAll('.v-overlay--active');
       for (var i = 0; i < ovs.length; i++) {
         if (!ovs[i].querySelector('.date-btn')) { continue; }
-        swap(ovs[i], '.v-card-title > div:first-child, .v-card-title.text-h6, .v-card-subtitle, .v-card-actions .v-btn__content', PICKER);
+        swap(ovs[i], '.v-card-title > div:first-child, .half-sheet__header, .v-card-title.text-h6, .v-card-subtitle, .v-card-actions .v-btn__content', PICKER);
         dayLabels(ovs[i]);
       }
       var sw = document.querySelectorAll('.schedule-switch');

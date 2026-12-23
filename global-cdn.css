@@ -1339,6 +1339,8 @@ html body .v-bottom-sheet__content .place-order {
     border-radius: 0 !important;
     box-shadow: none !important;
 }
+/* הכלל של כפתורי החלוניות (flex ממורכז) הדביק שם את המחיר ל"בצע הזמנה" → block כמו בסרגל הצף: מחיר בצד אחד, הטקסט בצד השני */
+html body .v-bottom-sheet__content .mobile-place-order-btn .v-btn__content { display: block !important; }
 
 html.mh-android-app body .place-order { bottom: 30px !important; }   /* אנדרואיד: הסרגל מורם (חלק 52) ומוסתר גם כך — בלי שינוי */
 
@@ -6392,79 +6394,53 @@ html body #addresses .tw-text-center.tw-px-2 .v-btn {
     text-transform: none !important;
 }
 
-/* 7. חלונית "אפשרויות כתובת" (תפריט 3 הנקודות): מזוהה לפי המבנה — כרטיס עם שתי שורות 44px בתוך תיבה מעוגלת */
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) {
-    border-radius: 24px 24px 0 0 !important;
+/* 7. חלונית "אפשרויות כתובת" (תפריט 3 הנקודות): מזוהה לפי המבנה — כרטיס עם שתי שורות 44px בתוך תיבה מעוגלת.
+   23.12 (בילד h8BT8wnw): הכותרת ב-.half-sheet__header, וה-X מעל החלונית (לכן ירדו הכללים של ה-X שבכותרת ושל הקו) */
+html body .v-bottom-sheet__content > .v-card:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) {
     background: #fff !important;
     padding: 0 !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) > .v-card-title {
-    padding: 18px 18px 12px !important;
-}
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) > .v-card-title > span {
+html body .v-bottom-sheet__content > .v-card:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) > .half-sheet__header {
+    padding: 22px 18px 12px !important;
+    border: 0 !important;
     font-size: 17px !important;
     font-weight: 800 !important;
     color: #111 !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) > hr {
-    display: none !important;
-}
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) > .v-card-title .v-btn {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 999px !important;
-    background: #f5f5f7 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border: 0 !important;              /* 22.10: בלי הבועה של "חלק 12ג" (קו אדום, צל, טשטוש) — ה-X כאן של חלק 46 */
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-}
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl:has(> .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer) > .v-card-title .v-btn img {
-    width: 22px !important;
-    height: 22px !important;
-    filter: none !important;           /* 22.10: בלי הפילטר האדום והריווח של "חלק 12ג" (x אדום זעיר) */
-    padding: 0 !important;
-    inset: 0 !important;               /* 23.10: ה-img של Vuetify ממוקם absolute בפינה — ה-22px ישבו למעלה-שמאלה בעיגול, לא במרכז */
-    margin: auto !important;
-}
-/* 23.10 (ניקוי 2): הסתרת .v-btn__overlay/.v-btn__underlay כאן הוסרה — כפילות של "4. ניקוי לוגי" בראש הקובץ */
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl:has(> .tw-h-\[44px\].tw-cursor-pointer) {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl:has(> .tw-h-\[44px\].tw-cursor-pointer) {
     border: 0 !important;
     border-radius: 18px !important;
     background: #f5f5f7 !important;
     padding: 6px !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer {
     height: 54px !important;
     border-radius: 14px !important;
     padding: 0 12px !important;
     background: #fff !important;
     transition: background-color 0.15s ease !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer:active {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer:active {
     background: #fff5f5 !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-px {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-px {
     height: 6px !important;
     background: transparent !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer span {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer span {
     font-size: 15px !important;
     font-weight: 700 !important;
     color: #111 !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer img {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer img {
     width: 20px !important;
     height: 20px !important;
 }
 /* שורת המחיקה (השנייה): אדומה */
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer:last-child span {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer:last-child span {
     color: #c8151b !important;
 }
-html body .v-bottom-sheet__content > .v-card.tw-rounded-t-xl > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer:last-child img {
+html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-rounded-xl > .tw-h-\[44px\].tw-cursor-pointer:last-child img {
     filter: invert(20%) sepia(96%) saturate(5600%) hue-rotate(350deg) brightness(88%) !important;
 }
 
@@ -7085,48 +7061,25 @@ html body #FeaturedMerchants a.featured-merchant-card h4 {
 /* mh-featured-v1 */
 
 /* =========================================================
-   חלק 49: חלונית "עוד אחד עם אותן תוספות?" — MH Repeat v1.0.1 | 2026-09-25 (v1.0.0: 24.9)
-   הבעלים היחיד של #app-cart-addon-confirm / #AddonsConfirmation (רכיב cart-item-addon-confirm של Hyperzod):
-   נפתחת כשלוחצים + על מוצר עם תוספות שכבר בעגלה. הטקסטים מתורגמים ב-JS "MH Repeat" (הבלוק גם מוריד את
-   הפסיק שאחרי כל תוספת). מה היה: שם המוצר בתיבה אפורה, "הבחירות הקודמות שלך" מיושר שמאלה, רשימת תוספות
-   כטקסט עם פסיקים, וכפתורים "בחירה"/"חזור" (תרגום שגוי של I'll choose / Repeat). עכשיו: ידית גרירה, שם
-   המוצר ככותרת, שאלה ברורה, התוספות כגלולות, "כן, אותו דבר" (אדום QLED, בימין) ו"תוספות אחרות" (מסגרת;
-   עד 15.11 "לבחור מחדש" — דוד).
+   חלק 49: חלונית "עוד אחד עם אותן תוספות?" — MH Repeat v1.1.0 | 2026-12-23 (v1.0.0: 24.9)
+   הבעלים היחיד של #AddonsConfirmation (רכיב cart-item-addon-confirm של Hyperzod): נפתחת כשלוחצים + על מוצר עם
+   תוספות שכבר בעגלה. הטקסטים והגלולות ב-JS "MH Repeat".
+   v1.1.0: בילד h8BT8wnw בנה את החלונית מחדש — #AddonsConfirmation הוא עכשיו הכרטיס עצמו (קודם מעטפת שקופה, ולכן
+   הרקע נעלם והטקסט לא נקרא), שם המוצר ב-.half-sheet__header, התוספות במחרוזת אחת ב-.scheme-addon-confirm__muted,
+   והכפתורים בלי .v-card-actions. ה-X מעל החלונית, לכן בלי ידית גרירה. פינות — כמו כל החלוניות (.half-sheet, 32).
    ========================================================= */
-html body #app-cart-addon-confirm .v-overlay__content {
-    border-radius: 28px 28px 0 0 !important;
-    overflow: visible !important;
-}
 html body #AddonsConfirmation {
-    background: transparent !important;
-    border-radius: 28px 28px 0 0 !important;
-}
-html body #AddonsConfirmation > .v-card {
-    position: relative !important;
     background: #fff !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border: 0 !important;
-    border-radius: 28px 28px 0 0 !important;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.14) !important;
-    padding: 26px 20px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 24px 20px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
 }
-/* ידית גרירה */
-html body #AddonsConfirmation > .v-card::before {
-    content: '' !important;
-    position: absolute !important;
-    top: 10px !important;
-    left: 50% !important;
-    width: 40px !important;
-    height: 5px !important;
-    margin-left: -20px !important;
-    border-radius: 999px !important;
-    background: #d1d5db !important;
-}
-html body #AddonsConfirmation .v-card__loader { display: none !important; }
 /* שם המוצר = כותרת */
-html body #AddonsConfirmation .v-card-title.product-name {
+html body #AddonsConfirmation > .half-sheet__header {
     background: transparent !important;
+    border: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     font-size: 19px !important;
@@ -7137,12 +7090,12 @@ html body #AddonsConfirmation .v-card-title.product-name {
     white-space: normal !important;
     text-align: start !important;
 }
-html body #AddonsConfirmation .v-card-text {
+html body #AddonsConfirmation > .v-card-text {
     padding: 0 !important;
     font-size: 14px !important;
 }
 /* השאלה */
-html body #AddonsConfirmation .v-card-text > .text-subtitle-2 {
+html body #AddonsConfirmation > .v-card-text > .tw-font-semibold {
     margin: 8px 0 12px !important;
     text-align: start !important;
     font-size: 14px !important;
@@ -7151,18 +7104,14 @@ html body #AddonsConfirmation .v-card-text > .text-subtitle-2 {
     letter-spacing: 0 !important;
     color: #6b7280 !important;
 }
-/* התוספות כגלולות */
-html body #AddonsConfirmation .product-addons {
+/* התוספות: טקסט קריא, ואחרי ה-JS — גלולה לכל תוספת */
+html body #AddonsConfirmation .scheme-addon-confirm__muted { color: #1f2937 !important; margin: 0 !important; }
+html body #AddonsConfirmation .mh-rp-opts {
     display: flex !important;
     flex-wrap: wrap !important;
     gap: 8px !important;
 }
-html body #AddonsConfirmation .product-addons > span { display: contents !important; }
-html body #AddonsConfirmation .product-addons > span > span,
-html body #AddonsConfirmation .product-addons > p {
-    display: inline-flex !important;
-    align-items: center !important;
-    margin: 0 !important;
+html body #AddonsConfirmation .mh-rp-opts > span {
     padding: 6px 12px !important;
     border-radius: 999px !important;
     background: #f5f5f7 !important;
@@ -7170,10 +7119,8 @@ html body #AddonsConfirmation .product-addons > p {
     font-size: 13px !important;
     line-height: 1.3 !important;
     font-weight: 700 !important;
-    color: #1f2937 !important;
 }
-/* "הערה למוצר" (product_instruction): כובה ב-25.9 בכל המוצרים (היה רק על סכו"ם חד"פ בחומוס אדומים) — אין עיצוב. */
-/* "אזל מהמלאי" ליד הכפתורים */
+/* "אזל מהמלאי" */
 html body #AddonsConfirmation .v-card-text > .tw-mt-3 {
     margin: 10px 0 0 !important;
     font-size: 13px !important;
@@ -7181,23 +7128,11 @@ html body #AddonsConfirmation .v-card-text > .tw-mt-3 {
     color: #c8151b !important;
 }
 /* הכפתורים: "כן, אותו דבר" בימין (ראשי), "תוספות אחרות" בשמאל */
-html body #AddonsConfirmation .v-card-actions {
-    margin: 0 !important;
+html body #AddonsConfirmation > .tw-flex-shrink-0 {
     padding: 18px 0 0 !important;
-    min-height: 0 !important;
-}
-html body #AddonsConfirmation .v-card-actions .v-row {
-    margin: 0 !important;
     gap: 10px !important;
-    flex-wrap: nowrap !important;
 }
-html body #AddonsConfirmation .v-card-actions .v-col {
-    flex: 1 1 0 !important;
-    max-width: none !important;
-    padding: 0 !important;
-}
-html body #AddonsConfirmation .v-card-actions .v-col:has(.repeat-ntn) { order: -1 !important; }
-html body #AddonsConfirmation .v-card-actions .v-btn {
+html body #AddonsConfirmation .v-btn:is(.repeat-ntn, .chose-btn) {
     height: 52px !important;
     min-height: 52px !important;
     border-radius: 999px !important;
@@ -7207,35 +7142,33 @@ html body #AddonsConfirmation .v-card-actions .v-btn {
     text-transform: none !important;
     -webkit-tap-highlight-color: transparent !important;
 }
-html body #AddonsConfirmation .v-card-actions .v-btn .v-btn__overlay { opacity: 0 !important; }
-html body #AddonsConfirmation .v-card-actions .repeat-ntn {
+html body #AddonsConfirmation .v-btn:is(.repeat-ntn, .chose-btn) .v-btn__overlay { opacity: 0 !important; }
+html body #AddonsConfirmation .v-btn.repeat-ntn {
+    order: -1 !important;
     background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
     color: #fff !important;
     box-shadow: 0 8px 20px rgba(227, 30, 36, 0.30) !important;
 }
-html body #AddonsConfirmation .v-card-actions .repeat-ntn:active { transform: scale(0.97) !important; }
-html body #AddonsConfirmation .v-card-actions .repeat-ntn.v-btn--disabled {
+html body #AddonsConfirmation .v-btn.repeat-ntn:active { transform: scale(0.97) !important; }
+html body #AddonsConfirmation .v-btn.repeat-ntn.v-btn--disabled {
     background: #e5e7eb !important;
-    background-color: #e5e7eb !important;
-    background-image: none !important;
     opacity: 1 !important;
     color: #9ca3af !important;
     box-shadow: none !important;
 }
-html body #AddonsConfirmation .v-card-actions .chose-btn {
+html body #AddonsConfirmation .v-btn.chose-btn {
     background: #fff !important;
     color: #c8151b !important;
     border: 1.5px solid rgba(200, 21, 27, 0.35) !important;
     font-weight: 700 !important;
 }
-html body #AddonsConfirmation .v-card-actions .chose-btn:active { background: #fff5f5 !important; }
+html body #AddonsConfirmation .v-btn.chose-btn:active { background: #fff5f5 !important; }
 @media (hover: hover) {
-    html body #AddonsConfirmation .v-card-actions .chose-btn:hover { background: #fff5f5 !important; border-color: #c8151b !important; }
-    html body #AddonsConfirmation .v-card-actions .repeat-ntn:hover { box-shadow: 0 12px 26px rgba(227, 30, 36, 0.38) !important; }
+    html body #AddonsConfirmation .v-btn.chose-btn:hover { background: #fff5f5 !important; border-color: #c8151b !important; }
+    html body #AddonsConfirmation .v-btn.repeat-ntn:hover { box-shadow: 0 12px 26px rgba(227, 30, 36, 0.38) !important; }
 }
 @media (min-width: 960px) {
-    html body #app-cart-addon-confirm .v-overlay__content { max-width: 520px !important; }
-    html body #AddonsConfirmation > .v-card { padding: 28px 28px 24px !important; }
+    html body #AddonsConfirmation { width: 100% !important; max-width: 520px !important; margin: 0 auto !important; padding: 28px 28px 24px !important; }
 }
 /* mh-repeat-v1 */
 
@@ -7967,6 +7900,16 @@ html body .v-overlay__content:has(.date-btn) .v-card-title {
 html body .v-overlay__content:has(.date-btn) .v-card-title:not(.text-h6) {
     min-height: 40px !important;
     padding: 4px 20px 0 !important;
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.2px !important;
+    color: #111 !important;
+}
+/* 23.12 (בילד h8BT8wnw): בנייד הכותרת היא .half-sheet__header, וה-X מעל החלונית (במחשב — .v-card-title כמו קודם) */
+html body .v-overlay__content:has(.date-btn) .half-sheet__header {
+    padding: 26px 20px 10px !important;
+    border: 0 !important;
     font-size: 20px !important;
     font-weight: 900 !important;
     line-height: 1.2 !important;
