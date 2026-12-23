@@ -5271,6 +5271,8 @@ log('פעיל');
       var s = state();
       if (!s || !s.empty) { sync(); return; }                    /* כבר כתבו / לא קפית → ממשיכים כרגיל */
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      var x = t.closest('.v-bottom-sheet__content'); x = x && x.querySelector('.sheet-close-btn');
+      if (x) { x.click(); setTimeout(function () { nudge(s); }, 450); return; }   /* 23.12: הכפתור שבתוך "פרטי חשבון" — סוגרים את החלונית, השדה מאחוריה */
       nudge(s);
     } catch (er) { stats.errors++; }
   }, true);
@@ -10180,6 +10182,31 @@ log('פעיל');
   } catch (e) { stats.errors++; }
   window.MH_POPHOME = { version: '1.1.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-pophome-v1 */
+
+/* =========================================================
+   MH ProductBar v1.0.0 | 2026-12-23 (בילד h8BT8wnw של Hyperzod)
+   חלון המוצר, אנדרואיד: כל עוד התמונה למעלה Hyperzod מבקשת מהאפליקציה שעון וסוללה לבנים (#000000 / isLight=false), כי אצלה התמונה
+   יושבת מתחת לשעון. אצלנו יש שם פס לבן (CSS חלק 22י §2) — מבקשים במקום זה את צבע הכותרת, כמו ש-Hyperzod עצמה עושה כשהפס לבן.
+   בסגירה היא מחזירה את הצבע הקודם: החלון כבר לא פעיל, ולכן לא נוגעים. כל קריאה אחרת עוברת כמו שהיא. באייפון אין הודעה כזאת.
+   בדיקה: capture/build-check/popup.mjs MODE=android
+   ========================================================= */
+(function () {
+  if (window.__MH_PRODUCTBAR__) { return; }
+  window.__MH_PRODUCTBAR__ = true;
+  var real = window.notifyNativeStatusBarColor, busy = false, st = { version: '1.0.0', fixed: 0, errors: 0 };
+  function color(hex, isLight) {
+    if (!busy && hex === '#000000' && isLight === false && window.notifyNativeHeaderBgColor && document.querySelector('.v-overlay--active .product-popup--hero')) {
+      busy = true;
+      try { window.notifyNativeHeaderBgColor(); st.fixed++; return; } catch (e) { st.errors++; } finally { busy = false; }
+    }
+    return real.apply(this, arguments);
+  }
+  try {   /* הקובץ של Hyperzod שמגדיר את הפונקציה יכול להגיע לפנינו או אחרינו */
+    Object.defineProperty(window, 'notifyNativeStatusBarColor', { configurable: true, enumerable: true, get: function () { return real ? color : real; }, set: function (f) { real = f; } });
+  } catch (e) { st.errors++; }
+  window.MH_PRODUCTBAR = { stats: function () { return st; } };
+})();
+/* mh-productbar-v1 */
 })();
 
 
