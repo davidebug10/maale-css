@@ -14,7 +14,11 @@
 if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 /* ============================================================
-   הכתובת של הלקוח בראש האתר + שחזור בכל כניסה — MH Loc  |  v1.0.0 | 2026-11-15
+   הכתובת של הלקוח בראש האתר + שחזור בכל כניסה — MH Loc  |  v1.1.0 | 2026-12-23
+   v1.1.0 (בילד Bw8LDuUK): Hyperzod מורידה את נתוני ה-boot כבר בראש הדף גם ללקוח עם מיקום ובאפליקציה, ולכן הבדיקה שלה קורית
+   לפעמים לפני שהקובץ הזה רץ — הסימון המוקדם מפסיד, דף הבית נטען לנקודת ברירת המחדל ואז שוב לכתובת. ומאותו בילד בקשת מיקום
+   חדשה מבטלת את הקודמת (reverseGeocode מחזיר 0). לכן: (א) הפסדנו → מיד reverseGeocode לנקודה שזכרנו, והדריסה מתבטלת לפני
+   שהיא נוחתת; (ב) ניסיון אחד בכל רגע (קודם השני ביטל את הראשון); (ג) 0 כבר לא מוחק את הזיכרון — רק 6 כישלונות (כ-3 כניסות).
    הבעיה (B-44, דוד 15.11): ההגדרה Default Client User Location (דלוקה — בשביל רשימת עסקים מלאה ו-SEO) דורסת בכל
    סשן חדש את המיקום של כל מבקר ל"הנחלים 61". לכן הצ'ק-אאוט כמעט אף פעם לא בוחר לבד את הכתובת השמורה (Hyperzod
    בוחרת כתובת שמורה עד 100 מ' מהמיקום), וכפתור הכתובת נראה כאילו זו הכתובת של הלקוח. ובנוסף splitAddress של
@@ -36,9 +40,9 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   'use strict';
   if (window.__MH_LOC__) { return; }
   window.__MH_LOC__ = true;
-  var VERSION = '1.0.0', KEY = 'mh-loc', RADIUS = 60, PICK = 'בחרו כתובת למשלוח';
+  var VERSION = '1.1.0', KEY = 'mh-loc', SEEN = 'mh-loc-s', RADIUS = 60, PICK = 'בחרו כתובת למשלוח';
   var stats = { version: VERSION, early: false, remembered: 0, restores: 0, restoreResult: null, pill: '', errors: 0 };
-  var started = Date.now(), lastLocCommit = 0, attempts = 0, hooked = false;
+  var started = Date.now(), lastLocCommit = 0, attempts = 0, hooked = false, busy = false, first = false;
   function num(v) { v = parseFloat(v); return isFinite(v) ? v : null; }
   function mem() { try { var m = JSON.parse(localStorage.getItem(KEY)); return m && num(m.lat) !== null && num(m.lng) !== null ? m : null; } catch (e) { return null; } }
   function meters(p, q) {   /* ponytail: עותק של MH AddrWarn — כל בלוק עומד לבד (נכשל-פתוח) */
@@ -51,6 +55,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   /* 2. הסימון המוקדם — מיד, לפני כל דבר אחר בקובץ. המיקום ש-Vuex תעלה איתו: העותק השמור ב-'vuex' (Utils.selectedLocation —
      הוא גובר על localStorage.location בעליית ה-store; נמדד 15.11), ובלעדיו localStorage.location */
   try {
+    first = !sessionStorage.getItem(SEEN); sessionStorage.setItem(SEEN, '1');
     var m0 = mem(), vx = JSON.parse(localStorage.getItem('vuex') || 'null'), cur = vx && vx.Utils && 'selectedLocation' in vx.Utils ? vx.Utils.selectedLocation : JSON.parse(localStorage.getItem('location') || 'null');
     if (m0 && !sessionStorage.getItem('appInitialized') && near(pt(cur), [num(m0.lat), num(m0.lng)])) {
       sessionStorage.setItem('appInitialized', 'true'); stats.early = true;
@@ -64,14 +69,20 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     if (!p || p[0] === null || p[1] === null || near(p, defPt(S)) || !defPt(S)) { return; }
     try { localStorage.setItem(KEY, JSON.stringify({ lat: p[0], lng: p[1], src: src, t: Date.now() })); stats.remembered++; } catch (e) {}
   }
-  function restore(S) {
+  function miss(m) {   /* כישלון זמני (רשת, 429, בקשה חדשה יותר) לא מוחק; כתובת שכבר לא בשירות נשכחת אחרי 6 */
+    var c = mem(); if (!c || c.t !== m.t) { return; }
+    c.f = (c.f || 0) + 1;
+    try { if (c.f >= 6) { localStorage.removeItem(KEY); } else { localStorage.setItem(KEY, JSON.stringify(c)); } } catch (e) {}
+  }
+  /* now = הטעינה הראשונה בסשן והסימון המוקדם הפסיד: הדריסה של Hyperzod באוויר (המיקום עוד שלנו) או שכבר נחתה */
+  function restore(S, now) {
     var m = mem(), d = defPt(S), p = pt(S.getters.getSelectedLocation);
-    if (!m || !d || attempts >= 2 || (p && !near(p, d))) { return; }
-    attempts++; stats.restores++;
+    if (!m || !d || !p || busy || attempts >= 2 || !(near(p, d) || (now && near(p, [num(m.lat), num(m.lng)])))) { return; }
+    attempts++; stats.restores++; busy = true;
     var groups = []; try { groups = JSON.parse(localStorage.getItem('selectedGroups')) || []; } catch (e) {}
     Promise.resolve(S.dispatch('reverseGeocode', { group_ids: groups, coordinates: [num(m.lat), num(m.lng)], locale: (S.getters.getLocale || {}).locale || 'he' }))
-      .then(function (r) { stats.restoreResult = r; if (r !== 1) { try { localStorage.removeItem(KEY); } catch (e) {} } schedule(); })
-      .catch(function () { stats.errors++; });
+      .then(function (r) { busy = false; stats.restoreResult = r; if (r !== 1) { miss(m); } schedule(); })
+      .catch(function () { busy = false; stats.errors++; });
   }
   /* 3. כפתור הכתובת */
   function setAttr(el, v) { if (!el) { return; } if (v === null) { if (el.hasAttribute('data-mh-loc')) { el.removeAttribute('data-mh-loc'); } } else if (el.getAttribute('data-mh-loc') !== v) { el.setAttribute('data-mh-loc', v); } }
@@ -101,16 +112,18 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     });
   }
   try {
-    var tick = setInterval(function () {
+    var tick = setInterval(run, 400);
+    run();
+    function run() {
       try {
-        var S = store();
-        if (!S || !S.getters.getBootSettings || !sessionStorage.getItem('appInitialized')) { return; }
+        var S = store(), now = first && !stats.early && !attempts;
+        if (!S || !S.getters.getBootSettings || !sessionStorage.getItem('appInitialized')) { return; }   /* הסימון של Hyperzod = הדריסה שלה כבר יצאה, ובקשה שלנו עכשיו מבטלת אותה */
         hook(S); schedule();
-        /* בלי הסימון המוקדם Hyperzod אולי באמצע הדריסה (reverseGeocode → isServiceableArea, ~1–3 שנ') — מחכים שתנחת */
-        if (Date.now() - lastLocCommit > 1500 && (stats.early || Date.now() - started > 2500)) { restore(S); }
+        /* ניסיון שני: מחכים שמה שבאוויר ינחת */
+        if (now || (Date.now() - lastLocCommit > 1500 && (stats.early || Date.now() - started > 2500))) { restore(S, now); }
         if (Date.now() - started > 12000) { clearInterval(tick); }
       } catch (e) { stats.errors++; }
-    }, 400);
+    }
     new MutationObserver(function () { if (document.getElementById('CurrentLocationBtn')) { schedule(); } })
       .observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) { stats.errors++; }
