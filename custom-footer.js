@@ -8779,9 +8779,9 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.5.0 | 2026-12-22 (v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
-   v1.5.0 (22.12, בילד kk7MM4jG): בזמן הזמנה פעילה Hyperzod מציירת מסך חדש משלה (הדר קבוע מחוץ ל-.v-card-text) — שם רק section.mh-ot-lines:
-     תעודת זהות / מזומן / משלוח של העסק / עזרה, לפני כרטיס הכתובות. נמסרה (עדיין המסך הישן) — השעון כמו קודם. ראו renderLines().
+   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.6.0 | 2026-12-22 (v1.5.0: 22.12 רק השורות במסך החדש; v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
+   v1.6.0 (22.12, דוד: "אני רוצה שיהיה שם גם את המפה וגם את השעון"): מהבילד kk7MM4jG הזמנה פעילה = מסך חדש של Hyperzod (ההדר קבוע, ילד
+     ישיר של הכרטיס מחוץ ל-.v-card-text; נמסרה = עדיין המבנה הישן). אותו שעון, מפה, שלבים ושורות בשני המבנים. ראו head ב-renderScreen().
    העיצוב שאושר (דוד 28.10, "מאשר הכל"): capture/order-screen-27.10/design/r2/final (markup.html = ה-DOM המדויק
    שהבלוק כותב, DECISIONS §7/§11). ה-CSS: חלק 66 ב-global-cdn.css.
    מה הבלוק עושה (tick אחד כל 400ms, רק כשיש .scheme-order-details או #ongoingOrders בדף; אחרת אין טיימר):
@@ -8792,7 +8792,7 @@ log('פעיל');
        העסק המעורבת) — ה-CSS מסתיר רק כשהצומת שלנו נמצא באותו מופע. שגיאה בציור = הצמתים שלנו יוצאים, Hyperzod שלם.
      - מפת Google של Hyperzod (אותו מופע — הליכה על #app._vnode כמו MH MenuLoad): סגנון עמום, בלי מחוות ובלי כפתורים,
        הסיכות והקווים שלהם מוסתרים, שתי סיכות שלנו (OverlayView), fitBounds עטוף במופע בלבד = ה-hook לציור מחדש.
-       אריחים לא נטענו 4 שנ' → data-mh-cover="tiles" (הקופסה מתקפלת). iframe של AutoZod (#orderTracking) — לא נוגעים
+       אריחים לא נטענו 12 שנ' → data-mh-cover="tiles" (הקופסה מתקפלת). iframe של AutoZod (#orderTracking) — לא נוגעים
        בו; הודעות hyperzod_agent_tracking רק מ-https://www.autozod.app: שליח חי (120 שנ') → סמל השלב יורד מהטבעת;
        היו הודעות ונעצרו 120 שנ' בסטטוס 4 → data-mh-cover="az-stale". AutoZod שלא שולח בכלל — אף פעם לא מכסים.
      - הכפתור בדף הבית: .mh-ot-line בכל כרטיס של Swiper (getOnGoingOrders בלי 5/6, אותו סדר), אותו שלב ואותו מספר כמו המסך.
@@ -8808,18 +8808,20 @@ log('פעיל');
      CLOCK_ON=false (דחיפה 1): מצב שלבים בלבד — סמל + חלק טבעת לפי שלב, בלי שום מספר/שעת הגעה/עיכוב, גם לא בכפתור וב-aria.
      נשאר: חלון משלוח מתוזמן שהלקוח בחר (עובדה, לא הערכה — QA r0). שעת המסירה — רק כשהשעון דלוק.
    חיבור לא חי (60 שנ' בלי Echo מחובר) → בלי מספר ובלי זמנים. נפתח מהתראה וההזמנה בלי ערוץ → watchOrders של Hyperzod פעם אחת.
+     חזרה לדף / חיבור שחזר (QA 22.12) → שאלה אחת לשרת, refresh(): Pusher לא משדר שוב מה שהוחמץ. התשובה לא הגיעה → כמו חיבור לא חי.
+     דף פתוח בלי חיבור חי (QA 23.12) → אותה שאלה שוב כל 45 שנ' בערך; תשובה טובה נחשבת חי, אז המספר לא נעלם.
    פרטיות: לא קוראים order_status_history[].user; ב-stats אין uuid, טלפון, מייל או כתובת.
    בדיקה: MH_ORDERTRACK.stats(). מתגים לבדיקות: window.__MH_OT_CLOCK__=true (שעון דלוק), window.__MH_NOW__=<ms>,
-     window.__MH_OT_LIVE__=true|false. הבדיקה של המודל: capture/order-screen-27.10/cand/clock-check.mjs
+     window.__MH_OT_LIVE__=true|false. הבדיקה של המודל: capture/order-screen-27.10/cand8/clock-check.mjs
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_OT__) { return; }
   window.__MH_OT__ = true;
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
   var CLOCK_ON = true;             /* דחיפה 2 (29.10, דוד: "להדליק עכשיו" אחרי הזמנה חיה באייפון): שעון דלוק. false = מצב שלבים בלבד */
-  var TICK = 400, LIVE_GRACE = 60000, BEAT_FRESH = 120000, TILES_WAIT = 4000;
+  var TICK = 400, LIVE_GRACE = 60000, BEAT_FRESH = 120000, TILES_WAIT = 12000;
   var FAILS = 3;                   /* QA r4: כשלים רצופים של ציור המסך עד שמוציאים את הצמתים שלנו (~1.2 שנ'); כשל בודד משאיר את הציור האחרון */
   var NEVER_HIDE = 'iframe, canvas, .gm-style, .back-btn, h1';   /* QA r4: אח שמחזיק אחד מאלה לא מוסתר לעולם (מפה חיה, ההדר) */
   var AZ_ORIGIN = 'https://www.autozod.app', WA_NUMBER = '972555190064';   /* גיבוי בלבד; אותו מספר כמו NUMBER של MH WhatsApp — לשנות בשניהם */
@@ -8828,7 +8830,7 @@ log('פעיל');
   var P = { courier: 10, wait: 5, tA: 7.5, tB: 1.4, maxKm: 8, preLo: 6, preHi: 12, postLo: 6, postHi: 8, adoptLater: 5, adoptEarlier: 3,
     L1: 5, L2: 15, L3: 30, maxPrep: 120, grace: 2, cap: 0.94, soon: 2 };
   var stats = { version: VERSION, clock: false, css: false, has: false, ticks: 0, renders: 0, discs: 0, stripRenders: 0, mode: null, stage: null, level: 0,
-    mapMode: null, map: null, cover: null, seam: false, chat: false, cash: null, id18: null, fits: 0, redraws: 0, beats: 0, live: null, offsetS: 0, watched: 0, announces: 0, lines: 0, errors: 0, lastError: null };
+    mapMode: null, map: null, cover: null, seam: false, chat: false, cash: null, id18: null, fits: 0, redraws: 0, beats: 0, live: null, offsetS: 0, watched: 0, announces: 0, errors: 0, lastError: null };
 
   function ext(a, b) { var o = {}, k; for (k in a) { o[k] = a[k]; } for (k in b) { o[k] = b[k]; } return o; }
   function err(e) { stats.errors++; stats.lastError = String((e && e.message) || e).slice(0, 140); }
@@ -8838,7 +8840,7 @@ log('פעיל');
   var offset = 0, offAsk = 0, offDone = false;
   function tnow() { return typeof window.__MH_NOW__ === 'number' ? window.__MH_NOW__ : Date.now(); }
   function now() { return typeof window.__MH_NOW__ === 'number' ? window.__MH_NOW__ : Date.now() + offset; }
-  /* ביקורת 15: מכשיר שהשעון שלו זז מקצר/מאריך את המספר. Date של HEAD לאותו מקור (+Age אם הגיע מ-cache).
+  /* ביקורת 15: מכשיר שהשעון שלו זז מקצר/מאריך את המספר. Date של HEAD לאותו מקור; תשובה מ-cache (Age) לא נחשבת (QA 22.12).
      פעם אחת לטעינת דף, מהמסך או מהכפתור — אותו היסט בשניהם (QA r0) */
   function askOffset() {
     if (offAsk) { return; }
@@ -8847,10 +8849,10 @@ log('פעיל');
     var t0 = Date.now();
     fetch(location.origin + '/', { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
       var t1 = Date.now(), d = Date.parse(r.headers.get('date') || ''), age = Number(r.headers.get('age') || 0);
-      if (!isFinite(d)) { return; }
-      var off = d + 500 + (age > 0 && age < 86400 ? age * 1000 : 0) - (t0 + t1) / 2;
+      if (!isFinite(d) || age > 0) { return; }
+      var off = d + 500 - (t0 + t1) / 2;
       offset = Math.abs(off) > 60000 ? Math.round(off) : 0;
-      stats.offsetS = Math.round(offset / 1000);
+      stats.offsetS = Math.round(offset / 1000); if (offset) { PREV = {}; }
     }).catch(function () {}).then(function () { offDone = true; });
   }
   /* עד שההיסט ידוע (לכל היותר 2 שנ') — בלי מספרים, ובלי לזכור תצוגה שחושבה משעון המכשיר (המספר לא קופץ למעלה בפתיחה) */
@@ -8925,13 +8927,13 @@ log('פעיל');
     for (i = 0; i < ep.length; i++) { if (ep[i].s === 2) { A = ep[i].t; break; } }
     for (i = 0; i < ep.length; i++) { if (ep[i].s === 4 && (A == null || ep[i].t >= A)) { K = ep[i].t; break; } }
     for (i = 0; i < ep.length; i++) { if (ep[i].s === 5) { t5 = ep[i].t; } }
-    if (st === 6) { top = 6; } else { for (i = 0; i < ep.length; i++) { if (ep[i].s <= 5 && ep[i].s > top) { top = ep[i].s; } } }
+    if (st === 6) { top = 6; t5 = from ? h[from - 1].t : null; } else { for (i = 0; i < ep.length; i++) { if (ep[i].s <= (st < 5 ? 4 : 5) && ep[i].s > top) { top = ep[i].s; } } }
     for (i = ep.length - 1; i >= 0; i--) { if (ep[i].s === top) { since = ep[i].t; break; } }
     if (since == null && ep.length) { since = ep[0].t; }
     var slot = slotOf(o), base = { stage: STAGE[top] || 'payment', st: top, A: A, K: K, slot: slot, since: since, t5: t5 };
     if (top <= 1 || top >= 5) { return base; }
     var d = km(o.merchant && o.merchant.merchant_address_location, o.delivery_address && o.delivery_address.location_lat_lon);
-    if (String(o.order_type) !== 'delivery' || d == null || d > P.maxKm) { return ext(base, { kind: 'stage' }); }   /* קפית ("pickup"), custom_*, רחוק, בלי מיקום */
+    if (String(o.order_type) !== 'delivery' || d == null || d > P.maxKm) { return ext(base, slot && K == null && nw < slot.end ? { kind: 'slot', lo: slot.start, hi: slot.end, due: slot.end, level: 0 } : { kind: 'stage' }); }   /* קפית ("pickup"), custom_*, רחוק, בלי מיקום */
     var T = P.tA + P.tB * d, Tlo = Math.max(3, T - P.postLo), Pe = prepEntered(o), lo = null, hi = null;
     if (slot) { lo = slot.start; hi = slot.end; }
     else if (A != null && Pe != null) { var c = A + Math.round(Math.max(Pe, P.courier) + P.wait + T) * MIN; lo = c - P.preLo * MIN; hi = c + P.preHi * MIN; }
@@ -8961,13 +8963,14 @@ log('פעיל');
     }
     if (H == null) { return ext(base, { kind: 'stage', soon: true }); }   /* בלי זמן הכנה: הזמן מופיע באיסוף */
     var chAt = q && H === q.ph ? q.chAt : q ? nw : null, md = !q ? 0 : H === q.ph ? q.md : H > q.ph ? 1 : -1;   /* מתי ולאן ההבטחה המוצגת זזה בפעם האחרונה */
-    var lam, level;
+    var lam, level, due = H, open = false;
     if (K == null) { lam = (nw + Tlo * MIN - H) / MIN; level = lam <= P.grace ? 0 : lam <= P.L2 ? 2 : lam <= P.L3 ? 3 : 4; }   /* לפני איסוף: L2 רק כש-now+Tlo > hi+2′ */
     else {
       lam = (preLate ? Math.max(K + Tlo * MIN, nw) - H : nw - H) / MIN;
       level = lam < 0 ? 0 : (!preLate && lam <= P.L1) ? 1 : lam <= P.L2 ? 2 : lam <= P.L3 ? 3 : 4;
+      if (slot && !preLate && level > 1 && slot.end > H) { due = slot.end; lam = (nw - due) / MIN; open = lam < 0; level = lam <= P.L2 ? 2 : lam <= P.L3 ? 3 : 4; }   /* QA 22.12: הלקוח בחר חלון — איחור נספר מסופו */
     }
-    return ext(base, { kind: slot && K == null ? 'slot' : 'clock', lo: lo, hi: H, hi0: hi0, adopted: adopted, preLate: preLate, level: level, ring0: hi0 != null && !slot ? A : K, chAt: chAt, md: md });
+    return ext(base, { kind: slot && K == null ? 'slot' : 'clock', lo: lo, hi: H, hi0: hi0, adopted: adopted, preLate: preLate, level: level, due: due, open: open, ring0: hi0 != null && !slot ? A : K, chAt: chAt, md: md });
   }
   var LABEL = { payment: 'מאשרים את התשלום', received: 'ההזמנה התקבלה', preparing: 'מכינים את ההזמנה', ready: 'ההזמנה מוכנה ויוצאת אליך בקרוב', on_the_way: 'ההזמנה בדרך אליך', delivered: 'ההזמנה נמסרה', cancelled: 'ההזמנה בוטלה' };
   var STEP = { preparing: 0.25, ready: 0.5, on_the_way: 0.75 };
@@ -8994,10 +8997,10 @@ log('פעיל');
     var slotV = pr.slot && { mode: 'scheduled', label: 'ההזמנה מתוזמנת', ring: 0, centerBig: hm(pr.slot.start), centerSmall: dayWord(pr.slot.start, nw),
       line: schedLine(dayWord(pr.slot.start, nw), hm(pr.slot.start) + '-' + hm(pr.slot.end)), lo: pr.slot.start, hi: pr.slot.end };
     if (pr.st <= 1) {   /* ממתינה לתשלום / לאישור: בלי מספר; מתוזמנת — הספים מ-slot.start − 45′ (ביקורת 9) */
-      var w = pr.since == null ? 0 : (nw - Math.max(pr.since, pr.slot ? pr.slot.start - 45 * MIN : -Infinity)) / MIN, pay = pr.st === 0;
+      var w = pr.since == null ? 0 : (nw - Math.max(pr.since, pr.slot && pr.st === 1 ? pr.slot.start - 45 * MIN : -Infinity)) / MIN, pay = pr.st === 0, on = opts.live !== false;
       /* מתוזמנת שהחלון שלה נגמר ועדיין לא אושרה — לא שעה שעברה: ההמתנה הרגילה (חנות/קבלה + "האישור לוקח…" + CTA), QA r2 */
-      var slow = pay ? w >= 15 : w >= 10, b0 = slotV && nw < pr.slot.end ? slotV : { mode: 'pending', tone: 'wait' };
-      return ext(ext(v, b0), { slow: slow, line: slow ? (pay ? 'התשלום עוד לא אושר' : 'האישור לוקח קצת יותר מהרגיל — נעדכן כאן') : b0.line || null, help: pay ? w >= 15 : w >= 20 });
+      var slow = on && (pay ? w >= 15 : w >= 10), b0 = slotV && !pay && nw < pr.slot.end ? slotV : { mode: 'pending', tone: 'wait' };
+      return ext(ext(v, b0), { slow: slow, line: slow ? (pay ? 'התשלום עוד לא אושר' : 'האישור לוקח קצת יותר מהרגיל — נעדכן כאן') : b0.line || null, help: on && (pay ? w >= 15 : w >= 20) });
     }
     if (pr.kind === 'stage') { return ext(v, { mode: 'stage', ring: STEP[pr.stage], line: pr.soon ? 'זמן ההגעה יופיע כאן בהמשך' : null }); }
     var level = Math.max(pr.level, (prev && prev.level) || 0), H = pr.hi;   /* רמה לא יורדת (prev אחד לכל הזמנה) */
@@ -9017,18 +9020,22 @@ log('פעיל');
     var late = ext(v, { mode: 'late', level: level, ring: P.cap });   /* הטבעת בתקרה עד המסירה */
     if (level === 1) { return ext(late, { tone: 'soft', centerText: 'מגיעה בדקות הקרובות', line: 'מגיעה בדקות הקרובות', hi: H }); }
     if (level === 4) { return ext(late, { label: 'אנחנו בודקים מה קורה עם ההזמנה', tone: 'check', help: true }); }
-    var R = H + (level === 2 ? P.L2 : P.L3) * MIN;   /* כל הבטחה חדשה = הרגע שבו הרמה הבאה מתחילה */
+    var calm = pr.open || !pr.level, R = Math.max(prev && (calm || pr.hi >= prev.ph) && prev.hi || 0, pr.due + (calm ? 0 : pr.level > 2 ? P.L3 : P.L2) * MIN);   /* השעה לא חוזרת אחורה, אלא אם ההבטחה עצמה התקרבה */   /* כל הבטחה חדשה = הרגע שבו הרמה הבאה מתחילה */
     if (level === 2) { return ext(late, { tone: 'updated', centerBig: hm(R), centerSmall: 'עד', line: 'זמן הגעה מעודכן · עד ' + hm(R), hi: R }); }
     return ext(late, { label: 'סליחה על העיכוב', tone: 'sorry', centerBig: hm(R), centerSmall: 'עד', line: pr.stage === 'on_the_way' ? 'ההזמנה בדרך אליך' : 'אנחנו על זה ומעדכנים כאן', help: true, hi: R });
   }
   /* תצוגה אחת לכל הזמנה בכל tick — המסך והכפתור קוראים ממנה (prev משותף, ביקורת 12) */
   var PREV = {};
   function viewFor(o, nw, isLive) {
-    var id = String(o.order_id), on = clockOn(), ok = !on || !offPending(), v = clockView(o, nw, { prev: PREV[id], live: isLive });
-    if (v.mode !== 'stale' && ok) { PREV[id] = v; }   /* QA r0: תצוגה "לא חי" (רמה 0) לא מוחקת את הרמה/השעה שהוחזקו */
+    var id = String(o.order_id), on = clockOn(), ok = !on || !offPending(), p = PREV[id], h = o.order_status_history || [];
+    /* QA 23.12: הגיע אירוע חדש, והאיחור נקבע רק אחרי השעה שלו = הדף פשוט לא ידע (טלפון נעול) → מתחילים כמו דף חדש, בלי התנצלות שנשארת */
+    if (p && p.n !== h.length && p.at > 30000 + Math.max.apply(null, h.map(function (e) { return parseUTC(e && e.timestamp) || 0; }).concat(0))) { p = null; }
+    var v = clockView(o, nw, { prev: p, live: isLive });
+    if (v.mode === 'stale' && p && (p.mode === 'countdown' || p.level === 2)) { v.hold = true; }   /* QA 23.12 D3-1: מחכים לתשובה — שורת הזמן ריקה אבל במקומה, בלי קפיצה */
+    if (v.mode !== 'stale' && ok) { v.n = h.length; v.at = p && p.level === v.level && p.ph === v.ph ? p.at : nw; PREV[id] = v; }   /* QA r0: תצוגה "לא חי" (רמה 0) לא מוחקת את הרמה/השעה שהוחזקו */
     if ((!on || !ok) && (v.mode === 'countdown' || v.mode === 'late' || v.mode === 'stale' || v.mode === 'stage')) {
       /* שעון כבוי (דחיפה 1) / ההיסט עוד לא ידוע: מצב שלבים בלבד */
-      v = ext(v, { mode: 'stage', level: 0, label: LABEL[v.stage], ring: STEP[v.stage] || 0, centerBig: null, centerSmall: null, centerText: null, line: null, help: false, tone: 'neutral' });
+      v = ext(v, { mode: 'stage', level: 0, label: LABEL[v.stage], ring: STEP[v.stage] || 0, centerBig: null, centerSmall: null, centerText: null, line: null, help: false, tone: 'neutral', hold: !ok && (v.mode === 'countdown' || v.level === 2) });
     } else if (!on && v.mode === 'delivered') {
       v = ext(v, { noTime: true });   /* דחיפה 1: בלי שעת מסירה (פענוח שעות ההיסטוריה נבדק בהזמנת הבדיקה). החלון המתוזמן נשאר — הלקוח בחר אותו (QA r0) */
     }
@@ -9036,14 +9043,42 @@ log('פעיל');
   }
 
   /* ---------- חיבור (Echo) ---------- */
-  var lastLive = 0, openedAt = 0;
+  var lastLive = 0, openedAt = 0, askNo = 0, seenVo = null;
   function echoUp() { try { return window.Echo.connector.pusher.connection.state === 'connected'; } catch (e) { return false; } }
   function isLive() {
     if (window.__MH_OT_LIVE__ === true) { return true; }
-    if (window.__MH_OT_LIVE__ === false) { return false; }
+    if (window.__MH_OT_LIVE__ === false || failed || wait) { return false; }
     var t = tnow();
     if (echoUp()) { lastLive = t; }
     return t - Math.max(lastLive, openedAt) < LIVE_GRACE;
+  }
+  /* QA 22.12: פער (הדף היה מוסתר, החיבור נפל) — Pusher לא משדר שוב את מה שהוחמץ, ו"מחובר" לבד לא אומר שההזמנה עדכנית. שואלים את
+     השרת פעם אחת, בקריאות של Hyperzod עצמה (קריאה בלבד, בלי ה-loader שלה). לכל היותר פעם ב-10 שנ', אחרי כשל פעם ב-30 (ה-API מגביל קצב, 429) */
+  var down = false, failed = false, wait = false, askedAt = 0, sock = null;
+  function watchSocket() { try { var c = window.Echo.connector.pusher.connection; if (c !== sock) { sock = c; c.bind('connected', function () { if (lastLive) { down = true; if (failed) { askedAt = 0; } } }); } } catch (e) {} }   /* גם ניתוק קצר מ-tick */
+  function refresh(st, back) {
+    if (Date.now() - askedAt < (failed ? 30000 : 10000)) { down = true; return; }
+    var was = failed, gap = wait || tnow() - Math.max(lastLive, back ? 0 : openedAt) > LIVE_GRACE, n = ++askNo;   /* עד שהתשובה מגיעה נשארים במצב הקודם — המספר לא מהבהב בכל ניסיון */
+    askedAt = Date.now(); down = failed = wait = false;
+    function done(good) { if (n === askNo) { wait = false; failed = !good; if (good) { lastLive = tnow(); } } }   /* רק השאלה האחרונה קובעת; תשובה טובה = חי */
+    findComps('order-details').slice(0, 1).forEach(function (i) {
+      var p = i.proxy, v = st.getters.getViewOrder;
+      if ((back && p.handleVisibilityChange) || !v || String(v.order_id) !== String(p.orderId) || Number(v.order_status) >= 5) { return; }   /* באפליקציה Hyperzod שואלת בעצמה בחזרה */
+      failed = was;
+      p.apiRequest('Order', 'getOrder', { order_id: p.orderId }).then(function (r) {   /* לא נדחית אף פעם: כשל חוזר בלי data.success */
+        var o = r && r.data && r.data.success && r.data.data;
+        done(o);
+        if (o && n === askNo && st.getters.getViewOrder === v) { st.commit('setViewOrder', o); }   /* הוחלפה בינתיים באירוע חי = חדשה מהתשובה שלנו */
+      });
+      wait = gap;   /* אחרי השליחה: קריאה שזרקה לא משאירה בלי מספר */
+    });
+    findComps('ongoing-orders').forEach(function (i) {
+      var b = st.getters.getOnGoingOrders;
+      if (!b || !b.length) { return; }   /* אין כפתור — אין מה לרענן */
+      failed = was;
+      i.proxy.getOngoingOrders().then(function () { done(st.getters.getOnGoingOrders !== b); });   /* Hyperzod מחליפה את הרשימה רק בהצלחה */
+      wait = gap;
+    });
   }
   /* ביקורת 17: נפתח מהתראה → ייתכן שאין ערוץ להזמנה. הפעולה של Hyperzod עצמה, פעם אחת להזמנה, רק כשהערוץ חסר */
   var watched = {};
@@ -9071,7 +9106,7 @@ log('פעיל');
   });
   /* חזרה לאפליקציה (QA r0): ברקע ה-tick וה-iframe מושהים — שני חלונות החסד מתחילים מחדש. אחרת המפה של AutoZod מתקפלת
      בכל חזרה ונפתחת בהודעה הבאה (שתי קפיצות), והשעון "לא חי" לרגע. "אף פעם לא שלח" נשאר בלי כיסוי (beat.win) */
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { var t = tnow(); openedAt = t; if (beat.last) { beat.last = Math.max(beat.last, t); } } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { var t = tnow(); openedAt = t; if (beat.last) { beat.last = Math.max(beat.last, t); } var s = relevant() && store(); if (s) { try { refresh(s, true); } catch (e) { err(e); } } } });
 
   /* ---------- HTML (בדיוק markup.html) ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -9181,7 +9216,7 @@ log('פעיל');
     if (!d.cta) { h += helpHTML(d, wa); }
     return h;
   }
-  /* השורות שאין במסך של Hyperzod — גם בתוך השעון שלנו וגם לבד (v1.5.0) */
+  /* השורות שאין במסך של Hyperzod */
   function notesHTML(d) {
     var h = '';
     if (d.id18) {   /* תעודת זהות (דוד 23.11) — מוצרי 18+; לפני המזומן: בלי תעודה אין מסירה בכלל. תג 18+ ניטרלי — האדום נשאר לשלב ולסכום */
@@ -9237,7 +9272,7 @@ log('פעיל');
     var st = v.stage, d = { stage: STAGE_NO[st] == null ? null : STAGE_NO[st], level: 0, status: v.label, line: null, sub: null, aria: null, badge: null,
       face: {}, ring: { k: 'fill', f: 0 }, cta: false, stuck: false, help: null, sched: false, courier: null, drop: null };
     var H = v.hi;
-    if (v.mode === 'cancelled') { d.ring = { k: 'grey' }; d.face = { glyph: 'x', grey: 1 }; d.help = 'יש שאלה?'; }
+    if (v.mode === 'cancelled') { d.ring = { k: 'grey' }; d.face = { glyph: 'x', grey: 1 }; d.help = 'יש שאלה?'; if (v.t5 != null) { d.line = dayWord(v.t5, nw).replace(/^יום/, 'ביום') + ' · ' + one(hm(v.t5)); } }
     else if (v.mode === 'delivered') {
       d.ring = { k: 'done' }; d.face = { glyph: 'check' }; d.help = 'יש בעיה בהזמנה?';
       if (v.noTime) { d.aria = 'ההזמנה נמסרה'; }
@@ -9249,11 +9284,11 @@ log('פעיל');
       if (pay) { d.status = v.slow ? 'התשלום עוד לא אושר' : 'מאשרים את התשלום'; }
       else { d.sub = v.slow ? 'האישור לוקח קצת יותר מהרגיל — נעדכן כאן' : 'שלחנו אותה לעסק'; }
     } else if (v.mode === 'scheduled') {
-      var w = dayWord(v.slot.start, nw), end = hm(v.slot.end);
+      var past = ilDay(v.slot.start).n < ilDay(nw).n, w = dayWord(past ? v.slot.end : v.slot.start, nw), end = hm(v.slot.end);
       d.sched = true; d.stage = v.st <= 2 ? 1 : d.stage; d.ring = { k: 'track' }; d.status = 'ההזמנה מתוזמנת';
       d.face = { pre: w + ' עד', time: end, sched: 1 };
-      d.line = schedLine(w, range(hm(v.slot.start), end));
-      d.sub = v.slow ? (v.st === 0 ? 'התשלום עוד לא אושר' : 'האישור לוקח קצת יותר מהרגיל — נעדכן כאן') : 'נעדכן כאן כשההזמנה תצא לדרך';
+      d.line = past ? 'משלוח מתוזמן · ' + range(hm(v.slot.start), end) : schedLine(w, range(hm(v.slot.start), end));
+      d.sub = v.slow ? 'האישור לוקח קצת יותר מהרגיל — נעדכן כאן' : 'נעדכן כאן כשההזמנה תצא לדרך';
       d.aria = 'משלוח מתוזמן ' + w + ', עד ' + end; d.cta = d.stuck = !!v.help;
     } else if (v.mode === 'countdown') {
       var lineH = v.tone === 'updated' ? 'זמן הגעה מעודכן · עד ' + one(hm(H)) : nw < v.lo ? 'הגעה משוערת ' + range(hm(v.lo), hm(H)) : 'הגעה עד ' + one(hm(H));
@@ -9274,7 +9309,7 @@ log('פעיל');
       else if (v.level === 3) { d.ring = { k: 'soft', f: P.cap }; d.badge = GLYPH[st]; d.face = { pre: 'עד', time: v.centerBig, small: 1 }; d.status = v.label; d.sub = v.line; d.cta = true; d.aria = 'עד ' + v.centerBig; }
       else { d.ring = { k: 'softpending' }; d.face = { glyph: 'search' }; d.status = v.label; d.cta = true; }
     } else {   /* stage / stale: סמל השלב במרכז, טבעת קפואה, בלי זמן */
-      d.ring = { k: 'fill', f: v.ring == null ? (STEP[st] || 0) : v.ring, still: 1 }; d.face = { glyph: GLYPH[st] || 'pot' };
+      d.ring = { k: 'fill', f: v.ring == null ? (STEP[st] || 0) : v.ring, still: 1 }; d.face = { glyph: GLYPH[st] || 'pot' }; if (v.hold) { d.line = '&nbsp;'; }   /* QA 22.12 D3: המקום של שורת הזמן נשמר עד ששעון השרת ידוע */
     }
     if (d.ring.f != null) { d.ring.f = Math.round(d.ring.f * 100) / 100; }   /* ציור מחדש בערך פעם ב-24 שנ', לא בכל tick */
     if (liveCourier && st === 'on_the_way') { d.badge = null; }   /* מפת AutoZod מראה שליח אמיתי — שליח אחד במסך */
@@ -9282,7 +9317,7 @@ log('פעיל');
     /* שם פרטי בלבד, בלי טלפון. בדרך — תמיד; לפני האיסוף — רק כשיש צ'אט עם השליח (Hyperzod מציעה אותו מרגע ששובץ, QA r1) */
     if (ag && ag.name && (st === 'on_the_way' || (chat && d.stage >= 1 && d.stage <= 3))) { d.courier = String(ag.name).trim().split(/\s+/)[0]; d.chat = chat || null; }
     var da = o.delivery_address;
-    if (d.stage != null && d.stage < 5 && da && da.address) { d.drop = { addr: da.address, note: da.landmark || '' }; }
+    if (d.stage != null && d.stage < 5 && da && da.address) { d.drop = { addr: [da.address, da.building].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join('\u00a0·\u00a0'), note: String(da.landmark || '').trim() }; }
     if (d.stage >= 1 && d.stage <= 4) { d.cash = cashDue(o); d.id18 = ageDue(o); d.self = window.MH_SELFDEL ? window.MH_SELFDEL.text(o.merchant_id) : null; }   /* 0 = תשלום אונליין בהמתנה; נמסרה / בוטלה — כבר לא */
     d.merchant = (o.merchant && o.merchant.name) || '';
     d.wa = waHref(o.order_id);
@@ -9367,13 +9402,17 @@ log('פעיל');
       S.orig = { styles: m.get('styles') || null, disableDefaultUI: !!m.get('disableDefaultUI'), clickableIcons: m.get('clickableIcons') !== false, keyboardShortcuts: m.get('keyboardShortcuts') !== false, gestureHandling: m.get('gestureHandling') || 'auto' };
       m.setOptions({ styles: STYLES, disableDefaultUI: true, clickableIcons: false, keyboardShortcuts: false, gestureHandling: 'none' });
       var FIT = gm.Map.prototype.fitBounds;
-      /* הציור של Hyperzod נגמר ב-map.fitBounds(bounds) → עטיפה על המופע הזה בלבד (לא על ה-prototype) = "Hyperzod ציירה עכשיו" */
+      /* הציור של Hyperzod קורא ל-map.fitBounds(bounds) → עטיפה על המופע הזה בלבד (לא על ה-prototype) = "Hyperzod מציירת עכשיו".
+         v1.6.0: מהבילד kk7MM4jG הסמנים והקווים שלה נוספים אחרי fitBounds, באותה ריצה → מסתירים כשהיא נגמרת, לפני הציור למסך */
       m.fitBounds = function (bb, p) {
-        try { hideTheirs(S); stats.redraws++; } catch (e) {}
+        Promise.resolve().then(function () { try { if (m.__mhOtS === S) { hideTheirs(S); stats.redraws++; } } catch (e) {} });
         var pd = null; try { pd = pad(S); } catch (e) {}
         return FIT.call(this, bb, pd || p);
       };
       S.idle = gm.event.addListener(m, 'idle', function () { try { hideTheirs(S); } catch (e) {} });   /* רשת ביטחון אם בילד עתידי לא יסיים ב-fitBounds */
+      /* ההמתנה השקופה (CSS B3) נגמרת כשהאריחים בצבעים שלנו בפנים — סוף mapTick; לכל היותר 2.5 שנ' */
+      S.hold = Date.now() + 2500;
+      S.tl = gm.event.addListenerOnce(m, 'tilesloaded', function () { S.loaded = true; tick(); });
       m.__mhOtS = S;
     }
     S.c = c; S.el = mapEl; S.box = box;
@@ -9388,7 +9427,7 @@ log('פעיל');
     if (off) { el.__mhOtOff = true; }
     if (!S) { return; }
     delete el.__mhOtS; delete S.m.__mhOtS; delete S.m.fitBounds;
-    try { S.idle.remove(); } catch (e) {}
+    try { S.idle.remove(); S.tl.remove(); } catch (e) {}
     try { if (S.pins) { S.pins[0].setMap(null); S.pins[1].setMap(null); } } catch (e) {}
     try { S.m.setOptions(S.orig); } catch (e) {}
     try {
@@ -9397,17 +9436,26 @@ log('פעיל');
       for (i = 0; i < k.length; i++) { x = raw(k[i]); if (x && typeof x.setVisible === 'function') { x.setVisible(true); } else if (x && typeof x.setMap === 'function') { x.setMap(S.m); } }
     } catch (e) {}
   }
+  /* v1.6.0: Hyperzod מוסרת את המפה (mapInstance) רק ב-tilesloaded הראשון — אחרי שכל המפה הצבעונית ירדה (2.5–3.7 שנ', 22.12).
+     אותה מפה נמצאת מיד כשנוצרה בהבטחה ש-Hyperzod עצמה מחכה לה (UnifiedMap → GMapMap.$mapPromise). בילד בלי זה — כמו קודם, mapInstance */
+  function early(p) {
+    var u = p.$refs && p.$refs.mapRef, g = u && u.$refs && u.$refs.gmapRef, q = g && g.$mapPromise;
+    if (!q || typeof q.then !== 'function') { return null; }
+    if (!q.__mhOt) { q.__mhOt = 1; q.then(function (m) { q.__mhOtM = raw(m); tick(); }, function () {}); }
+    return q.__mhOtM || null;
+  }
   function mapTick(box, mapEl, o) {   /* מחזיר 'on' | 'off' | 'nopts' (מחוברת, אין שתי נקודות) | null (עוד לא) */
     var S = mapEl.__mhOtS, gm = window.google && window.google.maps;
+    if (S && !mapEl.contains(S.m.getDiv())) { detach(mapEl); S = null; }   /* Hyperzod החליפה מפה (כשל מפתח של Google → Mapbox) */
     if (!S) {
-      /* ההליכה על העץ לא חינם: לכל היותר פעם בשנייה לכל מפה, ו"off" נשאר לאותה מפה */
+      /* ההליכה על העץ לא חינם: אחרי 5 השניות הראשונות — לכל היותר פעם בשנייה לכל מפה. "off" נשאר לאותה מפה */
       if (mapEl.__mhOtOff) { return 'off'; }
-      if (Date.now() - (mapEl.__mhOtWalk || 0) < 1000) { return null; }
+      if (Date.now() - (mapEl.__mhOtWalk || 0) < (mapEl.__mhOtSeen && Date.now() - mapEl.__mhOtSeen.t > 5000 ? 1000 : 0)) { return null; }
       mapEl.__mhOtWalk = Date.now();
       /* המופע שהמפה שלו בתוך האלמנט הזה (getDiv של Google / getContainer של Mapbox) */
       var cs = findComps('order-tracker-map'), c = null, m = null, i, x, dv;
       for (i = 0; i < cs.length && !m; i++) {
-        x = cs[i].proxy && raw(cs[i].proxy.mapInstance);
+        x = cs[i].proxy && (raw(cs[i].proxy.mapInstance) || early(cs[i].proxy));
         dv = x && (typeof x.getDiv === 'function' ? x.getDiv() : typeof x.getContainer === 'function' ? x.getContainer() : null);
         if (dv && mapEl.contains(dv)) { c = cs[i]; m = x; }
       }
@@ -9431,17 +9479,20 @@ log('פעיל');
     /* הקופסה גדלה ב-CSS (350 → 537) וגוגל מגלה את זה באיחור — fit שני אחרי 800ms */
     if (pk !== S.padKey) { S.padKey = pk; S.refitAt = Date.now() + 800; S.m.fitBounds(S.bounds); stats.fits++; }
     else if (S.refitAt && Date.now() >= S.refitAt) { S.refitAt = 0; S.m.fitBounds(S.bounds); stats.fits++; }
+    if (S.hold && Date.now() < S.hold && !(S.loaded && !S.refitAt)) { return null; }   /* פעם אחת לכל מפה; אחרי שנחשפה לא מוסתרת שוב */
+    S.hold = 0;
     return 'on';
   }
   function tilesOk(mapEl) {
     var imgs = mapEl.getElementsByTagName('img'), i;
-    for (i = 0; i < imgs.length; i++) { if (/maps\/vt/.test(imgs[i].src) && imgs[i].complete && imgs[i].naturalWidth > 0) { return true; } }
+    for (i = 0; i < imgs.length; i++) { if (!/^data:/.test(imgs[i].src) && imgs[i].complete && imgs[i].naturalWidth > 0) { return true; } }
     return !!mapEl.querySelector('canvas.mapboxgl-canvas');
   }
-  /* אריחים לא נטענו: 4 שנ' מאז ש-Google יצרה את המפה (.gm-style — טעינה קרה של ה-API לא נספרת) בלי אף אריח raster;
+  /* אריחים לא נטענו: 12 שנ' מאז ש-Google יצרה את המפה (.gm-style — טעינה קרה של ה-API לא נספרת) בלי אף אריח raster;
      בלי .gm-style בכלל — 12 שנ'. מפה וקטורית (WebGL, בלי <img>) — אף פעם לא */
   function tilesFailed(mapEl) {
-    var t = Date.now(), f = mapEl.__mhOtSeen || (mapEl.__mhOtSeen = { t: t, g: 0 }), S = mapEl.__mhOtS;
+    var t = Date.now(), f = mapEl.__mhOtSeen || (mapEl.__mhOtSeen = { t: t, g: 0 }), S = mapEl.__mhOtS, gap = t - (f.l || t);
+    f.l = t; if (gap > 2000) { f.t += gap; if (f.g) { f.g += gap; } }   /* QA 23.12: זמן שהדף היה מוסתר לא נספר */
     if (tilesOk(mapEl)) { return false; }
     if (mapEl.querySelector('.gm-style')) {
       if (!f.g) { f.g = t; }
@@ -9459,6 +9510,11 @@ log('פעיל');
     for (i = 0; i < cc.length; i++) { r = cc[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) { attrL = Math.min(attrL, r.left - b.left); } }
     var logo = box.querySelector('a[href*="maps.google.com/maps"]');
     if (logo) { r = logo.getBoundingClientRect(); if (r.width > 0) { logoR = r.right - b.left; } }
+    /* QA 22.12 D1: שורת הייחוס של Google נכנסת רק אחרי האריחים, והמדידה הראשונה אחריה שגויה ~0.4 שנ'. עד 1.5 שנ' אחרי שהמפה נחשפה
+       מחליטים לפי הרוחב (נמדד: קופסה 774 לא עוברת, 858 עוברת) — אחרת השעון ירד 40px באמצע הצפייה */
+    if (box.getAttribute('data-mh-map') !== 'on') { box.__mhSeamT = 0; return b.width >= 850; }
+    if (!box.__mhSeamT) { box.__mhSeamT = Date.now(); }
+    if (Date.now() - box.__mhSeamT < 1500) { return b.width >= 850; }
     return isFinite(attrL) && isFinite(logoR) && mid + dd + 8 <= attrL && mid - dd - 8 >= logoR;
   }
 
@@ -9468,47 +9524,36 @@ log('פעיל');
   function removeOurs(scope, off) {
     /* QA r4: גם המפה, וגם התכונות של הקופסה (בלעדיהן אין "המתנה" שקופה של 6 שנ' ואין כיסוי על המפה של Hyperzod) */
     [].forEach.call(scope.querySelectorAll('#order-track-map'), function (el) { detach(el, off); });
-    [].forEach.call(scope.querySelectorAll('[data-mh-mapbox]'), function (b) { ['data-mh-mapbox', 'data-mh-map', 'data-mh-mapmode', 'data-mh-cover'].forEach(function (k) { b.removeAttribute(k); }); });
-    [].forEach.call(scope.querySelectorAll('.mh-ot-hero, .mh-ot-mline, .mh-ot-h1, .mh-ot-lines'), function (e) { if (e.parentNode) { e.parentNode.removeChild(e); } });
-    [].forEach.call(scope.querySelectorAll('[data-mh-ot-hide]'), function (e) { e.removeAttribute('data-mh-ot-hide'); });
+    [].forEach.call(scope.querySelectorAll('[data-mh-mapbox]'), function (b) { ['data-mh-mapbox', 'data-mh-map', 'data-mh-late', 'data-mh-mapmode', 'data-mh-cover'].forEach(function (k) { b.removeAttribute(k); }); });
+    [].forEach.call(scope.querySelectorAll('.mh-ot-hero, .mh-ot-mline, .mh-ot-h1'), function (e) { if (e.parentNode) { e.parentNode.removeChild(e); } });
+    [].forEach.call(scope.querySelectorAll('[data-mh-ot-hide], [data-mh-ot-ext]'), function (e) { e.removeAttribute('data-mh-ot-hide'); e.removeAttribute('data-mh-ot-ext'); });
     var h1 = scope.querySelector('.scheme-order-tracking-header h1');
     if (h1 && h1.getAttribute('aria-hidden') === 'true') { h1.removeAttribute('aria-hidden'); }
   }
   /* כפתור הצ'אט של Hyperzod עם השליח (בכרטיס השליח שלה, שמוסתר): button.scheme-order-action שלא בכרטיס החשבון (שם — הצ'אט עם העסק).
      Hyperzod מציירת אותו רק כשהצ'אט פתוח לזוג לקוח-שליח (chat_urls + chat-visibility) */
-  function courierChat(text, bill) {
-    return [].filter.call(text.querySelectorAll('button.scheme-order-action'), function (b) { return !bill.contains(b) && !b.closest('.mh-ot-hero'); })[0] || null;
+  function agentName(o) { var a = o && o.delivery_provider && o.delivery_provider.agent; return a && a.name ? String(a.name).trim() : ''; }
+  /* QA 23.12: כרטיס השליח = הכרטיס שהשם של השליח כתוב בו. כפתור אחר (בילד עתידי) נשאר גלוי, ולעולם לא נלחץ במקום הצ'אט */
+  function courierRow(e, nm) { return nm.length > 1 ? e.textContent.indexOf(nm) >= 0 : !!nm && !!e.querySelector('button.scheme-order-action, a[href^="tel:"]'); }
+  function courierChat(text, bill, nm) {
+    return [].filter.call(text.querySelectorAll('button.scheme-order-action'), function (b) {
+      if (bill.contains(b) || b.closest('.mh-ot-hero')) { return false; }
+      while (b.parentElement !== text && !b.parentElement.contains(bill)) { b = b.parentElement; }
+      return courierRow(b, nm);
+    })[0] || null;
   }
   function screenCards() {   /* המופע הפנימי בלבד (ביקורת 11: שני מופעים זה בתוך זה) */
     return [].filter.call(document.querySelectorAll('.scheme-order-details:not(.scheme-order-details-loader)'), function (c) { return !c.querySelector('.scheme-order-details'); });
   }
   var annKey = {};
-  /* v1.5.0 (22.12, בילד kk7MM4jG): בזמן הזמנה פעילה Hyperzod מציירת מסך חדש — הדר קבוע עם פס התקדמות, מפה עם מסלול, כרטיס שליח
-     וכרטיס כתובות. השעון שלנו לא נכנס בו (עד ההחלטה של דוד: להשאיר את שלהם או להחזיר את שלנו). מה שאין אצלם — תעודת זהות, מזומן,
-     משלוח של העסק ועזרה בוואטסאפ — באותן שורות כמו בשעון, לפני כרטיס הכתובות (אין כרטיס כזה → לפני כרטיס החשבון).
-     אותו תנאי כמו בשעון: אותה הזמנה (#id בכרטיס החשבון), אחרת לא מציירים */
-  function renderLines(card, text, st, o, bill) {
-    if (!o || o.order_status == null || !o.order_id || !bill || !text.contains(bill) || !new RegExp('#\\s*' + o.order_id + '(?!\\d)').test(bill.textContent)) { removeOurs(card); return; }
-    [].forEach.call(card.querySelectorAll('.mh-ot-hero, .mh-ot-mline, .mh-ot-h1'), function (e) { e.parentNode.removeChild(e); });
-    ensureWatched(st, o);
-    var nw = now(), v = viewFor(o, nw, isLive()), d = model(o, v, nw, false, null), html = notesHTML(d) + helpHTML(d, esc(d.wa));
-    var addr = text.querySelector('.track-delivery'), spot = addr && addr.parentElement !== text ? addr.parentElement : bill;
-    var sec = card.querySelector('.mh-ot-lines');
-    if (!sec) { sec = document.createElement('section'); sec.className = 'mh-ot-lines'; sec.setAttribute('aria-label', 'חשוב לדעת על ההזמנה'); }
-    if (spot.previousElementSibling !== sec) { spot.parentNode.insertBefore(sec, spot); }
-    if (sec.__mhOt !== html) { sec.innerHTML = html; sec.__mhOt = html; stats.renders++; stats.lines++; }
-    stats.mode = 'lines:' + v.mode; stats.stage = v.stage; stats.cash = d.cash ? d.cash.amt || '?' : null; stats.id18 = d.id18 || null;
-  }
   function renderScreen(card, st) {
     var o = st.getters.getViewOrder, text = card.querySelector(':scope > .v-card-text');
     var table = text && text.querySelector('.c-table'), bill = table && table.closest('.tw-rounded-\\[14px\\], .tw-rounded-\\[16px\\]');
-    var head = text && text.querySelector('.scheme-order-tracking-header');
-    /* v1.5.0: המסך החדש של Hyperzod (ההדר קבוע, ילד ישיר של הכרטיס ולא בתוך .v-card-text) — רק השורות */
-    if (!head && text && card.querySelector(':scope > .scheme-order-tracking-header')) { renderLines(card, text, st, o, bill); return; }
+    /* v1.6.0: שני מבנים של Hyperzod — הזמנה פעילה (מ-kk7MM4jG): ההדר ילד ישיר של הכרטיס; נמסרה: ההדר בתוך .v-card-text */
+    var head = text && card.querySelector(':scope > .scheme-order-tracking-header, :scope > .v-card-text .scheme-order-tracking-header');
     /* הכרטיס של Hyperzod חייב להראות את אותה הזמנה (#id בשורת העסק) — אחרת לא מציירים. וגם בלי ההדר (QA r4: בילד עם מחלקה בשם אחר
        — ההדר עם חץ החזרה הוסתר כ"לא מזוהה") */
     if (!o || o.order_status == null || !o.order_id || !bill || !head || !text.contains(bill) || !new RegExp('#\\s*' + o.order_id + '(?!\\d)').test(bill.textContent)) { removeOurs(card); return; }
-    [].forEach.call(card.querySelectorAll('.mh-ot-lines'), function (e) { e.parentNode.removeChild(e); });   /* חזרה למסך הישן באותו מופע */
     ensureWatched(st, o);
     var nw = now(), lv = isLive(), v = viewFor(o, nw, lv);
     var mapEl = text.querySelector('#order-track-map, #orderTracking'), box = v.mode !== 'cancelled' && v.mode !== 'delivered' && mapEl ? mapEl.parentElement : null;
@@ -9517,22 +9562,25 @@ log('פעיל');
     var liveCourier = azSeen && t - beat.last < BEAT_FRESH;
     if (azSeen && t - beat.last >= BEAT_FRESH) { cover = 'az-stale'; }   /* רק אם היו הודעות ונעצרו */
     if (mapMode === 'google') {
-      try { mapState = mapTick(box, mapEl, o); } catch (e) { err(e); mapState = 'off'; }
+      try { mapState = mapTick(box, mapEl, o); } catch (e) { err(e); mapState = 'off'; if (!mapEl.__mhOtS && (mapEl.__mhOtErr = (mapEl.__mhOtErr || 0) + 1) >= FAILS) { mapEl.__mhOtOff = true; } }
       if (mapState === 'nopts') { mapState = 'on'; cover = 'nopts'; }
       else if (tilesFailed(mapEl)) { cover = 'tiles'; }
     }
     var desk = !head.classList.contains('native-top-notch-padding');
-    var cb = courierChat(text, bill), badge = cb && cb.querySelector(':scope > span'), chat = cb ? { n: badge ? badge.textContent.replace(/\s+/g, '') : '' } : null;
-    var g = geo(desk, !desk && window.innerHeight < 700), d = model(o, v, nw, liveCourier, chat);
+    var agName = agentName(o), cb = courierChat(text, bill, agName), badge = cb && cb.querySelector(':scope > span'), chat = cb ? { n: badge ? badge.textContent.replace(/\s+/g, '') : '' } : null;
+    if (card.__mhOtW !== window.innerWidth) { card.__mhOtW = window.innerWidth; card.__mhOtSmall = window.innerHeight < 700; }   /* QA 22.12: סרגל הדפדפן שמתקפל לא מחליף גודל באמצע */
+    var g = geo(desk, !desk && card.__mhOtSmall), d = model(o, v, nw, liveCourier, chat);
     var hero = card.querySelector('.mh-ot-hero'), disc = discHTML(d, g), rest = heroInner(d, g, '\u0001'), fresh = !hero;
     if (!hero) {
       var tmp = document.createElement('div');
       tmp.innerHTML = '<section class="mh-ot-hero" data-mode="" data-stage="" data-level="" style="--bs:' + g.badge + 'px" aria-label="מצב ההזמנה"><div class="mh-ot-sr" role="status" aria-live="polite"></div></section>';
       hero = tmp.firstChild;
     }
-    /* מקום: מיד אחרי קופסת המפה (אותו הורה); בלי מפה — מיד אחרי ההדר */
-    var after = box || head;
-    if (after.nextElementSibling !== hero) { after.parentNode.insertBefore(hero, after.nextSibling); }
+    /* מקום: מיד אחרי קופסת המפה (אותו הורה); בלי מפה — מיד אחרי ההדר, ובמסך שההדר שלו מחוץ ל-.v-card-text — ראשון בתוכו */
+    var after = box || (text.contains(head) ? head : null), spot = after ? after.nextElementSibling : text.firstElementChild;
+    var ae = document.activeElement, foc = ae && hero.contains(ae) ? ae.className : null;
+    if (spot !== hero) { (after ? after.parentNode : text).insertBefore(hero, after ? after.nextSibling : text.firstChild); }
+    var bk = head.querySelector('.back-btn'); if (bk) { setAttr(bk, 'aria-label', 'חזרה'); }
     var layout = cover ? 'none' : mapMode;
     setAttr(hero, 'data-mode', layout); setAttr(hero, 'data-stage', d.stage == null ? 'x' : d.stage); setAttr(hero, 'data-level', d.level);
     setAttr(hero, 'data-stuck', d.stuck ? '' : null); setAttr(hero, 'data-sched', d.sched ? '' : null); setAttr(hero, 'data-small', g.small ? '' : null);
@@ -9548,10 +9596,14 @@ log('פעיל');
       }
       hero.__mhOt = rest; hero.__mhDisc = disc; stats.renders++;
       var num = hero.querySelector('.mh-ot-num'), nowLi = hero.querySelector('.mh-ot-steps > li.is-now');
+      var fc = hero.querySelector('.mh-ot-face'), f1 = fc && fc.firstElementChild, f2 = f1 && fc.lastElementChild;
+      var fit = f1 ? g.disc * 0.79 / Math.hypot(Math.max.apply(null, [].map.call(fc.children, function (e) { return e.scrollWidth; })), f2.offsetTop + f2.offsetHeight - f1.offsetTop) : 1;   /* 0.79 = הקוטר הפנימי של הטבעת */
+      if (fit < 1) { fc.style.setProperty('transform', 'scale(' + fit.toFixed(3) + ')', 'important'); }   /* QA 23.12: גופן מערכת מוגדל — מרכז השעון נשאר בתוך הטבעת */
       if (!fresh && num && prevNum != null && prevNum !== num.textContent) { num.classList.add('mh-ot-roll'); }      /* גלגול פעם בדקה */
       if (!fresh && nowLi && !d.sched && prevStage != null && prevStage !== d.stage) { nowLi.classList.add('mh-ot-pulse'); }   /* רק במעבר שלב */
       hero.__mhNum = num ? num.textContent : null; hero.__mhStage = d.stage;
     }
+    if (foc && !hero.contains(document.activeElement)) { [].some.call(hero.querySelectorAll('a, button'), function (x) { if (x.className === foc) { x.focus({ preventScroll: true }); return true; } }); }
     /* קורא מסך: הכרזה אחת לכל שינוי שלב/משפט, לא כל דקה */
     var key = d.stage + '|' + plain(d.status), ok = String(o.order_id);
     if (annKey[ok] !== key) {
@@ -9563,13 +9615,13 @@ log('פעיל');
     if (box) {
       setAttr(box, 'data-mh-mapbox', '');
       setAttr(box, 'data-mh-mapmode', mapMode === 'iframe' ? 'iframe' : null);
+      if (mapMode === 'google' && mapState && !box.hasAttribute('data-mh-map') && +getComputedStyle(mapEl).opacity) { setAttr(box, 'data-mh-late', ''); }   /* QA 23.12: כבר נראית — בלי כניסה שנייה */
       setAttr(box, 'data-mh-map', mapMode === 'google' ? mapState : null);
       setAttr(box, 'data-mh-cover', cover);
     }
     setAttr(hero, 'data-seam', g.desk && layout === 'google' && seamOk(hero, box, g) ? '' : null);
     /* מה מוחלף אצל Hyperzod (כמו המוק): מה שלפני כרטיס החשבון, חוץ מההדר ומהעוטף שמחזיק את המפה ואותנו — רק מה שזוהה בוודאות (QA r4).
        אח לא מזוהה (בילד חדש, עוגן בשם אחר) נשאר גלוי, ולעולם לא מה שמחזיק iframe / מפה מצוירת / ההדר עם חץ החזרה */
-    var ag = o.delivery_provider && o.delivery_provider.agent, agName = ag && ag.name ? String(ag.name).trim() : '';
     var holds = function (e) { return e.matches(NEVER_HIDE) || !!e.querySelector(NEVER_HIDE); };
     var kind = function (e) {
       if (e.querySelector('#order-track-map, #orderTracking')) { return 'map'; }   /* רק בנמסרה / בוטלה — אחרת הקופסה מדולגת */
@@ -9578,20 +9630,20 @@ log('פעיל');
       if (e.querySelector('.pickup-icon')) { return 'pickup-time'; }
       var t = e.textContent.trim();
       /* כרטיס השליח: Hyperzod מציירת אותו רק כשיש agent.name (עם טלפון / צ'אט או בלי) */
-      if (e.querySelector('a[href^="tel:"], button.scheme-order-action') || (agName.length > 1 && t.indexOf(agName) >= 0)) { return 'courier'; }
+      if (courierRow(e, agName)) { return 'courier'; }
       if (!t && !e.firstElementChild) { return 'empty'; }
-      /* "הושלם ב- 35min" / "בוטלה": שורה קצרה בלי כפתור או קישור, בשלב שלה */
-      if ((d.stage === 5 || d.stage == null) && t.length <= 40 && !e.querySelector('button, a[href], input')) { return d.stage === 5 ? 'completed-in' : 'cancelled-card'; }
+      /* "הושלם ב- 35min" / "בוטלה": שורה קצרה עם העיגול של Hyperzod (viewBox 120), בלי כפתור או קישור, בשלב שלה */
+      if ((d.stage === 5 || d.stage == null) && t.length <= 40 && e.querySelector('svg[viewBox="0 0 120 120"]') && !e.querySelector('button, a[href], input')) { return d.stage === 5 ? 'completed-in' : 'cancelled-card'; }
       return null;
     };
     for (var up = bill; up && up !== text; up = up.parentElement) {
       for (var sib = up.previousElementSibling; sib; sib = sib.previousElementSibling) {
-        if (sib === head || sib === hero || sib.contains(hero) || sib.contains(head) || (box && sib.contains(box)) || sib.contains(bill)) { continue; }   /* QA r0: לעולם לא קופסת המפה או החשבון */
+        if (sib === head || sib === hero || sib.contains(hero) || sib.contains(head) || (box && sib.contains(box)) || sib.contains(bill)) { setAttr(sib, 'data-mh-ot-hide', null); setAttr(sib, 'data-mh-ot-ext', null); continue; }   /* QA r0: לעולם לא קופסת המפה או החשבון */
         var k = kind(sib);
         if (k) { mark(sib, k); continue; }
         if (sib.hasAttribute('data-mh-ot-hide')) { sib.removeAttribute('data-mh-ot-hide'); }   /* היה מזוהה ועכשיו לא — גלוי */
         /* "מעקב הזמנה" של Hyperzod (AutoZod בלי iframe) נשאר — הקישור היחיד לשליח — אבל כשורה שקטה, לא אדום מלא שני (QA r0) */
-        if (d.stage != null && d.stage < 5 && (sib.matches('.v-btn') || sib.querySelector('.v-btn'))) { setAttr(sib, 'data-mh-ot-ext', ''); }
+        setAttr(sib, 'data-mh-ot-ext', d.stage != null && d.stage < 5 && (sib.matches('.v-btn') || sib.querySelector('.v-btn')) ? '' : null);
       }
     }
     [].forEach.call(text.querySelectorAll('.track-delivery'), function (x) { var p = x.parentElement; if (!x.closest('[data-mh-ot-hide]') && !p.contains(bill) && !p.contains(hero) && !holds(p)) { mark(p, 'history'); } });
@@ -9604,7 +9656,7 @@ log('פעיל');
       mark(mline, 'merchant-line');
       var type = mline.textContent.split('|').pop().trim();
       if (/[A-Za-z]/.test(type) || /#\d/.test(type)) { type = ''; }   /* עברית בלבד */
-      var mh = '<span>הזמנה <bdi dir="ltr">#' + esc(o.order_id) + '</bdi>' + (type ? ' ·' : '') + '</span>' + (type ? ' <span>' + esc(type) + '</span>' : '');
+      var mh = '<span>הזמנה <bdi dir="ltr">#' + esc(o.order_id) + '</bdi></span>' + (type ? ' <span>' + esc(type) + '</span>' : '');
       var ours = mline.nextElementSibling;
       if (!ours || !ours.classList.contains('mh-ot-mline')) { ours = document.createElement('div'); ours.className = 'mh-ot-mline'; mline.parentNode.insertBefore(ours, mline.nextSibling); }
       if (ours.__mhOt !== mh) { ours.innerHTML = mh; ours.__mhOt = mh; }   /* המקור, לא innerHTML (" ו-nbsp מתסדרים אחרת) */
@@ -9640,7 +9692,7 @@ log('פעיל');
   function stripModel(o, v, nw) {
     var st = v.stage, m = { word: WORD[st] || '', time: null, num: null, glyph: GLYPH[st] || 'pot', f: 0, soft: false, name: (o.merchant && o.merchant.name) || '' };
     if (v.mode === 'pending') { m.glyph = v.st === 0 ? 'receipt' : 'store'; if (v.st === 0 && v.slow) { m.word = 'התשלום עוד לא אושר'; } }
-    else if (v.mode === 'scheduled') { m.word = 'מתוזמנת'; m.glyph = 'calendar'; m.time = dayWord(v.slot.start, nw) + ' עד ' + one(hm(v.slot.end)); }
+    else if (v.mode === 'scheduled') { m.word = 'מתוזמנת'; m.glyph = 'calendar'; m.time = dayWord(ilDay(v.slot.start).n < ilDay(nw).n ? v.slot.end : v.slot.start, nw) + ' עד ' + one(hm(v.slot.end)); }
     else if (v.mode === 'countdown') { m.f = v.ring; if (v.centerText) { m.time = v.centerText; } else { m.time = 'עד ' + one(hm(v.hi)); if (v.centerSmall === 'דק׳') { m.num = v.centerBig; } } }
     else if (v.mode === 'late') { m.f = P.cap; m.soft = v.level >= 2; if (v.level === 1) { m.time = 'מגיעה בדקות הקרובות'; } else if (v.level <= 3) { m.time = 'עד ' + one(v.centerBig); } }
     else { m.f = v.ring == null ? (STEP[st] || 0) : v.ring; }
@@ -9689,15 +9741,15 @@ log('פעיל');
   function cssOn() {   /* העיצוב (חלק 66) נטען? נבדק בכל tick עד שכן (WebKit: הקוד רץ לפעמים לפני העיצוב, 17.10) */
     if (stats.css) { return true; }
     if (!probe || !probe.isConnected) { probe = document.createElement('i'); probe.className = 'mh-ot-css-probe'; probe.hidden = true; (document.body || document.documentElement).appendChild(probe); }
-    stats.css = getComputedStyle(probe).getPropertyValue('--mh-ot').trim() === 'on';
+    stats.css = /^(on|160)$/.test(getComputedStyle(probe).getPropertyValue('--mh-ot').trim());
     return stats.css;
   }
   function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
   function relevant() { return !!document.querySelector('.scheme-order-details, #ongoingOrders'); }
-  var timer = null, scrId = null;
+  var timer = null, scrId;
   function stop() {
     if (timer) { clearInterval(timer); timer = null; }
-    scrId = null;
+    scrId = undefined;
   }
   function tick() {
     if (!relevant()) { stop(); return; }
@@ -9708,8 +9760,14 @@ log('פעיל');
       var st = store();
       if (!st || !st.getters) { return; }
       if (clockOn()) { askOffset(); }   /* פעם אחת לטעינה — המסך והכפתור */
+      var n = askNo; watchSocket();
+      if (((down || failed) && echoUp()) || Math.min(Date.now() - askedAt, tnow() - Math.max(lastLive, openedAt)) > 45000) { refresh(st); }
       var cards = screenCards(), vo = st.getters.getViewOrder, id = cards.length && vo && vo.order_id ? String(vo.order_id) : null;
-      if (id !== scrId) { scrId = id; openedAt = tnow(); }   /* מסך חדש */
+      var inList = vo && [].filter.call(st.getters.getOnGoingOrders || [], function (x) { return x && x.order_id == vo.order_id; })[0];   /* QA r2: באפליקציה Hyperzod מרעננת רק את ההזמנה הפתוחה */
+      var ahead = inList && inList !== vo ? (vo.order_status_history || []).length - (inList.order_status_history || []).length : -1;
+      if (ahead > 0 || (ahead === 0 && vo !== seenVo)) { st.dispatch('updateOder', vo); }   /* QA 23.12 L3-2: גם זמן הכנה חדש (בלי שינוי סטטוס) */
+      seenVo = vo;
+      if (id !== scrId) { scrId = id; openedAt = tnow(); if ((failed || wait) && n === askNo) { askedAt = 0; refresh(st); } }   /* מסך חדש; השאלה הקודמת הייתה של המסך הקודם → שואלים שוב */
       /* QA r4: כשל של tick בודד לא מוחק את הציור הטוב האחרון (בלי הבהוב של המסך הגולמי ובלי קפיצה של 49px) — רק FAILS רצופים.
          כרטיס בלי ציור טוב (מסך חדש, או ציור בלי hero) — מיד. בהוצאה המפה מתנתקת ולא מתחברת שוב בביקור הזה */
       cards.forEach(function (c) {
@@ -9728,7 +9786,7 @@ log('פעיל');
     try {
       var ch = e.target && e.target.closest && e.target.closest('.mh-ot-hero .mh-ot-chat'), cc = ch && ch.closest('.scheme-order-details');
       if (cc) {
-        var ct = cc.querySelector(':scope > .v-card-text'), cbill = cc.querySelector('[data-mh-ot-bill]'), hz = ct && cbill && courierChat(ct, cbill);
+        var ct = cc.querySelector(':scope > .v-card-text'), cbill = cc.querySelector('[data-mh-ot-bill]'), hz = ct && cbill && courierChat(ct, cbill, agentName(store().getters.getViewOrder));
         if (hz) { e.preventDefault(); hz.click(); }
         return;
       }
@@ -9736,7 +9794,7 @@ log('פעיל');
       if (!bill) { return; }
       e.preventDefault();
       var head = card.querySelector('.scheme-order-tracking-header');
-      bill.style.scrollMarginTop = ((head && getComputedStyle(head).position === 'fixed' ? Math.round(head.getBoundingClientRect().bottom) : 0) + 12) + 'px';
+      bill.style.scrollMarginTop = (Math.max.apply(0, [head, document.getElementById('AppBar')].map(function (h) { return h && getComputedStyle(h).position === 'fixed' ? Math.round(h.getBoundingClientRect().bottom) : 0; })) + 12) + 'px';
       var rm = false; try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e2) {}
       bill.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' });
     } catch (err3) {}
@@ -9750,7 +9808,16 @@ log('פעיל');
     } catch (err5) {}
   });
   try {
+    var allCards = document.getElementsByClassName('scheme-order-details');
     new MutationObserver(function (muts) {
+      /* QA 22.12: כרטיס חדש, או שהגיבור שלנו נמחק ממנו (מעבר חי ל"נמסרה") → ציור מיד; אחרת המסך של Hyperzod מהבהב 50–370ms לפני שלנו */
+      for (var c = 0, first = false; c < allCards.length; c++) {
+        var cd = allCards[c], has = !!cd.querySelector('.mh-ot-hero');
+        if (cd.classList.contains('scheme-order-details-loader')) { continue; }
+        if (!cd.__mhOtCard || (cd.__mhOtHad && !has)) { first = true; }
+        cd.__mhOtCard = true; cd.__mhOtHad = has;
+      }
+      if (first) { try { if (timer) { tick(); } else { wake(); } } catch (e) { err(e); } return; }
       if (timer) { return; }
       for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { schedule(); return; } }
     }).observe(document.documentElement, { subtree: true, childList: true });
