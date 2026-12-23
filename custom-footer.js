@@ -8792,7 +8792,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.6.0 | 2026-12-22 (v1.5.0: 22.12 רק השורות במסך החדש; v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
+   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.6.1 | 2026-12-22 (v1.5.0: 22.12 רק השורות במסך החדש; v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
    v1.6.0 (22.12, דוד: "אני רוצה שיהיה שם גם את המפה וגם את השעון"): מהבילד kk7MM4jG הזמנה פעילה = מסך חדש של Hyperzod (ההדר קבוע, ילד
      ישיר של הכרטיס מחוץ ל-.v-card-text; נמסרה = עדיין המבנה הישן). אותו שעון, מפה, שלבים ושורות בשני המבנים. ראו head ב-renderScreen().
    העיצוב שאושר (דוד 28.10, "מאשר הכל"): capture/order-screen-27.10/design/r2/final (markup.html = ה-DOM המדויק
@@ -8832,7 +8832,7 @@ log('פעיל');
   if (window.__MH_OT__) { return; }
   window.__MH_OT__ = true;
 
-  var VERSION = '1.6.0';
+  var VERSION = '1.6.1';
   var CLOCK_ON = true;             /* דחיפה 2 (29.10, דוד: "להדליק עכשיו" אחרי הזמנה חיה באייפון): שעון דלוק. false = מצב שלבים בלבד */
   var TICK = 400, LIVE_GRACE = 60000, BEAT_FRESH = 120000, TILES_WAIT = 12000;
   var FAILS = 3;                   /* QA r4: כשלים רצופים של ציור המסך עד שמוציאים את הצמתים שלנו (~1.2 שנ'); כשל בודד משאיר את הציור האחרון */
@@ -8965,7 +8965,7 @@ log('פעיל');
     var hi0 = hi, H = hi, adopted = 0, preLate = false;
     if (K != null) {
       var cK = K + Math.round(T) * MIN, loK = cK - P.postLo * MIN, hiK = cK + P.postHi * MIN;
-      preLate = hi != null && K + (Tlo + P.grace) * MIN > hi;   /* ביקורת 12: איסוף שמגיע באיחור Realtime לא מחזיר דקות אחרי טקסט עיכוב */
+      preLate = hi != null && K + (Tlo + (slot ? P.grace : 0)) * MIN > hi;   /* ביקורת 12: איסוף שמגיע באיחור Realtime לא מחזיר דקות אחרי טקסט עיכוב */
       if (!preLate) {
         /* QA r2: מי שעבר להבטחה של האיסוף נשאר איתה (בלי לקפוץ הלוך-חזור על הסף של adopt) */
         if (hi == null || (q && q.K != null && q.ad) || hiK > hi + P.adoptLater * MIN || hiK < hi - P.adoptEarlier * MIN) { adopted = hi == null ? 0 : hiK > hi ? 1 : -1; H = hiK; lo = loK; }
@@ -8977,7 +8977,8 @@ log('פעיל');
     if (H == null) { return ext(base, { kind: 'stage', soon: true }); }   /* בלי זמן הכנה: הזמן מופיע באיסוף */
     var chAt = q && H === q.ph ? q.chAt : q ? nw : null, md = !q ? 0 : H === q.ph ? q.md : H > q.ph ? 1 : -1;   /* מתי ולאן ההבטחה המוצגת זזה בפעם האחרונה */
     var lam, level, due = H, open = false;
-    if (K == null) { lam = (nw + Tlo * MIN - H) / MIN; level = lam <= P.grace ? 0 : lam <= P.L2 ? 2 : lam <= P.L3 ? 3 : 4; }   /* לפני איסוף: L2 רק כש-now+Tlo > hi+2′ */
+    if (K == null) { lam = (nw + Tlo * MIN - H) / MIN; level = lam <= P.grace ? (!slot && nw + T * MIN - H > P.grace * MIN ? 2 : 0) : lam <= P.L2 ? 2 : lam <= P.L3 ? 3 : 4; }
+    /* לפני איסוף: "זמן הגעה מעודכן" כשנסיעה רגילה כבר לא מספיקה (now+T > hi+2′, דוד 23.12; קודם רק כשגם המהירה לא — Tlo, 6′ אחר כך), ההתנצלות כמו קודם. מתוזמנת: רק לפי המהירה */
     else {
       lam = (preLate ? Math.max(K + Tlo * MIN, nw) - H : nw - H) / MIN;
       level = lam < 0 ? 0 : (!preLate && lam <= P.L1) ? 1 : lam <= P.L2 ? 2 : lam <= P.L3 ? 3 : 4;
