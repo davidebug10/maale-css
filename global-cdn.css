@@ -5136,7 +5136,7 @@ html body :is(.merchant-page, #ProductHighlights, #MerchantSearchPage) .v-card .
 /* mh-cards-v1 */
 
 /* =========================================================
-   חלק 41: חלונית "בחר כתובת" בצ'ק-אאוט — MH AddrPick v1.0.0 | 2026-09-10 — Liquid Glass + אדום QLED
+   חלק 41: חלונית "בחר כתובת" בצ'ק-אאוט — MH AddrPick v1.0.1 | 2026-12-24 — Liquid Glass + אדום QLED
    מחליף: כלום. רכיב חדש של Hyperzod (בילד index-C04UkX5H) שלא היה לו עיצוב אצלנו.
    סקופ: html body #SelectAddress בלבד — id ייחודי שקיים רק בחלונית הזאת. שום סלקטור לא יוצא ממנו,
          ולכן חלוניות תחתונות אחרות (סיכום הזמנה, קופונים, פופאפ מוצר, בחירת מיקום) לא מושפעות.
@@ -5224,11 +5224,8 @@ html body #SelectAddress .add-address-btn span.tw-font-medium {
     margin: 0 !important;
     transform: none !important;
 }
-html body #SelectAddress .add-address-btn .scheme-address-select-icon { filter: none !important; }
-html body #SelectAddress .add-address-btn .scheme-address-select-icon .v-img__img,
-html body #SelectAddress .add-address-btn .scheme-address-select-icon img {
-    filter: invert(16%) sepia(88%) saturate(5000%) hue-rotate(350deg) brightness(85%) contrast(95%) !important;
-}
+/* 24.12 (Bhh5PEGV): האייקון הוא עכשיו <img> בלי עטיפת v-img — הצבע והשקיפות על .scheme-address-select-icon עצמו (עובד בשני המבנים) */
+html body #SelectAddress .add-address-btn .scheme-address-select-icon { filter: invert(16%) sepia(88%) saturate(5000%) hue-rotate(350deg) brightness(85%) contrast(95%) !important; }
 html body #SelectAddress .add-address-btn > .v-btn__content > div > div:first-child { transform: none !important; }
 @media (hover: hover) { html body #SelectAddress .add-address-btn:hover { background: rgba(227, 30, 36, 0.10) !important; } }
 html body #SelectAddress .add-address-btn:active { transform: scale(0.985) !important; }
@@ -5278,10 +5275,8 @@ html body #SelectAddress .v-card-text > div[data-test-id^="test-id-"]:has(.schem
 }
 /* עמודת האייקון והמרחק */
 html body #SelectAddress .v-card-text > div[data-test-id^="test-id-"] > div:first-child { width: 42px !important; }
-html body #SelectAddress .scheme-address-select-icon .v-img__img,
-html body #SelectAddress .scheme-address-select-icon img { opacity: .55 !important; }
-html body #SelectAddress .v-card-text > div[data-test-id^="test-id-"]:has(.scheme-status-badge--success) .scheme-address-select-icon .v-img__img,
-html body #SelectAddress .v-card-text > div[data-test-id^="test-id-"]:has(.scheme-status-badge--success) .scheme-address-select-icon img {
+html body #SelectAddress .scheme-address-select-icon { opacity: .55 !important; }
+html body #SelectAddress .v-card-text > div[data-test-id^="test-id-"]:has(.scheme-status-badge--success) .scheme-address-select-icon {
     opacity: 1 !important;
     filter: invert(16%) sepia(88%) saturate(5000%) hue-rotate(350deg) brightness(85%) contrast(95%) !important;
 }
