@@ -1025,6 +1025,7 @@ html body #checkout h2.tw-text-xs.tw-font-medium:not(#mbOrderTypeSelect h2) {
 
 /* 5. Radio Button Jewelry - ה"יהלום" האדום */
 .custom-radio {
+    position: relative !important;
     width: 22px !important;
     height: 22px !important;
     border: 2px solid #d1d1d1 !important;
@@ -1038,8 +1039,13 @@ html body #checkout h2.tw-text-xs.tw-font-medium:not(#mbOrderTypeSelect h2) {
     box-shadow: 0 0 0 5px rgba(227, 30, 36, 0.12) !important;
 }
 
+/* 25.12 (בילד DnXVI7hv): Hyperzod מציירת את הנקודה ברקע ולא ב-::after — המיקום של הנקודה הלבנה עכשיו כאן */
 .custom-radio.checked::after {
     content: '' !important;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
     width: 9px !important;
     height: 9px !important;
     background: white !important;
@@ -1238,7 +1244,8 @@ html body #payment-card .custom-v-radio .v-selection-control__input { width: 26p
 html body #payment-card .custom-v-radio .v-selection-control__input { position: relative !important; }
 html body #payment-card .custom-v-radio i.v-icon { display: none !important; }
 html body #payment-card .custom-v-radio .v-selection-control__input::before { content: "" !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; box-sizing: border-box !important; border-radius: 50% !important; border: 2px solid #cfc9c2 !important; background: #fff !important; opacity: 1 !important; transition: background-color .2s ease, border-color .2s ease !important; }
-html body #payment-card .custom-v-radio .v-selection-control__input::after { content: "" !important; position: absolute !important; left: 50% !important; top: 50% !important; width: 6px !important; height: 11px !important; border: solid #fff !important; border-width: 0 2.5px 2.5px 0 !important; transform: translate(-50%, -60%) rotate(45deg) scale(0) !important; transition: transform .2s ease !important; }
+/* 25.12 (בילד DnXVI7hv): Hyperzod מציירת עיגול משלה באותו ::after (inset 0, רקע, מסגרת עגולה) — מבטלים, אחרת ה-✓ זז הצידה ונחתך */
+html body #payment-card .custom-v-radio .v-selection-control__input::after { content: "" !important; position: absolute !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; background: none !important; border-radius: 0 !important; width: 6px !important; height: 11px !important; border: solid #fff !important; border-width: 0 2.5px 2.5px 0 !important; transform: translate(-50%, -60%) rotate(45deg) scale(0) !important; transition: transform .2s ease !important; }
 html body #payment-card .custom-v-radio.v-selection-control--dirty .v-selection-control__input::before { border-color: #1b1c1f !important; background: #1b1c1f !important; }
 html body #payment-card .custom-v-radio.v-selection-control--dirty .v-selection-control__input::after { transform: translate(-50%, -60%) rotate(45deg) scale(1) !important; }
 html body #payment-card .payment-method[data-test-id$="-cod"] .custom-v-radio.v-selection-control--dirty .v-selection-control__input::before { border-color: #d97706 !important; background: #d97706 !important; }
@@ -2266,6 +2273,9 @@ html body .scheme-cart-panel .scheme-cart-checkout-action {
     border-radius: 16px !important;
     box-shadow: 0 10px 26px rgba(227, 30, 36, 0.28) !important;
 }
+/* 25.12 (בילד DnXVI7hv): הסרגל התחתון המשותף של Hyperzod (.bottom-cta-bar) נותן לעטיפה צל וריפוד — ריבוע אפור סביב הכפתור הצף */
+html body .scheme-cart-panel .bottom-cta-bar { box-shadow: none !important; padding-left: 8px !important; padding-right: 8px !important; }
+html body .v-bottom-sheet__content .bottom-cta-bar.scheme-filter-footer { box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05) !important; }   /* "מיון ומסננים": הצל העדין שהיה לפני הבילד */
 html body .scheme-cart-panel .scheme-cart-checkout-summary .tw-text-sm { font-size: 14px !important; font-weight: 700 !important; }
 html body .scheme-cart-panel .scheme-cart-checkout-label { font-size: 15px !important; font-weight: 800 !important; letter-spacing: 0 !important; }
 /* טלפון צר (375/360): "12 פריטים | ₪1,234.00" + "המשך לתשלום" ב-14/15 נגעו זה בזה (360: רווח 1px) או ירדו לשתי שורות — 13/14 נשאר בשורה אחת (נמדד: 360 → 6px, 375 → 21px) */

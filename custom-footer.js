@@ -8120,15 +8120,16 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   עסקים בלי תשלום במזומן — MH NoCash  |  v1.7.0 | 2026-11-28 (v1.1.0: + מחניודה, פרחי דליה; v1.2.0: + פסטה בסטה; v1.3.0: + בורגראנץ׳; v1.4.0: + פלאפל בתחנה מישור אדומים; v1.5.0: + שיבולת השרון; v1.6.0: + Milk וכיתוב "התשלום באשראי בלבד"; v1.7.0: האשראי נבחר אוטומטית) (דוד 20.10: "רשימה בקוד של עסקים שבהם
+   עסקים בלי תשלום במזומן — MH NoCash  |  v1.7.1 | 2026-12-25 (v1.7.1: בבילד DnXVI7hv לחיצה שנייה על אמצעי כבר לא מבטלת אותו; v1.1.0: + מחניודה, פרחי דליה; v1.2.0: + פסטה בסטה; v1.3.0: + בורגראנץ׳; v1.4.0: + פלאפל בתחנה מישור אדומים; v1.5.0: + שיבולת השרון; v1.6.0: + Milk וכיתוב "התשלום באשראי בלבד"; v1.7.0: האשראי נבחר אוטומטית) (דוד 20.10: "רשימה בקוד של עסקים שבהם
    התשלום במזומן מוסתר — רק אשראי")
    -------------------------------------------------------------------------
    Hyperzod מגדירה אמצעי תשלום לכל האתר, לא לעסק (בנתוני העסק אין שדה כזה) — לכן הרשימה כאן.
    להוספת עסק: שורה ב-NO_CASH (המזהה מופיע בכתובת /m/<slug>/<id>). שלוש שכבות:
      1. תצוגה — כרטיס "מזומן" (.payment-method[data-test-id$="-cod"]) מוסתר בצ'ק-אאוט של עסק ברשימה
         (CSS חלק 61, לפי data-mh-nocash על #payment-card).
-     2. בחירה — אם "מזומן" כבר מסומן (Hyperzod זוכרת את האמצעי האחרון) — לחיצה על הכרטיס שלו מבטלת
-        את הבחירה דרך הרכיב של Hyperzod עצמו (select() על אותו אמצעי = ביטול), והלקוח בוחר אשראי.
+     2. בחירה — אם "מזומן" כבר מסומן (Hyperzod זוכרת את האמצעי האחרון) — dropCash מנקה את הזיכרון ואת
+        paymentModeId (כמו MH Pay NoPreselect; ה-watcher של Hyperzod מוריד את הסימון), והאשראי נבחר (4).
+        הזיכרון חייב להתנקות: restorePaymentMethod של Hyperzod מחזיר את האמצעי האחרון אחרי כל בדיקת עגלה.
      3. כסף — POST /store/v1/order של עסק ברשימה עם payment_mode_id של מזומן נחסם לפני שהוא יוצא,
         עם הודעה אדומה (אותה שיטה כמו MH Dalia).
      4. אשראי — שום אמצעי לא מסומן → כרטיס האשראי (custompg) נלחץ (v1.7.0, דוד 28.11). MH Pay NoPreselect
@@ -8142,7 +8143,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_NOCASH__) { return; }
   window.__MH_NOCASH__ = true;
-  var VERSION = '1.7.0';
+  var VERSION = '1.7.1';
   var NO_CASH = {
     '6a9c4df444043fb3f601ba52': 'מפגש השייח - 07',
     '6aa009fe4eeca5500e07e6d2': 'מחניודה',          /* דוד 21.10 */
@@ -8173,6 +8174,7 @@ log('פעיל');
     return false;
   }
   function toast(msg) { var st = store(); try { if (st) { st.commit('setToast', { message: msg, color: 'red', show: true }); } } catch (e) {} }
+  function dropCash(st) { st.commit('setRecentlySelectedPaymentMethod', null); st.commit('setPaymentModeId', null); }
 
   /* 1+2: צ'ק-אאוט */
   var lastClick = 0, lastPick = 0, picks = 0;
@@ -8193,7 +8195,7 @@ log('פעיל');
     var cash = card.querySelector('.payment-method[data-test-id$="-cod"]');
     if (cash && cash.querySelector('.v-selection-control--dirty, input:checked') && Date.now() - lastClick > 1000) {
       lastClick = Date.now(); stats.deselected++;
-      cash.click();   /* select() של Hyperzod: אותו אמצעי שוב → method=null + setPaymentModeId(null) */
+      dropCash(st);
       setTimeout(function () { if (!pend) { pend = true; requestAnimationFrame(sync); } }, 900);   /* האשראי — בסבב הבא, אחרי שהביטול נקלט */
       return;
     }
@@ -8224,7 +8226,7 @@ log('פעיל');
     if (!isCash(st, o.payment_mode_id)) { return true; }
     stats.blocked++;
     console.warn('[MH NoCash] 🛑 הזמנה במזומן נחסמה:', NO_CASH[o.merchant_id]);
-    setTimeout(function () { try { if (st) { st.commit('setPaymentModeId', null); } } catch (e) {} toast(MSG); sync(); }, 300);
+    setTimeout(function () { try { if (st) { dropCash(st); } } catch (e) {} toast(MSG); sync(); }, 300);
     return false;
   }
   try {
