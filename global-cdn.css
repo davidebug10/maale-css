@@ -3641,6 +3641,9 @@ html body nav.scheme-coupon-panel .scheme-coupon-content p.tw-text-\[12px\] {
     font-weight: 700 !important;
     margin-top: 8px !important;
 }
+/* 6. 26.12 (בילד BzGVLZft): הכפתור של הצעת הקופון בקופה לוקח גם הוא את "סנן" → "החל" */
+html body #checkout button[data-test-id="testNextOfferApplyBtn"] > span { font-size: 0 !important; }
+html body #checkout button[data-test-id="testNextOfferApplyBtn"] > span::before { content: "החל" !important; font-size: 14px !important; }
 /* mh-coupon-v2 */
 
 /* =========================================================

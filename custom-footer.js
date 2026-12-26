@@ -10214,6 +10214,44 @@ log('פעיל');
   window.MH_PRODUCTBAR = { stats: function () { return st; } };
 })();
 /* mh-productbar-v1 */
+
+/* =========================================================
+   MH Words v1.0.0 | 2026-12-26 (בילד BzGVLZft של Hyperzod)
+   תיבת הקופונים החדשה בקופה משתמשת ב-5 מילים שאין להן תרגום בחבילת השפה, ולכן הופיעו באנגלית ("View coupons", "Save ₪10 with …").
+   ממלאים רק מפתח חסר: ברגע שהמילה קיימת בחבילה (אדמין) — היא גוברת. הכותרת = הטקסט הקיים מהאדמין (useCoupons).
+   בדיקה: capture/build-check/coupons.mjs
+   ========================================================= */
+(function () {
+  if (window.__MH_WORDS__) { return; }
+  window.__MH_WORDS__ = true;
+  var S = null, n = 0, t, st = { version: '1.0.0', filled: [], errors: 0 };
+  function fill() {
+    try {
+      var b = S.getters.getBootSettings, p = b && b.language_client, g = (p && p.generalMessages) || {};
+      if (!/[א-ת]/.test(g.useCoupons || '')) { return; }   /* רק חבילה עברית */
+      var add = {
+        common: { save: 'חסכו', 'with': 'עם', freeDelivery: 'משלוח חינם', expiresIn: 'בתוקף עוד' },
+        generalMessages: { viewCoupons: g.useCoupons }
+      };
+      Object.keys(add).forEach(function (s) {
+        if (!p[s]) { p[s] = {}; }
+        Object.keys(add[s]).forEach(function (k) { if (!p[s][k]) { p[s][k] = add[s][k]; st.filled.push(s + '.' + k); } });
+      });
+    } catch (e) { st.errors++; }
+  }
+  function hook() {
+    try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { S = null; }
+    if (!S) { return false; }
+    S.subscribe(function (m) { if (m.type === 'setBootSettings') { fill(); } });
+    fill();
+    return true;
+  }
+  try {
+    if (!hook()) { t = setInterval(function () { if (hook() || ++n > 1200) { clearInterval(t); } }, 25); }
+  } catch (e) { st.errors++; }
+  window.MH_WORDS = { stats: function () { return st; } };
+})();
+/* mh-words-v1 */
 })();
 
 
