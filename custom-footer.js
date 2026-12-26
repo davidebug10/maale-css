@@ -930,6 +930,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         { id:'mh-link-takanon',  icon:'📜', text:'תקנון האתר',      href:'/he/page/takanon' },
         { id:'mh-link-privacy',  icon:'🔒', text:'מדיניות הפרטיות', href:'/he/page/privacy-policy' },
         { id:'mh-link-negishut', icon:'♿', text:'הצהרת נגישות',     href:'/he/page/negishut' },
+        { id:'mh-link-cancel',   icon:'↩️', text:'ביטול עסקה',       href:'/he/page/cancel-order' },   // 26.12 (דוד): סעיף 14ט לחוק הגנת הצרכן; הדף באדמין (maale-ops)
         { id:'mh-link-cookies',  icon:'🍪', text:'הגדרות עוגיות',   href:'#cookie-settings' }   // 3.12: פותח את פס העוגיות (MH Consent)
     ];
 
