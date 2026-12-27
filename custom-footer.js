@@ -10264,7 +10264,8 @@ log('פעיל');
    ממלאים רק מפתח חסר: ברגע שהמילה קיימת בחבילה (אדמין) — היא גוברת. הכותרת = הטקסט הקיים מהאדמין (useCoupons).
    v1.1.0 (תקלת האשראי 27.12): הודעות קופצות (setToast) שכתובות באנגלית בקוד של Hyperzod, ושגיאת שרת גולמית אחת בתשלום:
    Undefined array key "payment_url" = Grow לא החזירה דף תשלום, ולכן אין חיוב. ההודעה על המסך 2.5 שניות (קבוע אצלם) — טקסט קצר.
-   "לא חויבתם" רק שם; בשאר הודעות התשלום תרגום בלי הבטחה. הודעה שלא ברשימה עוברת כמו שהיא.
+   "לא חויבתם" רק שם; בשאר הודעות התשלום תרגום בלי הבטחה. הודעה שלא ברשימה עוברת כמו שהיא. לא להוסיף לכאן: "No slots available"
+   (MH SchedUI, ובשבת MH Dalia) ו-"Review submitted" (בלוק "ההזמנות שלי") — הם מזהים את הטקסט באנגלית על המסך.
    בדיקה: capture/build-check/coupons.mjs, capture/credit-down-27.12/toast.mjs
    ========================================================= */
 (function () {
@@ -10279,10 +10280,8 @@ log('פעיל');
     [/^An error occurred while processing the request$/, 'אירעה תקלה בשליחת ההזמנה.'],
     [/^Checking order type availability/, 'בודקים זמינות. נסו שוב בעוד רגע.'],
     [/^(.+) is currently unavailable\.$/, '$1 לא זמין כרגע.'],
-    [/^No slots available$/, 'אין שעות פנויות.'],
     [/^You.ve reached the maximum allowed quantity/, 'הגעתם לכמות המרבית.'],
     [/^Location permission is Disable/, 'אין גישה למיקום במכשיר.'],
-    [/^Review submitted$/, 'הדירוג נשלח.'],
     [/^You.re Offline$/, 'אין חיבור לאינטרנט.'],
     [/^You.re back Online$/, 'החיבור לאינטרנט חזר.']
   ];
