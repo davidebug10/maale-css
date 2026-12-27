@@ -9586,3 +9586,7 @@ html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card 
     html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card:has(.merchant-card-body[data-mh-meta*="🎉"]) .cover-img::after { animation: none !important; }
 }
 /* mh-debut-v1 */
+
+/* 27.12 — בהמתנה: הסקשן של פסטה בסטה לא מוצג כל עוד האשראי לא עובד (בעסק אין מזומן). להחזרה: git revert */
+html body #mh-pasta-gift { display: none !important; }
+/* mh-pasta-hold-v1 */
