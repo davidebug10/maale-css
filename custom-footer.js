@@ -10161,7 +10161,7 @@ log('פעיל');
 
 
 /* ============================================================
-   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.1 | 2026-12-27 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
+   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.2 | 2026-12-27 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
    (שיווק 16.12 + ops 17.12: גוגל מוריד דפים שחלון מכסה כשנכנסים אליהם, ו-40% מהכניסות מגוגל נוחתות בדפי עסק.
    ה-API של Hyperzod שומר location רק global / merchant — 'home' חוזר 422)
    הקוד של Hyperzod (promotional-popup → filteredPopups) כבר מציג חלון כש-location === $route.name. כאן משנים בצד הלקוח את
@@ -10169,6 +10169,8 @@ log('פעיל');
    חלון שכבר נפתח בדף אחר יורד מהרשימה.
    v1.2.1 (27.12): מבילד Bhh5PEGV (24.12) כתוב ברכיב החלון של Hyperzod beforeUnmount פעמיים, והשני דורס את זה שמשחרר את הגלילה. חלון שירד בלי X
    (הקוד שלנו הגיע אחרי שהוא נפתח בדף עסק, או "חזור") השאיר דף נעול: במחשב דף העסק לא נגלל, בנייד הדף הבא. free() משחרר כשאין חלון פתוח.
+   v1.2.2 (27.12): הודעת התקלה באשראי (mh-notice-credit, כבויה באדמין; מדליקים במתג) קודמת לחלון מתוזמן, בכל דף ובכל כניסה. בלי זה חלון
+   מתוזמן תפס את מקומה בדף הבית, ובדפי עסק לא הופיע כלום.
    v1.1.0 (שיווק 17.12, דוד 22.12 "מאשר"): מי שעוד לא ענה בפס העוגיות ("מאשר" / "רק הכרחיות") — החלון מחכה לתשובה ונפתח מיד אחריה.
    קודם הוא כיסה את הפס, ומי שנכנס ממודעה לדף הבית לא נספר. מי שכבר ענה — החלון מיד, כמו קודם.
    v1.2.0 (דוד 26.12: הודעה על התקנון, פעם אחת לכל לקוח, עם תזמון): חלון שבתוכן שלו data-mh-show="<מ->/<עד->" (ISO) מוצג רק בזמן הזה,
@@ -10182,7 +10184,8 @@ log('פעיל');
   window.__MH_POPHOME__ = true;
   var HOME = { '6a3fe98815992dd0a00d1302': 1 };   /* "הורידו לנייד- רק בדפדפן". ponytail: רשימת מזהים — אם יהיו עוד, סימון בכותרת החלון באדמין */
   var SHOW = /data-mh-show="(\d[^"\/]+)\/(\d[^"]+)"/, turn = '';   /* turn: של מי הכניסה הזאת — 'notice' / 'other' */
-  var stats = { version: '1.2.1', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
+  var FIRST = /id="mh-notice-credit"/;
+  var stats = { version: '1.2.2', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
   function later(ms) { clearTimeout(ft); ft = setTimeout(free, ms); }
   function free() {
     var b = document.body, h = document.documentElement;
@@ -10200,7 +10203,7 @@ log('פעיל');
     }
     if (!mine) { return false; }
     if (!turn) {
-      turn = ps.some(function (p) { return p !== mine && p.frequency === 'once' && p.location === 'global' && here(p) && seen.indexOf(p.id) < 0; }) ? 'other' : 'notice';
+      turn = ps.some(function (p) { return p !== mine && here(p) && (FIRST.test(p.popup_value || '') || (p.frequency === 'once' && p.location === 'global' && seen.indexOf(p.id) < 0)); }) ? 'other' : 'notice';
       stats.turn = turn;
     }
     move(mine, turn === 'notice' ? 'home' : 'not-now');
@@ -10227,7 +10230,7 @@ log('פעיל');
   try {
     if (!hook()) { t = setInterval(function () { try { if (hook() || ++n > 1200) { clearInterval(t); } } catch (e) { stats.errors++; clearInterval(t); } }, 25); }
   } catch (e) { stats.errors++; }
-  window.MH_POPHOME = { version: '1.2.1', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_POPHOME = { version: '1.2.2', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-pophome-v1 */
 
 /* =========================================================
@@ -10256,19 +10259,44 @@ log('פעיל');
 /* mh-productbar-v1 */
 
 /* =========================================================
-   MH Words v1.0.0 | 2026-12-26 (בילד BzGVLZft של Hyperzod)
+   MH Words v1.1.0 | 2026-12-27 (v1.0.0: 26.12, בילד BzGVLZft של Hyperzod)
    תיבת הקופונים החדשה בקופה משתמשת ב-5 מילים שאין להן תרגום בחבילת השפה, ולכן הופיעו באנגלית ("View coupons", "Save ₪10 with …").
    ממלאים רק מפתח חסר: ברגע שהמילה קיימת בחבילה (אדמין) — היא גוברת. הכותרת = הטקסט הקיים מהאדמין (useCoupons).
-   בדיקה: capture/build-check/coupons.mjs
+   v1.1.0 (תקלת האשראי 27.12): הודעות קופצות (setToast) שכתובות באנגלית בקוד של Hyperzod, ושגיאת שרת גולמית אחת בתשלום:
+   Undefined array key "payment_url" = Grow לא החזירה דף תשלום, ולכן אין חיוב. ההודעה על המסך 2.5 שניות (קבוע אצלם) — טקסט קצר.
+   "לא חויבתם" רק שם; בשאר הודעות התשלום תרגום בלי הבטחה. הודעה שלא ברשימה עוברת כמו שהיא.
+   בדיקה: capture/build-check/coupons.mjs, capture/credit-down-27.12/toast.mjs
    ========================================================= */
 (function () {
   if (window.__MH_WORDS__) { return; }
   window.__MH_WORDS__ = true;
-  var S = null, n = 0, t, st = { version: '1.0.0', filled: [], errors: 0 };
+  var S = null, n = 0, t, st = { version: '1.1.0', filled: [], toasts: 0, errors: 0 };
+  var TOAST = [
+    [/payment_url/, 'דף התשלום לא נפתח, ולא חויבתם. נסו שוב.'],
+    [/^Unable to open the payment page/, 'דף התשלום לא נפתח. נסו שוב בעוד רגע.'],
+    [/^Payment failed$/, 'התשלום לא עבר. נסו שוב.'],
+    [/^An error occurred while processing your payment/, 'אירעה תקלה בתשלום. נסו שוב.'],
+    [/^An error occurred while processing the request$/, 'אירעה תקלה בשליחת ההזמנה.'],
+    [/^Checking order type availability/, 'בודקים זמינות. נסו שוב בעוד רגע.'],
+    [/^(.+) is currently unavailable\.$/, '$1 לא זמין כרגע.'],
+    [/^No slots available$/, 'אין שעות פנויות.'],
+    [/^You.ve reached the maximum allowed quantity/, 'הגעתם לכמות המרבית.'],
+    [/^Location permission is Disable/, 'אין גישה למיקום במכשיר.'],
+    [/^Review submitted$/, 'הדירוג נשלח.'],
+    [/^You.re Offline$/, 'אין חיבור לאינטרנט.'],
+    [/^You.re back Online$/, 'החיבור לאינטרנט חזר.']
+  ];
+  function pack() { var b = S.getters.getBootSettings, p = b && b.language_client; return p && /[א-ת]/.test((p.generalMessages || {}).useCoupons || '') ? p : null; }   /* רק חבילה עברית */
+  function toast(m) {   /* רץ מיד אחרי ש-Hyperzod שמרה את ההודעה ולפני שהיא מצוירת — האנגלית לא מהבהבת */
+    try {
+      if (!m || !m.message || !pack()) { return; }
+      TOAST.some(function (x) { var a = x[0].exec(String(m.message)); if (!a) { return false; } m.message = x[1].replace('$1', a[1] || ''); st.toasts++; return true; });
+    } catch (e) { st.errors++; }
+  }
   function fill() {
     try {
-      var b = S.getters.getBootSettings, p = b && b.language_client, g = (p && p.generalMessages) || {};
-      if (!/[א-ת]/.test(g.useCoupons || '')) { return; }   /* רק חבילה עברית */
+      var p = pack(), g = p && p.generalMessages;
+      if (!p) { return; }
       var add = {
         common: { save: 'חסכו', 'with': 'עם', freeDelivery: 'משלוח חינם', expiresIn: 'בתוקף עוד' },
         generalMessages: { viewCoupons: g.useCoupons }
@@ -10282,7 +10310,7 @@ log('פעיל');
   function hook() {
     try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { S = null; }
     if (!S) { return false; }
-    S.subscribe(function (m) { if (m.type === 'setBootSettings') { fill(); } });
+    S.subscribe(function (m) { if (m.type === 'setBootSettings') { fill(); } else if (m.type === 'setToast') { toast(m.payload); } });
     fill();
     return true;
   }
