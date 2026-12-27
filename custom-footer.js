@@ -10161,12 +10161,14 @@ log('פעיל');
 
 
 /* ============================================================
-   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.0 | 2026-12-26 (v1.1.0: 22.12, v1.0.0: 17.12)
+   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.1 | 2026-12-27 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
    (שיווק 16.12 + ops 17.12: גוגל מוריד דפים שחלון מכסה כשנכנסים אליהם, ו-40% מהכניסות מגוגל נוחתות בדפי עסק.
    ה-API של Hyperzod שומר location רק global / merchant — 'home' חוזר 422)
    הקוד של Hyperzod (promotional-popup → filteredPopups) כבר מציג חלון כש-location === $route.name. כאן משנים בצד הלקוח את
    location של החלונות שב-HOME ל-'home' — כשה-boot נשמר ב-store (subscribe ל-setBootSettings) וגם אם הוא כבר שם.
-   חלון שכבר נפתח בדף אחר יורד מהרשימה, ו-Hyperzod משחררת את נעילת הגלילה ב-beforeUnmount שלו.
+   חלון שכבר נפתח בדף אחר יורד מהרשימה.
+   v1.2.1 (27.12): מבילד Bhh5PEGV (24.12) כתוב ברכיב החלון של Hyperzod beforeUnmount פעמיים, והשני דורס את זה שמשחרר את הגלילה. חלון שירד בלי X
+   (הקוד שלנו הגיע אחרי שהוא נפתח בדף עסק, או "חזור") השאיר דף נעול: במחשב דף העסק לא נגלל, בנייד הדף הבא. free() משחרר כשאין חלון פתוח.
    v1.1.0 (שיווק 17.12, דוד 22.12 "מאשר"): מי שעוד לא ענה בפס העוגיות ("מאשר" / "רק הכרחיות") — החלון מחכה לתשובה ונפתח מיד אחריה.
    קודם הוא כיסה את הפס, ומי שנכנס ממודעה לדף הבית לא נספר. מי שכבר ענה — החלון מיד, כמו קודם.
    v1.2.0 (דוד 26.12: הודעה על התקנון, פעם אחת לכל לקוח, עם תזמון): חלון שבתוכן שלו data-mh-show="<מ->/<עד->" (ISO) מוצג רק בזמן הזה,
@@ -10180,8 +10182,15 @@ log('פעיל');
   window.__MH_POPHOME__ = true;
   var HOME = { '6a3fe98815992dd0a00d1302': 1 };   /* "הורידו לנייד- רק בדפדפן". ponytail: רשימת מזהים — אם יהיו עוד, סימון בכותרת החלון באדמין */
   var SHOW = /data-mh-show="(\d[^"\/]+)\/(\d[^"]+)"/, turn = '';   /* turn: של מי הכניסה הזאת — 'notice' / 'other' */
-  var stats = { version: '1.2.0', hooked: 0, moved: 0, turn: '', errors: 0 }, S = null, n = 0, t;
-  function move(p, at) { if (p.location !== at) { p.location = at; stats.moved++; } }
+  var stats = { version: '1.2.1', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
+  function later(ms) { clearTimeout(ft); ft = setTimeout(free, ms); }
+  function free() {
+    var b = document.body, h = document.documentElement;
+    if (b.style.overflow !== 'hidden' && !b.classList.contains('c-overflow-y-hidden')) { return; }
+    if (document.querySelector('.v-overlay--active')) { later(1000); return; }   /* יש חלון פתוח — הנעילה שלו; בודקים שוב אחרי שייסגר */
+    b.style.overflow = h.style.overflow = ''; b.classList.remove('c-overflow-y-hidden'); stats.freed++;
+  }
+  function move(p, at) { if (p.location !== at) { p.location = at; stats.moved++; later(400); } }
   function notice(ps) {
     var app = !!window.ReactNativeWebView, now = Date.now(), seen = S.getters.getShowedPopups || [], mine = null, i, m;
     function here(p) { return !p.visible_on || p.visible_on === 'both' || (p.visible_on === 'mobile') === app; }
@@ -10210,6 +10219,7 @@ log('פעיל');
     function again() { try { fix(); } catch (e) { stats.errors++; } }
     S.subscribe(function (m) { if (m.type === 'setBootSettings') { again(); } });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#mh-consent button')) { again(); } });   /* הפס שמר את התשובה לפני שהלחיצה מגיעה לכאן */
+    try { document.getElementById('app').__vue_app__.config.globalProperties.$router.afterEach(function () { later(400); }); } catch (e) { stats.errors++; }
     stats.hooked++;
     fix();
     return true;
@@ -10217,7 +10227,7 @@ log('פעיל');
   try {
     if (!hook()) { t = setInterval(function () { try { if (hook() || ++n > 1200) { clearInterval(t); } } catch (e) { stats.errors++; clearInterval(t); } }, 25); }
   } catch (e) { stats.errors++; }
-  window.MH_POPHOME = { version: '1.2.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_POPHOME = { version: '1.2.1', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-pophome-v1 */
 
 /* =========================================================
