@@ -7798,7 +7798,8 @@ log('פעיל');
    v1.6.0 29.11, דוד: הסדר (פתוחים קודם) גם ב"שתי שורות" — grid2(), רשת עם מקום לכל כרטיס; snap רק אחרי נגיעה ראשונה —
    ב-WebKit שורות נפתחו באמצע/בסוף אחרי הסידור;
    v1.7.0 3.12, maale-ops/דוד: הפרדס ראשון ב"חלבי?" עד מוצ"ש 5.12 23:59 (מבצע PARDES10) — PINS עם until, כמה קבועים באוסף אחד;
-   v1.7.1 6.12: ההצמדה של הפרדס הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר)
+   v1.7.1 6.12: ההצמדה של הפרדס הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר;
+   v1.7.2 27.12, שיווק/דוד: פסטה בסטה ראשונה ב"חלבי?" הערב 18:00–23:59 — PINS עם from)
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7815,7 +7816,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.7.1';
+  var VERSION = '1.7.2';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -7930,14 +7931,15 @@ log('פעיל');
   /* מקום קבוע לעסק באוסף (דוד 5.11: ריקו סלט שני ב"חלבי?"). באדמין אי אפשר לסדר — רק לסמן, והרשימה נשמרת בסדר של
      רשימת הבחירה שם. רק כשהעסק פתוח: סגור נשאר עם הסגורים לפי שעת הפתיחה; פתוח יחיד = ראשון.
      always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים").
-     until = עד מתי (מבצע זמני) — אחריו הקבוע נעלם והסדר חוזר לבד, בלי לכבות (3.12: הפרדס עד מוצ"ש). */
+     until = עד מתי (מבצע זמני) — אחריו הקבוע נעלם והסדר חוזר לבד, בלי לכבות (3.12: הפרדס עד מוצ"ש). from = ממתי (27.12: פסטה בסטה מ-18:00). */
   var PINS = [
+    { title: /חלבי/, id: '6a99133ff5fab03f1405e772', pos: 1, from: Date.parse('2026-12-27T18:00:00+02:00'), until: Date.parse('2026-12-27T23:59:00+02:00') },   /* Pasta Basta — מבצע הערב, דוד 27.12: מ-18:00 */
     { title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 },                    /* Ricco salad */
     { title: /מכולות/, id: '6a96c723644ae747fe064e93', pos: 1, always: true }     /* Milk */
   ];
   /* כל הקבועים הפעילים של האוסף לפי המקום (1 לפני 2), או null */
   function pinFor(title) {
-    var now = Date.now(), out = PINS.filter(function (p) { return p.title.test(title || '') && !(now >= p.until); });
+    var now = Date.now(), out = PINS.filter(function (p) { return p.title.test(title || '') && !(now < p.from) && !(now >= p.until); });
     return out.length ? out.sort(function (a, b) { return a.pos - b.pos; }) : null;
   }
   /* items בסדר ה-DOM ({rank, id} או null) → style.order לכל אינדקס: לפי rank ואז ה-DOM, וכל עסק קבוע במקומו בין הפתוחים */
@@ -8144,7 +8146,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_NOCASH__) { return; }
   window.__MH_NOCASH__ = true;
-  var VERSION = '1.7.1';
+  var VERSION = '1.7.2';
   var NO_CASH = {
     '6a9c4df444043fb3f601ba52': 'מפגש השייח - 07',
     '6aa009fe4eeca5500e07e6d2': 'מחניודה',          /* דוד 21.10 */
@@ -9946,19 +9948,21 @@ log('פעיל');
 })();
 
 /* ============================================================
-   סוף מבצע בלי לזכור לכבות — MH PromoEnd v1.0.0 | 2026-12-03
+   סוף מבצע בלי לזכור לכבות — MH PromoEnd v1.1.0 | 2026-12-27 (v1.0.0: 3.12)
    (maale-ops/דוד 3.12: פופאפ הפרדס עד מוצ"ש 5.12 23:59, "נעלם לבד"; לפופאפים של Hyperzod אין תאריך סיום)
    תוכן עם data-mh-until="<ISO עם אזור זמן>" — אחרי הזמן הזה הוא לא מוצג:
    - בפופאפ (Promotions → Popups, HTML): נסגר ב-X של Hyperzod (הבא בתור קופץ כרגיל), ועד שנסגר — מוסתר עם הרקע הכהה,
      בלי הבהוב. ההסתרה ב-:has על התוכן ולא על המעטפת — Vue יכול למחזר את המעטפת לפופאפ הבא.
    - בכל מקום אחר (למשל סקשן Custom HTML): display:none.
+   v1.1.0 (פסטה בסטה 27.12, 18:00–22:00): סקשן עם data-mh-from="<ISO>" לצד data-mh-until מוסתר עד השעה הזאת. ההתחלה והסיום קורים בזמן גם בדף שנשאר פתוח.
+   (לחלון של Hyperzod יש data-mh-show — MH PopHome)
    נכשל-פתוח: בלי ה-JS הפופאפ ממשיך לקפוץ עד שמכבים אותו באדמין. בדיקה: window.MH_PROMOEND.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_PROMOEND__) { return; }
   window.__MH_PROMOEND__ = true;
-  var stats = { version: '1.0.0', closed: 0, hidden: 0, errors: 0 };
+  var stats = { version: '1.1.0', closed: 0, hidden: 0, waited: 0, errors: 0 };
   function end(el) {
     el.setAttribute('data-mh-ended', '');   /* ה-CSS למטה מסתיר את המעטפת מיד */
     if (!el.closest('.v-overlay')) { el.style.display = 'none'; stats.hidden++; return; }
@@ -9969,7 +9973,12 @@ log('פעיל');
   }
   function scan(root) {
     var els = root.querySelectorAll('[data-mh-until]:not([data-mh-ended])'), now = Date.now();
-    for (var i = 0; i < els.length; i++) { if (now >= Date.parse(els[i].getAttribute('data-mh-until'))) { end(els[i]); } }   /* תאריך שגוי (NaN) = לא נוגעים */
+    for (var i = 0; i < els.length; i++) {   /* תאריך שגוי (NaN) = לא נוגעים */
+      var el = els[i], from = Date.parse(el.getAttribute('data-mh-from')), until = Date.parse(el.getAttribute('data-mh-until')), next = now < from ? from : until;
+      if (now >= until) { end(el); continue; }
+      if (el.hasAttribute('data-mh-from')) { el.style.display = now < from ? 'none' : ''; if (now < from) { stats.waited++; } }
+      if (el.mhNext !== next && next - now < 864e5) { el.mhNext = next; setTimeout(function () { scan(document); }, next - now); }   /* דף שנשאר פתוח: מתחלף בזמן */
+    }
   }
   try {
     var st = document.createElement('style');
@@ -9988,7 +9997,7 @@ log('פעיל');
     }).observe(document.documentElement, { subtree: true, childList: true });
     scan(document);
   } catch (e) { stats.errors++; }
-  window.MH_PROMOEND = { version: '1.0.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_PROMOEND = { version: '1.1.0', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-promoend-v1 */
 })();
 
