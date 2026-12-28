@@ -110,6 +110,7 @@ for(const s of p.sections){const h=((s.attributes.find(a=>a.key=="CustomHTML")||
 5. **Open the editor.** Click **Edit Custom HTML**. The modal reads "**Custom HTML** — Enter your custom HTML code below." It has a code editor with line numbers and folding (it looks like CodeMirror), and **Cancel**, **Save and Apply** and ×.
 6. **Replace the code.** David clicks into the code, selects all and pastes. For Claude (verified 29.11 on Milk's hero + about):
    - **David's Chrome runs on HIS computer.** `pbcopy` on this Mac does not reach it: the extension's `cmd+v` pastes **David's** clipboard (29.11 his own text landed in the editor; Cancel, nothing saved).
+   - **Exception, verified 28.12:** the Mac mini's Chrome (deviceId 6a7ded49) runs on the same computer as the session. There `LANG=he_IL.UTF-8 pbcopy < <file>`, then click into the code, `cmd+a`, `cmd+v` works. Check `pbpaste | wc -c` first and put the old content back afterwards.
    - **Typing is out:** the editor auto-closes tags (verified 29.11: typing `<b>y` added `</b></i>`).
    - **What works:**
      1. Push the file first; it is fetched from GitHub Pages.
