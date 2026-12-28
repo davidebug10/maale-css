@@ -14,7 +14,11 @@
 if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 /* ============================================================
-   הכתובת של הלקוח בראש האתר + שחזור בכל כניסה — MH Loc  |  v1.1.0 | 2026-12-23
+   הכתובת של הלקוח בראש האתר + שחזור בכל כניסה — MH Loc  |  v1.2.0 | 2026-12-28 (v1.1.0: 23.12)
+   v1.2.0: לקוח חדש שנכנס לכתובת הראשית (/ או /he) נתקע במסך "ברוך הבא / הזן מספר טלפון" של Hyperzod במקום להגיע לדף הבית.
+   Hyperzod מעבירה הביתה רק אם המסך הזה כבר נטען כשהמיקום מתקבל (b6: t.name === "welcome"), ומאז שהוא קובץ נפרד
+   (kk7MM4jG, 22.12) הוא מגיע לפעמים אחרי המיקום — טלפון איטי ואינטרנט איטי: 3 מתוך 3. עכשיו, כשהמסך נטען ויש כבר מיקום →
+   דף הבית (אותו כלל של Hyperzod עצמה בשומר הניווט), עם השאילתה (utm). בדיקה: capture/welcome-28.12/welcome.mjs
    v1.1.0 (בילד Bw8LDuUK): Hyperzod מורידה את נתוני ה-boot כבר בראש הדף גם ללקוח עם מיקום ובאפליקציה, ולכן הבדיקה שלה קורית
    לפעמים לפני שהקובץ הזה רץ — הסימון המוקדם מפסיד, דף הבית נטען לנקודת ברירת המחדל ואז שוב לכתובת. ומאותו בילד בקשת מיקום
    חדשה מבטלת את הקודמת (reverseGeocode מחזיר 0). לכן: (א) הפסדנו → מיד reverseGeocode לנקודה שזכרנו, והדריסה מתבטלת לפני
@@ -40,8 +44,8 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   'use strict';
   if (window.__MH_LOC__) { return; }
   window.__MH_LOC__ = true;
-  var VERSION = '1.1.0', KEY = 'mh-loc', SEEN = 'mh-loc-s', RADIUS = 60, PICK = 'בחרו כתובת למשלוח';
-  var stats = { version: VERSION, early: false, remembered: 0, restores: 0, restoreResult: null, pill: '', errors: 0 };
+  var VERSION = '1.2.0', KEY = 'mh-loc', SEEN = 'mh-loc-s', RADIUS = 60, PICK = 'בחרו כתובת למשלוח';
+  var stats = { version: VERSION, early: false, remembered: 0, restores: 0, restoreResult: null, pill: '', welcome: 0, errors: 0 };
   var started = Date.now(), lastLocCommit = 0, attempts = 0, hooked = false, busy = false, first = false;
   function num(v) { v = parseFloat(v); return isFinite(v) ? v : null; }
   function mem() { try { var m = JSON.parse(localStorage.getItem(KEY)); return m && num(m.lat) !== null && num(m.lng) !== null ? m : null; } catch (e) { return null; } }
@@ -61,7 +65,8 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
       sessionStorage.setItem('appInitialized', 'true'); stats.early = true;
     }
   } catch (e) { stats.errors++; }
-  function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
+  function app(k) { try { return document.getElementById('app').__vue_app__.config.globalProperties[k]; } catch (e) { return null; } }
+  function store() { return app('$store'); }
   function defPt(S) {
     try { var d = S.getters.getDefaultLocation, l = d && d.enabled !== false && d.default_location; return l ? [num(l.lat), num(l.lng)] : null; } catch (e) { return null; }
   }
@@ -100,6 +105,18 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   }
   var pend = false;
   function schedule() { if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; try { pill(); } catch (e) { stats.errors++; } }); } }
+  /* v1.2.0: המסך "ברוך הבא" נטען אחרי המיקום — אף אחד כבר לא יעביר משם. ההשהיה: אם Hyperzod בדיוק מעבירה, היא קודמת */
+  function leave(S) {
+    var R = app('$router');
+    R.isReady().then(function () {
+      setTimeout(function () {
+        var r = R.currentRoute.value;
+        if (r.name !== 'welcome' || r.query.via === 'admin' || !pt(S.getters.getSelectedLocation)) { return; }
+        stats.welcome++;
+        R.replace({ name: 'home', params: { lang: r.params.lang }, query: r.query }).catch(function () { stats.errors++; });
+      }, 60);
+    }).catch(function () { stats.errors++; });
+  }
   function hook(S) {
     if (hooked || typeof S.subscribe !== 'function') { return; }
     hooked = true;
@@ -110,6 +127,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         else if (/address|login|logged/i.test(mu.type || '')) { schedule(); }
       } catch (e) { stats.errors++; }
     });
+    leave(S);
   }
   try {
     var tick = setInterval(run, 400);
@@ -7799,7 +7817,8 @@ log('פעיל');
    ב-WebKit שורות נפתחו באמצע/בסוף אחרי הסידור;
    v1.7.0 3.12, maale-ops/דוד: הפרדס ראשון ב"חלבי?" עד מוצ"ש 5.12 23:59 (מבצע PARDES10) — PINS עם until, כמה קבועים באוסף אחד;
    v1.7.1 6.12: ההצמדה של הפרדס הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר;
-   v1.7.2 27.12, שיווק/דוד: פסטה בסטה ראשונה ב"חלבי?" הערב 18:00–23:59 — PINS עם from)
+   v1.7.2 27.12, שיווק/דוד: פסטה בסטה ראשונה ב"חלבי?" הערב 18:00–23:59 — PINS עם from;
+   v1.7.3 28.12: ההצמדה של פסטה בסטה הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר)
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7816,7 +7835,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.7.2';
+  var VERSION = '1.7.3';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -7933,7 +7952,6 @@ log('פעיל');
      always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים").
      until = עד מתי (מבצע זמני) — אחריו הקבוע נעלם והסדר חוזר לבד, בלי לכבות (3.12: הפרדס עד מוצ"ש). from = ממתי (27.12: פסטה בסטה מ-18:00). */
   var PINS = [
-    { title: /חלבי/, id: '6a99133ff5fab03f1405e772', pos: 1, from: Date.parse('2026-12-27T18:00:00+02:00'), until: Date.parse('2026-12-27T23:59:00+02:00') },   /* Pasta Basta — מבצע הערב, דוד 27.12: מ-18:00 */
     { title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 },                    /* Ricco salad */
     { title: /מכולות/, id: '6a96c723644ae747fe064e93', pos: 1, always: true }     /* Milk */
   ];
