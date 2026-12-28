@@ -226,79 +226,64 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    Custom Global Scripts - מעלה המשלוחים
    ============================================================ */
 
-/* ✅ סקריפט #1: בחירת ישראל אוטומטית בטופס הוספת כתובת (גרסה משודרגת 2026-04-27) */
+/* ============================================================
+   שמירת כתובת שהגיעה מהסיכה — MH AddrSave v1.0.0 | 2026-12-28 (במקום "סקריפט #1: בחירת ישראל אוטומטית", 27.4)
+   לקוח תיקן את הסיכה של כתובת שמורה, ראה בקופה את הכתובת הנכונה ועדיין קיבל "המשלוח אינו ניתן לשירות". שתי תקלות של Hyperzod:
+   1. בכל אזור המשלוחים שלנו המפה מחזירה כתובת בלי מדינה. אחרי "אתר אותי" (או סיכה בלי עיגול) נוסף לטופס שדה חובה "Country",
+      ומהבילד kk7MM4jG (22.12) הבחירה בו לא נקלטת, גם ביד (הרכיב לא כותב ל-selectedCountry). השדה מוסתר אצלנו, ולכן "שמור כתובת"
+      לא עשה כלום. כשהשדה מופיע כותבים לרכיב את ישראל, ורק אז הוא מוסתר (data-mh-il, חלק 44): אם נכשל, הלקוח רואה אותו.
+   2. עריכה של כתובת שמורה מעדכנת את הרשימה ולא את העותק שהקופה שולחת לשרת (deliveryAddress, נשמר גם אחרי סגירת האפליקציה):
+      הקופה מציגה את הכתובת החדשה ושואלת על המיקום הישן. מרעננים את העותק מהרשימה כשהמיקום שלהם שונה.
+   בדיקה: window.MH_ADDRSAVE.stats(), capture/build-check/addr.mjs
+   ============================================================ */
 (function () {
-  const COUNTRY = 'Israel';
-  let isProcessing = false;
-
-  function selectIsrael() {
-    const input = document.querySelector('#country');
-    if (!input) return;
-    if (input.value && input.value.toLowerCase() === COUNTRY.toLowerCase()) {
-      return;
-    }
-    if (isProcessing) return;
-    isProcessing = true;
-
-    const field = input.closest('.v-field');
-    if (!field) {
-      isProcessing = false;
-      return;
-    }
-    const arrow = field.querySelector('.v-autocomplete__menu-icon');
-    if (!arrow) {
-      isProcessing = false;
-      return;
-    }
-
-    arrow.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    arrow.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-    arrow.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-
-    setTimeout(() => {
-      input.focus();
-      input.value = COUNTRY;
-      input.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    }, 80);
-
-    const interval = setInterval(() => {
-      const items = document.querySelectorAll(
-        '.v-overlay-container .v-list-item'
-      );
-      for (const item of items) {
-        if (
-          item.textContent &&
-          item.textContent.trim().toLowerCase() === COUNTRY.toLowerCase()
-        ) {
-          item.click();
-          clearInterval(interval);
-          isProcessing = false;
-          return;
-        }
+  'use strict';
+  if (window.__MH_ADDRSAVE__) { return; }
+  window.__MH_ADDRSAVE__ = true;
+  var stats = { version: '1.0.0', filled: 0, refreshed: 0, errors: 0 }, n = 0, t;
+  function form() {   /* ב-production מגיעים לרכיב רק מ-#app._vnode */
+    var found = null;
+    (function node(v, d) {
+      if (!v || found || d > 300) { return; }
+      if (v.component) {
+        var p = v.component.proxy;
+        if (p && typeof p.setCountry === 'function' && 'selectedCountry' in p) { found = p; return; }
+        node(v.component.subTree, d + 1);
       }
-    }, 150);
-
-    setTimeout(() => {
-      clearInterval(interval);
-      isProcessing = false;
-    }, 4000);
+      if (v.suspense) { node(v.suspense.activeBranch, d + 1); }
+      if (Array.isArray(v.children)) { for (var i = 0; i < v.children.length && !found; i++) { node(v.children[i], d + 1); } }
+    })(document.getElementById('app')._vnode, 0);
+    return found;
   }
-
-  document.addEventListener('focusin', (e) => {
-    if (e.target && e.target.id === 'country') {
-      setTimeout(selectIsrael, 50);
-    }
-  });
-
-  new MutationObserver(() => {
-    const input = document.querySelector('#country');
-    if (input && (!input.value || input.value.toLowerCase() !== COUNTRY.toLowerCase())) {
-      setTimeout(selectIsrael, 100);
-    }
-  }).observe(document.body, {
-    childList: true,
-    subtree: true
-  });
+  function country() {
+    var input = document.getElementById('country'), box = input && input.closest('#AddressInputCountry');
+    if (!box || box.hasAttribute('data-mh-il')) { return; }
+    try {
+      var f = form(), il = f && f.countries.find(function (c) { return c.code === 'IL'; });
+      if (!il) { return; }
+      if (!f.selectedCountry) { f.selectedCountry = il; f.setCountry(il); stats.filled++; }
+      box.setAttribute('data-mh-il', '');
+    } catch (e) { stats.errors++; }
+  }
+  function refresh(S) {
+    try {
+      var d = S.getters.getDeliveryAddress, a = d && (S.getters.getAddresses || []).find(function (x) { return x._id === d._id; });
+      if (a && String(a.location_lat_lon) !== String(d.location_lat_lon)) { S.commit('setDeliveryAddress', a); stats.refreshed++; }
+    } catch (e) { stats.errors++; }
+  }
+  function hook() {
+    var S = null; try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) {}
+    if (!S) { return false; }
+    S.subscribe(function (mu) { if (mu.type === 'updateAddress' || mu.type === 'setAddresses') { refresh(S); } });
+    refresh(S);   /* מי שכבר נתקע עם העותק הישן */
+    return true;
+  }
+  try {
+    new MutationObserver(country).observe(document.body, { childList: true, subtree: true });
+    if (!hook()) { t = setInterval(function () { if (hook() || ++n > 1200) { clearInterval(t); } }, 25); }
+  } catch (e) { stats.errors++; }
+  window.MH_ADDRSAVE = { stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-addrsave-v1 */
 })();
 
 

@@ -5873,7 +5873,8 @@ html body :is(.scheme-address-editor, .v-navigation-drawer .address-panel-swap) 
 html body :is(.scheme-address-editor, .v-navigation-drawer .address-panel-swap) #AddressInputContactName {
     margin: 0 0 12px !important;
 }
-html body :is(.scheme-address-editor, .v-navigation-drawer .address-panel-swap) #AddressInputCountry {
+/* שדה "Country" של Hyperzod: מוסתר רק אחרי ש-MH AddrSave מילא אותו (28.12: שדה חובה מוסתר וריק חסם את "שמור כתובת") */
+html body :is(.scheme-address-editor, .v-navigation-drawer .address-panel-swap) #AddressInputCountry[data-mh-il] {
     display: none !important;
 }
 /* טלפון: Hyperzod בונה את השדה משמאל לימין (דגל קבוע בשמאל, אחריו +972, אחריו הספרות). בתוך הטופס
