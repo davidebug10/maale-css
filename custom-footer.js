@@ -5168,7 +5168,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_LANG__) { return; }
   window.__MH_LANG__ = true;
-  var VERSION = '1.6.0';
+  var VERSION = '1.6.1';
   /* סלקטור → { אנגלית: עברית } */
   var MAP = [
     /* '.product-customizable-tag' "Customizable" → "ניתן להתאמה" — הוסר 23.10 (מת: היום Hyperzod מציירת שם
@@ -5184,6 +5184,8 @@ log('פעיל');
     /* \n = שבירת שורה בתווית במנוחה (white-space: pre-line בחלק 44); בתווית הצפה היא נהיית רווח */
     { sel: '[data-ref="OtherType"] .v-field-label', text: { 'Save as': 'אחר - מה הכתובת הזאת בשבילך?\n(לדוגמא - הבית של משה)' } },
     /* מסך "ניהול כתובות" (23.9): תג הכתובת הפעילה, טעינה, וחלונית "אפשרויות כתובת" (מחרוזות קשיחות באנגלית בקוד של Hyperzod) */
+    /* 28.12: כותרת המגירה "הוספת כתובת" במחשב, מחרוזת קשיחה באנגלית אצל Hyperzod (בטלפון ובעריכה היא מהחבילה). div:first-child = רק הכותרת, בלי כפתור הסגירה */
+    { sel: '.delivery-address.scheme-address-editor .v-card-title > div:first-child', text: { 'Add New Address': 'הוסף כתובת חדשה' } },
     { sel: '#addresses .scheme-status-badge', text: { 'Active': 'פעילה' } },
     { sel: '#addresses p.tw-mt-4', text: { 'Loading Addresses...': 'טוען כתובות...' } },
     { sel: '.v-bottom-sheet__content .half-sheet__header', text: { 'Address options': 'אפשרויות כתובת' } },   /* 23.12 (h8BT8wnw): הכותרת עברה מ-.v-card-title */
@@ -5488,7 +5490,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   רחובות של מעלה אדומים שגוגל לא מכיר — MH Streets  |  v1.0.2 | 2026-09-22 (v1.0.2: ניסוחים לבקשת דוד — placeholder 'כתובת בגוש אדומים', תג 'רחוב חדש · אשרו את המיקום במפה')
+   רחובות שגוגל לא מכיר — MH Streets  |  v1.1.0 | 2026-12-28 (v1.1.0: גם כפר אדומים, ישוב = איבר רביעי בשורה; חיפוש בלי ה"א הידיעה. v1.0.2, 22.9: ניסוחים לבקשת דוד — placeholder 'כתובת בגוש אדומים', תג 'רחוב חדש · אשרו את המיקום במפה')
    הבעיה (לקוח אמיתי, 22.9): "הפסנתר" ו"הר הלבונה" לא נמצאו בחיפוש הכתובת. חיפוש
    הכתובות של Hyperzod עובר דרך Google Places (השרת שלהם, /store/v1/places/search),
    ול-Google פשוט אין את הרחובות החדשים של מעלה אדומים (נבדק גם Mapbox ו-OSM: אין).
@@ -5514,7 +5516,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_STREETS__) { return; }
   window.__MH_STREETS__ = true;
-  var VERSION = '1.0.2', CITY = 'מעלה אדומים', MAX = 3;
+  var VERSION = '1.1.0', CITY = 'מעלה אדומים', MAX = 3;
   /* [שם רחוב לתצוגה, lat, lng] — מקור: GovMap 22.9.2026 (146 רחובות; 4 שאין להם מיקום בשום מפה: הזוגן, החורן, החלמונית, השרון) */
   var STREETS = [
   ["אבני החושן",31.775122,35.301897],
@@ -5662,17 +5664,22 @@ log('פעיל');
   ["שדות",31.791376,35.340807],
   ["כלי שיר",31.779524,35.296279],
   ["שלהבת",31.787469,35.329969],
-  ["תלמי יוסף",31.790594,35.332429]
+  ["תלמי יוסף",31.790594,35.332429],
+  /* 28.12, כפר אדומים: הרחובות מהרשימה הרשמית שהחיפוש לא מחזיר (audit: capture/burekas-28.12/audit2.py). נקודות: OpenStreetMap ו-reverseGeocode של Hyperzod */
+  ["ערבות הנחל",31.8231,35.342,"כפר אדומים"],
+  ["ארץ חיטה",31.82313,35.33278,"כפר אדומים"],
+  ["כפות תמרים",31.823,35.33211,"כפר אדומים"],
+  ["פרי הגפן",31.82243,35.33291,"כפר אדומים"]
 ];
   var PREF = /^(סמטת|סמ|שכונת|שכ|שדרות|שד|מבוא|נתיב|משעול|רחוב|רח|דרך|ככר|כיכר)\s+/;
-  var CITY_WORDS = ['מעלה', 'אדומים', 'ישראל'];
+  var CITY_WORDS = ['מעלה', 'כפר', 'אדומים', 'ישראל'];
   function norm(s) {
     return String(s || '').replace(/["'׳״]/g, '').replace(/[‎‏‪-‮]/g, '')
       .replace(/[-–—,]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   var INDEX = STREETS.map(function (r) {
     var full = norm(r[0]);
-    return { name: r[0], full: full, core: full.replace(PREF, ''), lat: r[1], lng: r[2] };
+    return { name: r[0], city: r[3] || CITY, full: full, core: full.replace(PREF, ''), lat: r[1], lng: r[2] };
   });
   /* "הפסנתר 8 מעלה אדומים" → { key:'הפסנתר', num:'8' }. מילות העיר (גם חלקיות, בזמן הקלדה) נזרקות. */
   function parse(q) {
@@ -5691,6 +5698,7 @@ log('פעיל');
     }
     return { key: norm(words.join(' ')).replace(PREF, ''), num: num };
   }
+  function bare(t) { return t.replace(/(^| )ה/g, '$1'); }
   function find(q) {
     var p = parse(q);
     if (p.key.length < 2) { return []; }
@@ -5700,28 +5708,29 @@ log('פעיל');
       if (s.core === p.key || s.full === p.key) { exact.push(s); }
       else if (s.core.indexOf(p.key) === 0 || s.full.indexOf(p.key) === 0) { starts.push(s); }
     }
+    if (!exact.length && !starts.length) { exact = INDEX.filter(function (s) { return bare(s.core) === bare(p.key); }); }   /* "ערבות נחל" = "ערבות הנחל" */
     return exact.concat(starts).slice(0, MAX).map(function (s) { return { street: s, num: p.num }; });
   }
   /* Google כבר החזירה שורת רחוב (לא עסק) לרחוב הזה בעיר? אז אין מה להוסיף. */
   function googleHas(list, s) {
     for (var i = 0; i < list.length; i++) {
       var a = norm(list[i] && list[i].address);
-      if (a.indexOf(CITY) === -1) { continue; }
-      var head = a.split(' ' + CITY)[0].replace(PREF, '').replace(/\s+\d{1,4}[א-ת]?$/, '').trim();
-      if (head === s.core || head === s.full) { return true; }
+      if (a.indexOf(s.city) === -1) { continue; }
+      var head = a.split(' ' + s.city)[0].replace(PREF, '').replace(/\s+\d{1,4}[א-ת]?$/, '').trim();
+      if (head === s.full || bare(head) === bare(s.core)) { return true; }
     }
     return false;
   }
   function makeResult(m) {
     var s = m.street, label = s.name + (m.num ? ' ' + m.num : '');
-    var placeName = label + ', ' + CITY + ', ישראל';
+    var placeName = label + ', ' + s.city + ', ישראל';
     return {
-      address: label + ', ' + CITY + ' <span class="mh-st-tag">רחוב חדש · אשרו את המיקום במפה</span>',
+      address: label + ', ' + s.city + ' <span class="mh-st-tag">' + (s.city === CITY ? 'רחוב חדש · ' : '') + 'אשרו את המיקום במפה</span>',
       place_id: 'mh-street:' + label,
       mapbox_data: {
         id: 'mh.' + label, type: 'Feature', place_type: ['address'], text: label, place_name: placeName,
         center: [s.lng, s.lat], geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
-        context: [{ id: 'place.mh', text: CITY }, { id: 'region.mh', text: 'מחוז ירושלים' }, { id: 'country.mh', text: 'ישראל', short_code: 'il' }]
+        context: [{ id: 'place.mh', text: s.city }, { id: 'region.mh', text: 'מחוז ירושלים' }, { id: 'country.mh', text: 'ישראל', short_code: 'il' }]
       }
     };
   }
@@ -5765,8 +5774,8 @@ log('פעיל');
   function mapboxFeature(m) {
     var s = m.street, label = s.name + (m.num ? ' ' + m.num : '');
     return { id: 'mh.' + label, type: 'Feature', place_type: ['address'], relevance: 1, text: label,
-      place_name: label + ', ' + CITY + ', ישראל', center: [s.lng, s.lat], geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
-      context: [{ id: 'place.mh', text: CITY }, { id: 'region.mh', text: 'מחוז ירושלים' }, { id: 'country.mh', text: 'ישראל', short_code: 'il' }] };
+      place_name: label + ', ' + s.city + ', ישראל', center: [s.lng, s.lat], geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
+      context: [{ id: 'place.mh', text: s.city }, { id: 'region.mh', text: 'מחוז ירושלים' }, { id: 'country.mh', text: 'ישראל', short_code: 'il' }] };
   }
   function hookFetch() {
     if (typeof window.fetch !== 'function') { return; }
