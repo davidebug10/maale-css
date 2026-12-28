@@ -7580,14 +7580,15 @@ html body #MultiVendorBottomNav .v-btn.footer-btn.floating-tab-active:hover { ba
 /* mh-navglass-v1 */
 
 /* =========================================================
-   חלק 53: אזהרת כתובת משלוח בצ'ק-אאוט — MH AddrWarn v2.0.0 | 2026-11-15 (v1.1.0: 1.10; v2.0.0 בסוף החלק: ד + ה)
+   חלק 53: אזהרת כתובת משלוח בצ'ק-אאוט — MH AddrWarn v2.1.0 | 2026-12-28 (v1.1.0: 1.10; v2.0.0: 15.11 ובסוף החלק: ד + ה; v2.1.0: ו)
    הכרטיס #mh-addrwarn נוצר ע"י JS "MH AddrWarn" מעל רכיב הכתובת (.address-card) — בפוטר הצף במובייל
    (.place-order) ובעמוד בדסקטופ. שלושה מצבים: --none (אין כתובת), --set (כתובת נבחרה), --default
    (הכתובת = נקודת ברירת המחדל של החנות, "הנחלים 61") = אדום מלא. בעלים יחיד; לא נוגע בשום רכיב אחר.
    v1.1.0: אחרי שנבחרה כתובת — מינימום (שורה דקה / פס אדום קומפקטי): ב-v1.0.0 הכרטיס הגביה את הפוטר הצף
    והסתיר את האשראי. ריפוד תחתון ל-#checkout בגובה הכרטיס (html.mh-aw-on, ה-JS מודד).
    ========================================================= */
-html body #mh-addrwarn {
+html body #mh-addrwarn,
+html body #mh-aw-far {
     display: flex !important;
     align-items: flex-start !important;
     gap: 10px !important;
@@ -7603,7 +7604,8 @@ html body #mh-addrwarn {
     -webkit-tap-highlight-color: transparent !important;
     font-family: inherit !important;
 }
-html body #mh-addrwarn .mh-aw-ico {
+html body #mh-addrwarn .mh-aw-ico,
+html body #mh-aw-far .mh-aw-ico {
     flex: 0 0 24px !important;
     width: 24px !important;
     height: 24px !important;
@@ -7617,7 +7619,8 @@ html body #mh-addrwarn .mh-aw-ico {
     text-align: center !important;
 }
 html body #mh-addrwarn .mh-aw-body { display: flex !important; flex-direction: column !important; gap: 2px !important; min-width: 0 !important; flex: 1 1 auto !important; }
-html body #mh-addrwarn .mh-aw-title {
+html body #mh-addrwarn .mh-aw-title,
+html body #mh-aw-far .mh-aw-title {
     color: #c8151b !important;
     font-size: 14px !important;
     font-weight: 800 !important;
@@ -7706,6 +7709,8 @@ html.mh-aw-pick body .scheme-address-editor__submit,
 html.mh-aw-pick body .scheme-address-editor__footer .v-btn {
     opacity: 0.45 !important;
 }
+/* v2.1.0 (דוד 28.12) ו. "עדיין לא מגיעים לאזור הזה" בטופס הכתובת (#mh-aw-far, ה-JS): אותו כרטיס כמו בקופה, מתחת לכתובת, לא לחיץ */
+html body #mh-aw-far { align-items: center !important; margin: 0 0 16px !important; cursor: default !important; }
 /* ה. חלון "המשלוח יגיע ל:" (#mh-aw-sheet, ה-JS) לפני הזמנה לכתובת על הנקודה — מובייל: גיליון תחתון; מחשב: כרטיס
    במרכז. "לא, להחליף כתובת" = הפעולה הבולטת (אדום), "כן, לשלוח לכאן" משני */
 html body #mh-aw-sheet {

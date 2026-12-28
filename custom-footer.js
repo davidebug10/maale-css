@@ -282,7 +282,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     new MutationObserver(country).observe(document.body, { childList: true, subtree: true });
     if (!hook()) { t = setInterval(function () { if (hook() || ++n > 1200) { clearInterval(t); } }, 25); }
   } catch (e) { stats.errors++; }
-  window.MH_ADDRSAVE = { stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_ADDRSAVE = { form: form, stats: function () { return JSON.parse(JSON.stringify(stats)); } };   /* form: גם MH AddrWarn (ו) משתמש; אם מוחקים את הבלוק, להעביר לשם */
   /* mh-addrsave-v1 */
 })();
 
@@ -6445,7 +6445,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   כתובת המשלוח: אזהרה בצ'ק-אאוט + טופס "הוסף כתובת" + אישור לפני הזמנה — MH AddrWarn  |  v2.0.0 | 2026-11-15 (v1.1.0, v1.0.0: 1.10)
+   כתובת המשלוח: אזהרה בצ'ק-אאוט + טופס "הוסף כתובת" + אישור לפני הזמנה — MH AddrWarn  |  v2.1.0 | 2026-12-28 (v2.0.0: 15.11; v1.1.0, v1.0.0: 1.10)
    הבעיה (דוד, 1.10): לכל מבקר חדש המיקום הוא נקודת ברירת המחדל של החנות (getDefaultLocation →
    "הנחלים 61, מעלה אדומים"), ומסך "הוספת כתובת" נפתח על הנקודה הזאת — לקוחות שומרים אותה ומזמינים
    לכתובת הלא נכונה. בנוסף Hyperzod בוחרת לבד את הכתובת השמורה הקרובה למיקום הנוכחי.
@@ -6469,16 +6469,20 @@ log('פעיל');
         לפי מזהה הכתובת + הנקודה, והלחיצה ממשיכה) / "לא, להחליף כתובת" (בחירת הכתובת של Hyperzod).
         שכבת ביטחון (כמו MH KafitAddr): POST /store/v1/order שה-delivery_address_id שלו כזה ולא אושר — נחסם לפני
         שהוא יוצא, והחלון נפתח.
+   v2.1.0 (דוד 28.12 — "סעיף 4 מאשר"):
+     ו. טופס הכתובת (חדשה / עריכה) כשהנקודה שתישמר מחוץ לאזור המשלוחים: כרטיס #mh-aw-far מתחת לכתובת עם המשפט שדוד אישר
+        (generalMessages.tenantNotServiceableInYourArea, מהאדמין). אזהרה בלבד, השמירה לא נחסמת. שואלים את השרת (isStoreServiceable) ולא
+        גבול שלנו: כשהאזור יורחב באדמין האזהרה נעלמת לבד. אין תשובה = אין אזהרה.
    לא משנה מה נבחר ולא נוגע במחיר. נכשל-פתוח. בדיקה: window.MH_ADDRWARN.stats()
    ============================================================ */
 (function () {
   'use strict';
   if (window.__MH_ADDRWARN__) { return; }
   window.__MH_ADDRWARN__ = true;
-  var VERSION = '2.0.0', ID = 'mh-addrwarn', RADIUS = 60, OKKEY = 'mh-aw-ok', PICK = 'mh-aw-pick';
+  var VERSION = '2.1.0', ID = 'mh-addrwarn', RADIUS = 60, OKKEY = 'mh-aw-ok', PICK = 'mh-aw-pick';
   var IS_ORDER = /\/store\/v1\/order(\?|$)/, BTN = '.place-order .v-btn, #OrderPlaceButton';
   var SAVE = '.scheme-address-editor__submit, .scheme-address-editor__footer .v-btn';   /* "שמור כתובת": נייד (גיליון) / מחשב (מגירה) */
-  var stats = { version: VERSION, syncs: 0, renders: 0, state: 'none', pad: 0, pick: false, picks: 0, saveBlocked: 0, asked: 0, confirmed: 0, changed: 0, netBlocked: 0, errors: 0 };
+  var stats = { version: VERSION, syncs: 0, renders: 0, state: 'none', pad: 0, pick: false, picks: 0, saveBlocked: 0, far: 0, asked: 0, confirmed: 0, changed: 0, netBlocked: 0, errors: 0 };
   var lastKey = '';
   function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
   function num(v) { v = parseFloat(v); return isFinite(v) ? v : null; }
@@ -6560,7 +6564,7 @@ log('פעיל');
   function sync() {
     try {
       stats.syncs++;
-      formGuard();
+      formGuard(); farGuard();
       if (!/\/checkout/.test(location.pathname)) { if (lastKey) { remove(); } return; }
       var S = store(), a = anchor();
       var F = window.MH_ADDRWARN_FAKE || null;   /* בדיקות בלבד (מוק בכרום ללא ראש); באתר לא קיים */
@@ -6610,6 +6614,29 @@ log('פעיל');
       if (q) { try { q.focus(); } catch (er) {} } else if (ch) { ch.click(); }
     } catch (er) { stats.errors++; }
   }, true);
+
+  /* ו. הנקודה שבטופס (newAddress, מה שיישמר) מחוץ לאזור המשלוחים → הכרטיס. שאלה אחת לשרת לכל נקודה; fetch ולא XHR, כדי ש-MH Area לא יחשוב שזה הסירוב שלו */
+  var area = {};
+  function farGuard() {
+    try {
+      var on = visible('#locationConfirm') && visible(SAVE) && window.MH_ADDRSAVE && window.MH_ADDRSAVE.form ? window.MH_ADDRSAVE.form() : null;
+      var p = on && on.newAddress && on.newAddress.location_lat_lon, k = p && num(p[0]) !== null && num(p[1]) !== null ? num(p[0]).toFixed(4) + ',' + num(p[1]).toFixed(4) : '';
+      if (k && !(k in area)) {
+        area[k] = 'asked';
+        fetch('https://api.hyperzod.app/store/v1/isStoreServiceable', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Tenant': location.hostname }, body: JSON.stringify({ group_ids: [], country: 'IL', user_lat_long: [num(p[0]), num(p[1])] }) })
+          .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.success === false && (d.status_code || 200) < 500) { area[k] = 'far'; stats.far++; schedule(); } }).catch(function () {});
+      }
+      var box = document.getElementById('mh-aw-far'), host = visible('#locationConfirm .tw-flex-grow.tw-w-full');
+      var msg = area[k] === 'far' && ((store().getters.getBootSettings.language_client || {}).generalMessages || {}).tenantNotServiceableInYourArea;
+      if (!msg || !host) { if (box) { box.remove(); } return; }
+      if (box && box.parentNode === host) { return; }
+      if (box) { box.remove(); }
+      box = el('div'); box.id = 'mh-aw-far'; box.setAttribute('role', 'alert');
+      box.appendChild(el('span', 'mh-aw-ico', '!')).setAttribute('aria-hidden', 'true');
+      box.appendChild(el('span', 'mh-aw-title', msg));
+      host.appendChild(box);
+    } catch (e) { stats.errors++; }
+  }
 
   /* ה. אישור לפני הזמנה לכתובת על הנקודה — פעם אחת לכל כתובת במכשיר */
   function okList() { try { var l = JSON.parse(localStorage.getItem(OKKEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
