@@ -18,7 +18,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    v1.2.0: לקוח חדש שנכנס לכתובת הראשית (/ או /he) נתקע במסך "ברוך הבא / הזן מספר טלפון" של Hyperzod במקום להגיע לדף הבית.
    Hyperzod מעבירה הביתה רק אם המסך הזה כבר נטען כשהמיקום מתקבל (b6: t.name === "welcome"), ומאז שהוא קובץ נפרד
    (kk7MM4jG, 22.12) הוא מגיע לפעמים אחרי המיקום — טלפון איטי ואינטרנט איטי: 3 מתוך 3. עכשיו, כשהמסך נטען ויש כבר מיקום →
-   דף הבית (אותו כלל של Hyperzod עצמה בשומר הניווט), עם השאילתה (utm). בדיקה: capture/welcome-28.12/welcome.mjs
+   דף הבית, כמו שהיא עצמה עושה בשומר הניווט — בלי השאילתה (סימון המעקב: MH Consent v1.3.1). בדיקה: capture/welcome-28.12/welcome.mjs
    v1.1.0 (בילד Bw8LDuUK): Hyperzod מורידה את נתוני ה-boot כבר בראש הדף גם ללקוח עם מיקום ובאפליקציה, ולכן הבדיקה שלה קורית
    לפעמים לפני שהקובץ הזה רץ — הסימון המוקדם מפסיד, דף הבית נטען לנקודת ברירת המחדל ואז שוב לכתובת. ומאותו בילד בקשת מיקום
    חדשה מבטלת את הקודמת (reverseGeocode מחזיר 0). לכן: (א) הפסדנו → מיד reverseGeocode לנקודה שזכרנו, והדריסה מתבטלת לפני
@@ -113,7 +113,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         var r = R.currentRoute.value;
         if (r.name !== 'welcome' || r.query.via === 'admin' || !pt(S.getters.getSelectedLocation)) { return; }
         stats.welcome++;
-        R.replace({ name: 'home', params: { lang: r.params.lang }, query: r.query }).catch(function () { stats.errors++; });
+        R.replace({ name: 'home', params: { lang: r.params.lang } }).catch(function () { stats.errors++; });
       }, 60);
     }).catch(function () { stats.errors++; });
   }
@@ -477,7 +477,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics + Meta — MH Consent v1.3.0 | 2026-12-22 (v1.3.0: אירועי האבחון mh_payret_* של MH PayReturn דרך ev(); v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
+   עוגיות + Google Analytics + Meta — MH Consent v1.3.1 | 2026-12-28 (v1.3.1: סימון המעקב של כתובת הכניסה; v1.3.0: אירועי האבחון mh_payret_* של MH PayReturn דרך ev(); v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -513,6 +513,9 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    - v1.3.0 (19.12, B-64 של seo/geo — רכישות מאפליקציית האייפון חסרות ב-GA, והנפילה בקטע שבין הקופה לדף האישור, שאותו GA לא רואה):
      MH_CONSENT.ev(name) — הדרך היחידה של בלוק אחר לשלוח ל-Google. רק שם מהרשימה EV, רק אחרי "מאשר", ורק app_shell כפרמטר:
      בלי מספר הזמנה, בלי סכום ובלי שום פרט משתמש (SEC-029). התוצאה בשם האירוע — לא צריך לרשום מימד חדש ב-GA.
+   - v1.3.1 (28.12, מנהל השיווק — קישור עם utm ל-/he נרשם "ישיר"): Hyperzod מעבירה מ-/ ומ-/he ל-/he/home בלי השאילתה, לפני
+     "מאשר". לכן הדף הראשון שנמדד (Google ו-Meta) מקבל בחזרה את הסימון מכתובת הכניסה (ENTRY) — רק אם הוא כבר לא בכתובת, רק
+     utm_* / gclid / gbraid / wbraid (ל-Meta רק utm_*) ורק דרך clean(). בזיכרון בלבד, פעם אחת לכל טעינה.
    נכשל-פתוח: בלי הבלוק אין פס ואין מדידה, האתר עובד. בדיקה: window.MH_CONSENT.stats() / .open() / .clean(url) / .ev(name)
    ========================================================= */
 (function () {
@@ -525,11 +528,12 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
   var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/, NOPX = /\/(checkout|pay|pg)(\/|$)/, UTM = /^utm_\w+$/, META = /meta|מטא|פייסבוק|facebook/i;
-  var stats = { version: '1.3.0', choice: null, ga: false, px: 0, buy: 0, ev: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var stats = { version: '1.3.1', choice: null, ga: false, px: 0, buy: 0, ev: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
   var bar = null, timer = 0, pxPrev = '', pxHref = '';
+  var ENTRY = (function () { try { var n = performance.getEntriesByType('navigation')[0]; return n ? n.name : location.href; } catch (e) { return ''; } })();   /* כתובת הכניסה המקורית */
   /* fbclid של כניסה ממודעה — מכתובת הכניסה המקורית (Hyperzod מחליפה כתובת בניווט); בזיכרון בלבד, עוגייה רק אחרי "מאשר".
      כל אחד יכול לשלוח קישור עם כל ערך: רק תווים בטוחים לעוגייה ועד 500 (SEC-032) — אחרת ריק */
-  var FBCLID = (function () { try { var n = performance.getEntriesByType('navigation')[0], v = new URL(n ? n.name : location.href).searchParams.get('fbclid') || ''; return /^[A-Za-z0-9_-]{1,500}$/.test(v) ? v : ''; } catch (e) { return ''; } })();
+  var FBCLID = (function () { try { var v = new URL(ENTRY).searchParams.get('fbclid') || ''; return /^[A-Za-z0-9_-]{1,500}$/.test(v) ? v : ''; } catch (e) { return ''; } })();
 
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function get() { return ls(KEY); }
@@ -550,6 +554,13 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     } catch (e) { return location.origin + '/'; }
   }
 
+  /* הדף הראשון שנמדד: u (כבר נקי) + סימון המעקב של כתובת הכניסה, אם הוא כבר לא שם */
+  var TAG = /^(utm_\w+|gclid|gbraid|wbraid)$/;
+  function tagged(u, keep) {
+    var q = /[?&](utm_\w+|gclid|gbraid|wbraid)=/.test(u) ? '' : clean(ENTRY, keep || TAG).split('?')[1];
+    return q ? u + (u.indexOf('?') === -1 ? '?' : '&') + q : u;
+  }
+
   /* ---------- Meta: רק כאן נבנית כל שליחה ---------- */
   function pxOn() { var s = shell(); return (s === 'web' || s === 'android') && get() === 'granted' && ls(MKEY) === '1' && !NOPX.test(location.pathname); }
   function cookieOf(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? m[1] : ''; }
@@ -560,7 +571,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     if (FBCLID && fbc.split('.').slice(3).join('.') !== FBCLID) { fbc = 'fb.1.' + Date.now() + '.' + FBCLID; }
     cookie('_fbp', fbp);
     if (fbc) { cookie('_fbc', fbc); }
-    var p = { id: PX, ev: ev, dl: clean(location.href, UTM), rl: rl, ts: Date.now(), fbp: fbp, fbc: fbc };
+    var dl = clean(location.href, UTM), p = { id: PX, ev: ev, dl: stats.px ? dl : tagged(dl, UTM), rl: rl, ts: Date.now(), fbp: fbp, fbc: fbc };
     for (k in cd || {}) { p['cd[' + k + ']'] = cd[k]; }
     for (k in p) { if (p[k]) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(p[k])); } }
     img = new Image();
@@ -605,17 +616,17 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
   function load() {
     if (stats.ga) { return; }
     stats.ga = true;
-    var w = window, last = clean(location.href);
+    var w = window, last = clean(location.href), first = tagged(last);
     w.dataLayer = w.dataLayer || [];
     /* SEC-029: ה-gtag.js של G-MGSBQ5DSS3 נשען על המכולה GTM-WHGHCLHM — רק תגים של Google רצים (לא קוד שיפורסם שם בלי commit כאן) */
     w.dataLayer.push({ 'gtm.allowlist': ['google'] });
     w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
     w.gtag('js', new Date());
     w.gtag('set', 'user_properties', { app_shell: shell() });
-    w.gtag('set', document.referrer ? { page_location: last, page_referrer: clean(document.referrer) } : { page_location: last });
+    w.gtag('set', document.referrer ? { page_location: first, page_referrer: clean(document.referrer) } : { page_location: first });
     w.gtag('config', GA, { send_page_view: false });
-    function pv(ref) { w.gtag('event', 'page_view', ref ? { page_location: last, page_referrer: ref, page_title: document.title, app_shell: shell() } : { page_location: last, page_title: document.title, app_shell: shell() }); mpv(); }
-    pv(document.referrer ? clean(document.referrer) : '');
+    function pv(ref, u) { w.gtag('event', 'page_view', ref ? { page_location: u || last, page_referrer: ref, page_title: document.title, app_shell: shell() } : { page_location: u || last, page_title: document.title, app_shell: shell() }); mpv(); }
+    pv(document.referrer ? clean(document.referrer) : '', first);
     /* כותרת הדף מתעדכנת אחרי הניווט — מחכים רגע לפני שסופרים */
     function upd() { var now = clean(location.href), ref = last; if (now !== last) { last = now; w.gtag('set', { page_location: now, page_referrer: ref }); setTimeout(function () { pv(ref); }, 400); } }
     ['pushState', 'replaceState'].forEach(function (m) {
