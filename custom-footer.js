@@ -150,6 +150,51 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 })();
 
 /* ============================================================
+   כתובת מחוץ לאזור המשלוחים — MH Area v1.0.0 | 2026-12-28
+   מהבילד DnPSev43 (28.12, 11:26) Hyperzod מקבלת גם כתובת שהאתר לא מגיע אליה, בלי הודעה. הלקוח (גם תושב שלחץ "המיקום שלי" מירושלים)
+   ראה את כל העסקים וכל אחד מהם סירב ("לא מבצעת משלוחים לכתובת זו"), ו-MH Loc זכר את הכתובת גם לביקור הבא.
+   מחזירים את מה שהיה: הכתובת הקודמת נשארת, וההודעה היא הנוסח שדוד אישר 27.12 — generalMessages.tenantNotServiceableInYourArea, מהאדמין.
+   איך: בתשובה השלילית של isStoreServiceable רושמים status_code 500 → Hyperzod מסרבת בעצמה ומציגה "משהו השתבש" → מחליפים את הטקסט.
+   כשהאתר ייפתח לכל הארץ (החלטה של דוד) השרת יענה "כן" והבלוק לא יעשה דבר. נכשל-פתוח: תשובה במבנה אחר = ההתנהגות של Hyperzod.
+   בדיקה: window.MH_AREA.stats(), capture/area-28.12/sticky.mjs
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_AREA__) { return; }
+  window.__MH_AREA__ = true;
+  var stats = { version: '1.0.0', refused: 0, told: 0, errors: 0 }, at = 0, n = 0, t, XP = XMLHttpRequest.prototype, _o = XP.open;
+  XP.open = function (m, u) {
+    if (/\/isStoreServiceable(\?|$)/.test(String(u))) {
+      this.addEventListener('load', function () {   /* לפני loadend — שם axios קורא את התשובה */
+        try {
+          var d = JSON.parse(this.responseText);
+          if (this.status !== 200 || d.success !== false || (d.status_code || 200) >= 500) { return; }   /* 500 = תקלה אמיתית, לא "מחוץ לאזור" */
+          d.status_code = 500;
+          Object.defineProperty(this, 'responseText', { configurable: true, value: JSON.stringify(d) });
+          at = Date.now(); stats.refused++;
+        } catch (e) { stats.errors++; }
+      });
+    }
+    return _o.apply(this, arguments);
+  };
+  function hook() {
+    var S = null; try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) {}
+    if (!S) { return false; }
+    S.subscribe(function (mu) {   /* כמו MH Words: אחרי ש-Hyperzod שמרה את ההודעה ולפני שהיא מצוירת */
+      try {
+        if (mu.type !== 'setToast' || !mu.payload || Date.now() - at > 1000) { return; }   /* ההודעה הראשונה אחרי הסירוב היא ההודעה עליו */
+        var g = ((S.getters.getBootSettings || {}).language_client || {}).generalMessages || {};
+        at = 0; if (g.tenantNotServiceableInYourArea) { mu.payload.message = g.tenantNotServiceableInYourArea; stats.told++; }
+      } catch (e) { stats.errors++; }
+    });
+    return true;
+  }
+  try { if (!hook()) { t = setInterval(function () { if (hook() || ++n > 1200) { clearInterval(t); } }, 25); } } catch (e) { stats.errors++; }
+  window.MH_AREA = { stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-area-v1 */
+})();
+
+/* ============================================================
    Custom Global Scripts - מעלה המשלוחים
    ============================================================ */
 
@@ -10288,7 +10333,7 @@ log('פעיל');
 /* mh-productbar-v1 */
 
 /* =========================================================
-   MH Words v1.1.0 | 2026-12-27 (v1.0.0: 26.12, בילד BzGVLZft של Hyperzod)
+   MH Words v1.2.0 | 2026-12-28 (v1.0.0: 26.12, בילד BzGVLZft של Hyperzod; v1.2.0: כפתור שיתוף מוצר, בילד B5696ZW3 — 3 מילים שחסרות בחבילה)
    תיבת הקופונים החדשה בקופה משתמשת ב-5 מילים שאין להן תרגום בחבילת השפה, ולכן הופיעו באנגלית ("View coupons", "Save ₪10 with …").
    ממלאים רק מפתח חסר: ברגע שהמילה קיימת בחבילה (אדמין) — היא גוברת. הכותרת = הטקסט הקיים מהאדמין (useCoupons).
    v1.1.0 (תקלת האשראי 27.12): הודעות קופצות (setToast) שכתובות באנגלית בקוד של Hyperzod, ושגיאת שרת גולמית אחת בתשלום:
@@ -10300,7 +10345,7 @@ log('פעיל');
 (function () {
   if (window.__MH_WORDS__) { return; }
   window.__MH_WORDS__ = true;
-  var S = null, n = 0, t, st = { version: '1.1.0', filled: [], toasts: 0, errors: 0 };
+  var S = null, n = 0, t, st = { version: '1.2.0', filled: [], toasts: 0, errors: 0 };
   var TOAST = [
     [/payment_url/, 'דף התשלום לא נפתח, ולא חויבתם. נסו שוב.'],
     [/^Unable to open the payment page/, 'דף התשלום לא נפתח. נסו שוב בעוד רגע.'],
@@ -10311,6 +10356,8 @@ log('פעיל');
     [/^(.+) is currently unavailable\.$/, '$1 לא זמין כרגע.'],
     [/^You.ve reached the maximum allowed quantity/, 'הגעתם לכמות המרבית.'],
     [/^Location permission is Disable/, 'אין גישה למיקום במכשיר.'],
+    [/^Unable to check this location/, 'לא הצלחנו לבדוק את הכתובת. נסו שוב.'],   /* 28.12: תקלה אמיתית; "מחוץ לאזור" = MH Area */
+    [/^Unable to load storefront for this location/, 'לא הצלחנו לעבור לכתובת הזאת. נסו שוב.'],
     [/^You.re Offline$/, 'אין חיבור לאינטרנט.'],
     [/^You.re back Online$/, 'החיבור לאינטרנט חזר.']
   ];
@@ -10326,7 +10373,7 @@ log('פעיל');
       var p = pack(), g = p && p.generalMessages;
       if (!p) { return; }
       var add = {
-        common: { save: 'חסכו', 'with': 'עם', freeDelivery: 'משלוח חינם', expiresIn: 'בתוקף עוד' },
+        common: { save: 'חסכו', 'with': 'עם', freeDelivery: 'משלוח חינם', expiresIn: 'בתוקף עוד', share: 'שיתוף', linkCopied: 'הקישור הועתק', shareFailed: 'השיתוף לא הצליח. נסו שוב.' },
         generalMessages: { viewCoupons: g.useCoupons }
       };
       Object.keys(add).forEach(function (s) {

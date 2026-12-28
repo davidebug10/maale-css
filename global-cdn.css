@@ -2884,7 +2884,7 @@ html body .scheme-filter-panel .scheme-filter-footer .v-btn--variant-outlined {
 html body #merchants_by_category .back-btn svg path {
     fill: #e31e24 !important;
 }
-html body #merchants_by_category .back-btn svg { transform: scaleX(-1) !important; }   /* 9.10: ב-RTL "חזרה" מצביע ימינה (Apple HIG); גם הדף שנפתח מ"הכול" באוספי הבית */
+html body :is(#merchants_by_category, .scheme-mobile-page-header) .back-btn svg { transform: scaleX(-1) !important; }   /* 9.10: ב-RTL "חזרה" מצביע ימינה (Apple HIG); גם הדף שנפתח מ"הכול" באוספי הבית. 28.12: גם הכותרת המשותפת (דף מוצר מלא, תקנון ודפי תוכן) */
 /* גלולות הסינון מעל התוצאות — אותה גלולה כמו בשני החיפושים (p1 §7): עגולה, קו חם; מה שנבחר (Hyperzod צובעת את הקו
    inline ב-!important = rgb(33,33,33)) — קו אדום, רקע ורוד, טקסט אדום, והמונה אדום ולא שחור (p2 23.10; היו מלבנים
    עם פינות 12, נבחר בשחור). הקו והצבע של Hyperzod inline+!important — לכן הקו מצויר ב-box-shadow והצבע על הילדים */
@@ -4264,7 +4264,7 @@ html body .product-popup [data-mh-allopts] > .scheme-product-options-card button
 /* mh-optlimit-css-v1 */
 
 /* =========================================================
-   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.3.0 (23.12: הפס העליון החדש של Hyperzod, בילד h8BT8wnw — §2) | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב), 2026-12-16 (v1.2.0: במחשב שורה רק בחלון הישן — בחלון של m2mgGGZB פס "הוספה" ברוחב מלא מתחת) — אדום QLED
+   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.4.0 (28.12: כפתור השיתוף של Hyperzod, בילד B5696ZW3; 23.12: הפס העליון החדש, בילד h8BT8wnw — §2) | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב), 2026-12-16 (v1.2.0: במחשב שורה רק בחלון הישן — בחלון של m2mgGGZB פס "הוספה" ברוחב מלא מתחת) — אדום QLED
    מחליף את כל חלקי 22א–22ח (שלד, הדר, זהות, טופס, פוטר, תמונה, סליידר, תיקונים) שהוסרו מהקובץ.
    רשימת האופציות = חלק 22ט (MH Options) שלפני זה; רבעי הפיצה (mhq) לא נגעו.
    סקופ: html body .product-popup בלבד. הבלוק הגנרי של ה-Bottom Sheet (חלק "Bottom Sheet" למעלה,
@@ -4320,7 +4320,7 @@ html body .product-dialog > .product-popup.product-model-no-image .v-card-text {
     max-height: calc(100vh - 220px) !important;
 }
 /* ה-X של החלון צף מעל רשימת האופציות בגלילה — בועת זכוכית, כדי שלא יישב "על" שורה */
-html body .product-dialog > .product-popup .v-card-text > button.v-btn--icon {
+html body .product-dialog > .product-popup .close-btn {   /* 28.12: ה-X יצא מאזור הגלילה, ולצידו כפתור השיתוף — שניהם */
     width: 40px !important;
     height: 40px !important;
     border-radius: 50% !important;
@@ -4379,6 +4379,16 @@ html body .product-popup .product-popup__close {
     transition: transform 0.15s ease, box-shadow 0.15s ease !important;
 }
 html body .product-popup .product-popup__close:active { transform: translateY(-50%) scale(0.94) !important; box-shadow: 0 3px 8px rgba(227, 30, 36, 0.3) !important; }
+/* 28.12 (בילד B5696ZW3): Hyperzod הוסיפה לפס כפתור שיתוף מוצר, לפני ה-X ובאותה מחלקה — הוא ישב בדיוק מתחת ל-X ולא נראה.
+   בצד השני של הפס, בזכוכית לבנה: האדום נשאר ל-X בלבד. הטקסטים שלו: MH Words */
+html body .product-popup .product-popup__close:not(:last-child) {
+    left: auto !important;
+    right: 14px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(227, 30, 36, 0.18) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    color: #c8151b !important;
+}
 /* ה-X הוא 40px — שטח לחיצה 44 בלי שינוי נראה (::before שקוף, 3px מחוץ למסגרת) */
 html body .product-popup .product-popup__close::before {
     content: "" !important;
