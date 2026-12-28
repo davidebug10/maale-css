@@ -4264,7 +4264,7 @@ html body .product-popup [data-mh-allopts] > .scheme-product-options-card button
 /* mh-optlimit-css-v1 */
 
 /* =========================================================
-   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.4.0 (28.12: כפתור השיתוף של Hyperzod, בילד B5696ZW3; 23.12: הפס העליון החדש, בילד h8BT8wnw — §2) | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב), 2026-12-16 (v1.2.0: במחשב שורה רק בחלון הישן — בחלון של m2mgGGZB פס "הוספה" ברוחב מלא מתחת) — אדום QLED
+   חלק 22י: דף מוצר (הפופאפ) — MH Product v1.4.1 (28.12: בלי הרווח ש-Hyperzod הוסיפה מעל החלון, בילד Dg5nHpn_ — §2; כפתור השיתוף של Hyperzod, בילד B5696ZW3; 23.12: הפס העליון החדש, בילד h8BT8wnw — §2) | 2026-09-07, 2026-11-28 (v1.1.0: חלון אטום, בלי פס ממוזערות לתמונה אחת, חלון קומפקטי בלי תמונה במחשב), 2026-12-16 (v1.2.0: במחשב שורה רק בחלון הישן — בחלון של m2mgGGZB פס "הוספה" ברוחב מלא מתחת) — אדום QLED
    מחליף את כל חלקי 22א–22ח (שלד, הדר, זהות, טופס, פוטר, תמונה, סליידר, תיקונים) שהוסרו מהקובץ.
    רשימת האופציות = חלק 22ט (MH Options) שלפני זה; רבעי הפיצה (mhq) לא נגעו.
    סקופ: html body .product-popup בלבד. הבלוק הגנרי של ה-Bottom Sheet (חלק "Bottom Sheet" למעלה,
@@ -4353,6 +4353,9 @@ html body .product-popup .product-popup__bar {
     z-index: 3 !important;
 }
 html body .product-popup .product-popup__bar::before { content: none !important; }
+/* 28.12 (בילד Dg5nHpn_): אצל Hyperzod החלון הוא עכשיו כרטיס, ומעליו רווח שקוף בגובה שורת השעון + 8px (לחיצה עליו סוגרת). אצלנו הפס הלבן
+   כבר כולל את שורת השעון: הרווח נפל בין הפס לתמונה והוריד אותה ב-67px באפליקציה, ובמוצר בלי תמונה הוריד את הפס עצמו */
+html body .product-popup .product-popup__gap { display: none !important; }
 html body .product-popup .product-popup__bar-title {
     width: 100% !important;
     opacity: 1 !important;
