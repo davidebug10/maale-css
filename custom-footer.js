@@ -5168,7 +5168,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_LANG__) { return; }
   window.__MH_LANG__ = true;
-  var VERSION = '1.6.1';
+  var VERSION = '1.6.2';
   /* סלקטור → { אנגלית: עברית } */
   var MAP = [
     /* '.product-customizable-tag' "Customizable" → "ניתן להתאמה" — הוסר 23.10 (מת: היום Hyperzod מציירת שם
@@ -5186,6 +5186,8 @@ log('פעיל');
     /* מסך "ניהול כתובות" (23.9): תג הכתובת הפעילה, טעינה, וחלונית "אפשרויות כתובת" (מחרוזות קשיחות באנגלית בקוד של Hyperzod) */
     /* 28.12: כותרת המגירה "הוספת כתובת" במחשב, מחרוזת קשיחה באנגלית אצל Hyperzod (בטלפון ובעריכה היא מהחבילה). div:first-child = רק הכותרת, בלי כפתור הסגירה */
     { sel: '.delivery-address.scheme-address-editor .v-card-title > div:first-child', text: { 'Add New Address': 'הוסף כתובת חדשה' } },
+    /* 28.12: התג בקופה ליד כתובת שהעסק לא מגיע אליה, מחרוזות קשיחות באנגלית (טלפון / מחשב) */
+    { sel: '.address-card span', text: { 'Unserviceable': 'אין משלוח לכתובת', 'Not Serviceable': 'אין משלוח לכתובת' } },
     { sel: '#addresses .scheme-status-badge', text: { 'Active': 'פעילה' } },
     { sel: '#addresses p.tw-mt-4', text: { 'Loading Addresses...': 'טוען כתובות...' } },
     { sel: '.v-bottom-sheet__content .half-sheet__header', text: { 'Address options': 'אפשרויות כתובת' } },   /* 23.12 (h8BT8wnw): הכותרת עברה מ-.v-card-title */
