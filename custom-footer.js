@@ -195,6 +195,34 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 })();
 
 /* ============================================================
+   הקישור שיוצא משיתוף באפליקציה — MH Share v1.0.0 | 2026-12-28
+   כפתור שיתוף המוצר של Hyperzod (בילד B5696ZW3) בונה את הקישור מהכתובת שבה הדף רץ. האפליקציה רצה מ-tenant.native_domain_ordering
+   (xcfqtqgd.hyperzod.me), אז יצא קישור כזה, והוא נפתח בדפדפן ולא באפליקציה (דוד 28.12). מחליפים אותו לדומיין של החנות (tenant.domain),
+   בתוך אותה קריאה של Hyperzod ובאותו מבנה; לא שולחים לאפליקציה שום הודעה משלנו. כש-Hyperzod תתקן אצלה, אין מה להחליף.
+   בדיקה: window.MH_SHARE.stats(), capture/share-28.12/app-link.mjs
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__MH_SHARE__) { return; }
+  window.__MH_SHARE__ = true;
+  var stats = { version: '1.0.0', fixed: 0, errors: 0 };
+  document.addEventListener('click', function () {   /* בלחיצה ולא בטעינה: Hyperzod מחליפה את הפונקציה כשקוד האפליקציה מגיע */
+    var f = window.requestAppToOpenShare;
+    if (typeof f !== 'function' || f.mhShare) { return; }
+    var w = window.requestAppToOpenShare = function (d) {
+      try {
+        var dom = document.getElementById('app').__vue_app__.config.globalProperties.$store.getters.getTenantByDomain.domain;
+        if (dom && dom !== location.host) { d = JSON.parse(JSON.stringify(d).split('//' + location.host + '/').join('//' + dom + '/')); stats.fixed++; }
+      } catch (e) { stats.errors++; }
+      return f.call(window, d);
+    };
+    w.mhShare = true;
+  }, true);
+  window.MH_SHARE = { stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  /* mh-share-v1 */
+})();
+
+/* ============================================================
    Custom Global Scripts - מעלה המשלוחים
    ============================================================ */
 
