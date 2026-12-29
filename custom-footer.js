@@ -10286,7 +10286,7 @@ log('פעיל');
 
 
 /* ============================================================
-   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.3 | 2026-12-29 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
+   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.4 | 2026-12-29 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
    (שיווק 16.12 + ops 17.12: גוגל מוריד דפים שחלון מכסה כשנכנסים אליהם, ו-40% מהכניסות מגוגל נוחתות בדפי עסק.
    ה-API של Hyperzod שומר location רק global / merchant — 'home' חוזר 422)
    הקוד של Hyperzod (promotional-popup → filteredPopups) כבר מציג חלון כש-location === $route.name. כאן משנים בצד הלקוח את
@@ -10297,6 +10297,8 @@ log('פעיל');
    v1.2.2 (27.12): הודעת התקלה באשראי (mh-notice-credit, כבויה באדמין; מדליקים במתג) קודמת לחלון מתוזמן, בכל דף ובכל כניסה. בלי זה חלון
    מתוזמן תפס את מקומה בדף הבית, ובדפי עסק לא הופיע כלום.
    v1.2.3 (29.12, שיווק + ops): גם חלון מתוזמן (התקנון) מחכה לתשובה בפס העוגיות. מאז v1.2.0 הוא עקף את הכלל של v1.1.0 וכיסה את הפס למי שנכנס ממודעה.
+   v1.2.4 (29.12, דוד דרך ops, "36 מאשר, כן, תעשה"): חלון התקנון (LOGIN) רק ללקוח מחובר. אצל אורח הוא כאילו לא קיים: שאר החלונות כרגיל,
+   והוא לא נספר כ"הוצג". מי שהתחבר באמצע: בודקים שוב כשחלון ההתחברות נסגר, והחלון נפתח בדף הבית.
    v1.1.0 (שיווק 17.12, דוד 22.12 "מאשר"): מי שעוד לא ענה בפס העוגיות ("מאשר" / "רק הכרחיות") — החלון מחכה לתשובה ונפתח מיד אחריה.
    קודם הוא כיסה את הפס, ומי שנכנס ממודעה לדף הבית לא נספר. מי שכבר ענה — החלון מיד, כמו קודם.
    v1.2.0 (דוד 26.12: הודעה על התקנון, פעם אחת לכל לקוח, עם תזמון): חלון שבתוכן שלו data-mh-show="<מ->/<עד->" (ISO) מוצג רק בזמן הזה,
@@ -10311,7 +10313,8 @@ log('פעיל');
   var HOME = { '6a3fe98815992dd0a00d1302': 1 };   /* "הורידו לנייד- רק בדפדפן". ponytail: רשימת מזהים — אם יהיו עוד, סימון בכותרת החלון באדמין */
   var SHOW = /data-mh-show="(\d[^"\/]+)\/(\d[^"]+)"/, turn = '';   /* turn: של מי הכניסה הזאת — 'notice' / 'other' */
   var FIRST = /id="mh-notice-credit"/;
-  var stats = { version: '1.2.3', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
+  var LOGIN = { '6b2faf40ea5d4b6bba011243': 1 };   /* התקנון, עד 31.1.2027. אחר כך אפשר למחוק */
+  var stats = { version: '1.2.4', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
   function later(ms) { clearTimeout(ft); ft = setTimeout(free, ms); }
   function free() {
     var b = document.body, h = document.documentElement;
@@ -10325,7 +10328,7 @@ log('פעיל');
     function here(p) { return !p.visible_on || p.visible_on === 'both' || (p.visible_on === 'mobile') === app; }
     for (i = 0; i < ps.length; i++) {
       m = SHOW.exec(ps[i].popup_value || ''); if (!m) { continue; }
-      if (now >= Date.parse(m[1]) && now < Date.parse(m[2]) && here(ps[i]) && (turn === 'notice' || seen.indexOf(ps[i].id) < 0)) { mine = ps[i]; } else { move(ps[i], 'not-now'); }
+      if (now >= Date.parse(m[1]) && now < Date.parse(m[2]) && here(ps[i]) && (!LOGIN[ps[i].id] || S.getters.isLoggedIn) && (turn === 'notice' || seen.indexOf(ps[i].id) < 0)) { mine = ps[i]; } else { move(ps[i], 'not-now'); }
     }
     if (!mine) { return false; }
     if (!turn) {
@@ -10346,7 +10349,7 @@ log('פעיל');
     try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { S = null; }
     if (!S) { return false; }
     function again() { try { fix(); } catch (e) { stats.errors++; } }
-    S.subscribe(function (m) { if (m.type === 'setBootSettings') { again(); } });
+    S.subscribe(function (m) { if (m.type === 'setBootSettings') { again(); } else if (m.type === 'sidePanel' && m.payload[0] === 'auth' && !m.payload[1]) { setTimeout(again, 700); } });   /* חלון ההתחברות נסגר: אחרי שהוא והמקלדת ירדו */
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#mh-consent button')) { again(); } });   /* הפס שמר את התשובה לפני שהלחיצה מגיעה לכאן */
     try { document.getElementById('app').__vue_app__.config.globalProperties.$router.afterEach(function () { later(400); }); } catch (e) { stats.errors++; }
     stats.hooked++;
@@ -10356,7 +10359,7 @@ log('פעיל');
   try {
     if (!hook()) { t = setInterval(function () { try { if (hook() || ++n > 1200) { clearInterval(t); } } catch (e) { stats.errors++; clearInterval(t); } }, 25); }
   } catch (e) { stats.errors++; }
-  window.MH_POPHOME = { version: '1.2.3', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_POPHOME = { version: '1.2.4', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-pophome-v1 */
 
 /* =========================================================
