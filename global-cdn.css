@@ -4570,9 +4570,10 @@ html body .product-popup button.text-primary.tw-ms-3 {
 }
 html body .product-popup button.text-primary.tw-ms-3 .v-btn__content { font-weight: 800 !important; font-size: 15px !important; }
 
-/* 8. הפוטר — הוספה לסל (QLED) + מונה (קריסטל) */
+/* 8. הפוטר — הוספה לסל (QLED) + מונה (קריסטל). 29.12: אותו עיצוב גם בדף המנה המלא בטלפון (.tw-mb-14.native-safe-pad-top, ראו 9) */
 html body .product-popup .v-card-actions,
-html body .product-popup #add_to_cart_hide_from_mobile_app {
+html body .product-popup #add_to_cart_hide_from_mobile_app,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow {
     flex: 0 0 auto !important;
     display: flex !important;
     align-items: center !important;
@@ -4586,7 +4587,8 @@ html body .product-popup #add_to_cart_hide_from_mobile_app {
     min-height: 0 !important;
 }
 html body .product-popup .v-card-actions button.add-btn,
-html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn {
+html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow .product-quantity-control + div button.add-btn {
     flex: 1 1 auto !important;
     height: 56px !important;
     min-height: 56px !important;
@@ -4601,12 +4603,15 @@ html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn {
     transition: transform 0.15s ease, box-shadow 0.15s ease !important;
 }
 html body .product-popup .v-card-actions button.add-btn *,
-html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn * { color: #ffffff !important; }
+html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn *,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow .product-quantity-control + div button.add-btn * { color: #ffffff !important; }   /* מנה שאזלה / "ייפתח שוב ב-" (בלי מונה): הכפתור הלבן הרגיל, לא אדום */
 html body .product-popup .v-card-actions button.add-btn:active,
-html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn:active { transform: scale(0.97) !important; box-shadow: 0 4px 12px rgba(227, 30, 36, 0.25) !important; }
+html body .product-popup #add_to_cart_hide_from_mobile_app button.add-btn:active,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow .product-quantity-control + div button.add-btn:active { transform: scale(0.97) !important; box-shadow: 0 4px 12px rgba(227, 30, 36, 0.25) !important; }
 /* 23.10 (ניקוי 2): הסתרת .v-btn__overlay/.v-btn__underlay כאן הוסרה — כפילות של "4. ניקוי לוגי" בראש הקובץ */
 html body .product-popup .product-quantity-control,
-html body .product-popup #add_to_cart_hide_from_mobile_app .tw-flex-none.tw-border {
+html body .product-popup #add_to_cart_hide_from_mobile_app .tw-flex-none.tw-border,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow .product-quantity-control {
     flex: 0 0 auto !important;
     height: 56px !important;
     width: 128px !important;
@@ -4619,14 +4624,16 @@ html body .product-popup #add_to_cart_hide_from_mobile_app .tw-flex-none.tw-bord
     overflow: hidden !important;
 }
 html body .product-popup .decrement-btn,
-html body .product-popup .increment-btn {
+html body .product-popup .increment-btn,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow :is(.decrement-btn, .increment-btn) {
     color: #e31e24 !important;
     font-weight: 900 !important;
     font-size: 24px !important;
     background: transparent !important;
     min-width: 40px !important;
 }
-html body .product-popup input#quantity {
+html body .product-popup input#quantity,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow input#quantity {
     color: #111111 !important;
     font-weight: 900 !important;
     font-size: 18px !important;
@@ -4635,6 +4642,40 @@ html body .product-popup input#quantity {
 }
 /* 23.10 (ניקוי 2): .v-field__overlay הוסר מהרשימה — כפילות של "4. ניקוי לוגי" בראש הקובץ */
 html body .product-popup #add_to_cart_hide_from_mobile_app .v-field__outline { display: none !important; }
+
+/* 9. דף המנה המלא (/he/m/…/product/…) בטלפון ובאפליקציה — MH DishBar v1.0.0 | 2026-12-29 (שיווק: מ-3.1 מודעות נפתחות ישר על מנה)
+   כפתור ההוספה היה בסוף הדף, כשלושה מסכים למטה. עכשיו הפס דבוק לתחתית המסך כל עוד גוללים במנה, ובסוף המנה יושב במקום הרגיל שלו —
+   לכן הוא לא מכסה את תחתית האתר. פס העוגיות עולה מעליו לבד (MH Consent, place). .tw-mb-14 = Hyperzod שמה אותו רק בטלפון ובאפליקציה
+   (במחשב .tw-mb-28), ולכן המחשב לא משתנה.
+   - גובה מינימום של מסך אחד: גם במנה קצרה (בלי תוספות / בלי תמונה) הפס בתחתית ולא באמצע המסך. 48 = .tw-mt-12 של המעטפת.
+   - overflow:hidden של הכרטיס חוסם sticky; בלי min-width:0 כרטיס עם overflow גלוי מתרחב לפי התוכן.
+   - "הוספה" בלי בחירת חובה: Hyperzod גוללת לבחירה החסרה — עד היום הכותרת והאפשרות הראשונה נחתכו מתחת לכותרת הדף (scroll-margin).
+   - בזמן כתיבת הערה הפס חוזר למקומו בזרימה, כדי לא לכסות את השדה מעל המקלדת. */
+html body .tw-mb-14.native-safe-pad-top {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: calc(100svh - 48px) !important;
+    margin-bottom: 0 !important;
+}
+html body .tw-mb-14.native-safe-pad-top > .tw-grid {
+    flex: 1 0 auto !important;
+    grid-template-rows: auto 1fr !important;
+}
+html body .tw-mb-14.native-safe-pad-top > .tw-grid > .tw-flex > .v-card {
+    overflow: visible !important;
+    min-width: 0 !important;
+}
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow {
+    position: sticky !important;
+    bottom: 0 !important;
+    padding-bottom: calc(14px + var(--bottom-cta-inset, 0px)) !important;
+    background: #ffffff !important;   /* לא זכוכית: התוכן נגלל מתחתיו */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html body .tw-mb-14.native-safe-pad-top .v-card-text:has(textarea:focus) + .bottom-bar-shadow { position: relative !important; bottom: auto !important; }
+html body .tw-mb-14.native-safe-pad-top .product-image-slider .v-img.image .v-img__img { object-fit: cover !important; }   /* כמו בחלון המוצר: תמונה רחבה ממלאת את הריבוע, בלי רווחים לבנים */
+html body .tw-mb-14.native-safe-pad-top :is(.v-input, .text-error) { scroll-margin-top: calc(140px + var(--native-status-bar-height, 0px)) !important; }
 /* mh-product-v1 */
 
 /* =========================================================
