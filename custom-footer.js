@@ -10286,7 +10286,7 @@ log('פעיל');
 
 
 /* ============================================================
-   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.2 | 2026-12-27 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
+   חלון "הורידו לנייד" (10% הנחה, Hyperzod Popups) רק בדף הבית — MH PopHome v1.2.3 | 2026-12-29 (v1.2.0: 26.12, v1.1.0: 22.12, v1.0.0: 17.12)
    (שיווק 16.12 + ops 17.12: גוגל מוריד דפים שחלון מכסה כשנכנסים אליהם, ו-40% מהכניסות מגוגל נוחתות בדפי עסק.
    ה-API של Hyperzod שומר location רק global / merchant — 'home' חוזר 422)
    הקוד של Hyperzod (promotional-popup → filteredPopups) כבר מציג חלון כש-location === $route.name. כאן משנים בצד הלקוח את
@@ -10296,6 +10296,7 @@ log('פעיל');
    (הקוד שלנו הגיע אחרי שהוא נפתח בדף עסק, או "חזור") השאיר דף נעול: במחשב דף העסק לא נגלל, בנייד הדף הבא. free() משחרר כשאין חלון פתוח.
    v1.2.2 (27.12): הודעת התקלה באשראי (mh-notice-credit, כבויה באדמין; מדליקים במתג) קודמת לחלון מתוזמן, בכל דף ובכל כניסה. בלי זה חלון
    מתוזמן תפס את מקומה בדף הבית, ובדפי עסק לא הופיע כלום.
+   v1.2.3 (29.12, שיווק + ops): גם חלון מתוזמן (התקנון) מחכה לתשובה בפס העוגיות. מאז v1.2.0 הוא עקף את הכלל של v1.1.0 וכיסה את הפס למי שנכנס ממודעה.
    v1.1.0 (שיווק 17.12, דוד 22.12 "מאשר"): מי שעוד לא ענה בפס העוגיות ("מאשר" / "רק הכרחיות") — החלון מחכה לתשובה ונפתח מיד אחריה.
    קודם הוא כיסה את הפס, ומי שנכנס ממודעה לדף הבית לא נספר. מי שכבר ענה — החלון מיד, כמו קודם.
    v1.2.0 (דוד 26.12: הודעה על התקנון, פעם אחת לכל לקוח, עם תזמון): חלון שבתוכן שלו data-mh-show="<מ->/<עד->" (ISO) מוצג רק בזמן הזה,
@@ -10310,7 +10311,7 @@ log('פעיל');
   var HOME = { '6a3fe98815992dd0a00d1302': 1 };   /* "הורידו לנייד- רק בדפדפן". ponytail: רשימת מזהים — אם יהיו עוד, סימון בכותרת החלון באדמין */
   var SHOW = /data-mh-show="(\d[^"\/]+)\/(\d[^"]+)"/, turn = '';   /* turn: של מי הכניסה הזאת — 'notice' / 'other' */
   var FIRST = /id="mh-notice-credit"/;
-  var stats = { version: '1.2.2', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
+  var stats = { version: '1.2.3', hooked: 0, moved: 0, freed: 0, turn: '', errors: 0 }, S = null, n = 0, t, ft;
   function later(ms) { clearTimeout(ft); ft = setTimeout(free, ms); }
   function free() {
     var b = document.body, h = document.documentElement;
@@ -10319,7 +10320,7 @@ log('פעיל');
     b.style.overflow = h.style.overflow = ''; b.classList.remove('c-overflow-y-hidden'); stats.freed++;
   }
   function move(p, at) { if (p.location !== at) { p.location = at; stats.moved++; later(400); } }
-  function notice(ps) {
+  function notice(ps, at) {
     var app = !!window.ReactNativeWebView, now = Date.now(), seen = S.getters.getShowedPopups || [], mine = null, i, m;
     function here(p) { return !p.visible_on || p.visible_on === 'both' || (p.visible_on === 'mobile') === app; }
     for (i = 0; i < ps.length; i++) {
@@ -10331,14 +10332,14 @@ log('פעיל');
       turn = ps.some(function (p) { return p !== mine && here(p) && (FIRST.test(p.popup_value || '') || (p.frequency === 'once' && p.location === 'global' && seen.indexOf(p.id) < 0)); }) ? 'other' : 'notice';
       stats.turn = turn;
     }
-    move(mine, turn === 'notice' ? 'home' : 'not-now');
+    move(mine, turn === 'notice' ? at : 'not-now');
     if (turn === 'notice') { ps.forEach(function (p) { if (p !== mine) { move(p, 'not-now'); } }); }
     return turn === 'notice';
   }
   function fix() {
     var b = S.getters.getBootSettings, ps = b && b.popups, c = window.MH_CONSENT && window.MH_CONSENT.stats().choice, i;
     var at = c === null ? 'after-consent' : 'home';   /* null = עוד לא ענו; 'after-consent' = שם שאין לו דף, ולכן החלון לא נפתח */
-    if (!ps || notice(ps)) { return; }
+    if (!ps || notice(ps, at)) { return; }
     for (i = 0; i < ps.length; i++) { if (HOME[ps[i].id || ps[i]._id]) { move(ps[i], at); } }
   }
   function hook() {
@@ -10355,7 +10356,7 @@ log('פעיל');
   try {
     if (!hook()) { t = setInterval(function () { try { if (hook() || ++n > 1200) { clearInterval(t); } } catch (e) { stats.errors++; clearInterval(t); } }, 25); }
   } catch (e) { stats.errors++; }
-  window.MH_POPHOME = { version: '1.2.2', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
+  window.MH_POPHOME = { version: '1.2.3', stats: function () { return JSON.parse(JSON.stringify(stats)); } };
   /* mh-pophome-v1 */
 
 /* =========================================================
