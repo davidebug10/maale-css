@@ -535,7 +535,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 
 
 /* =========================================================
-   עוגיות + Google Analytics + Meta — MH Consent v1.3.1 | 2026-12-28 (v1.3.1: סימון המעקב של כתובת הכניסה; v1.3.0: אירועי האבחון mh_payret_* של MH PayReturn דרך ev(); v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
+   עוגיות + Google Analytics + Meta — MH Consent v1.3.2 | 2026-12-30 (v1.3.2: הפס לא נכנס לתקציר בגוגל; v1.3.1: סימון המעקב של כתובת הכניסה; v1.3.0: אירועי האבחון mh_payret_* של MH PayReturn דרך ev(); v1.2.1: app_shell גם כפרמטר של page_view ו-purchase; v1.2.0: Meta גם באפליקציית Android; v1.1.0: Meta באתר בלבד — SEC-032; v1.0.1: נוסח האדמין כטקסט בלבד — SEC-029)
    (B-55 של maale-seo + SEC-029 של אבטחת המידע; דוד 3.12: מאשר אנליטיקס, אחרי מדיניות פרטיות ו"אני מאשר עוגיות")
    - שום דבר מ-Google לפני "מאשר": gtag.js (G-MGSBQ5DSS3, ישירות — לא מכולת GTM, שמריצה כל קוד בלי commit כאן)
      נטען רק אחרי "מאשר" או כשהבחירה השמורה היא granted.
@@ -586,7 +586,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     policy: 'מדיניות הפרטיות', yes: 'מאשר', no: 'רק הכרחיות', link: 'הגדרות עוגיות'
   };
   var HIDE = /\/(checkout|pay|pg|order\/success|profile\/order)(\/|$)/, NOPX = /\/(checkout|pay|pg)(\/|$)/, UTM = /^utm_\w+$/, META = /meta|מטא|פייסבוק|facebook/i;
-  var stats = { version: '1.3.1', choice: null, ga: false, px: 0, buy: 0, ev: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
+  var stats = { version: '1.3.2', choice: null, ga: false, px: 0, buy: 0, ev: 0, shown: 0, lift: 0, text: 'default', errors: 0 };
   var bar = null, timer = 0, pxPrev = '', pxHref = '';
   var ENTRY = (function () { try { var n = performance.getEntriesByType('navigation')[0]; return n ? n.name : location.href; } catch (e) { return ''; } })();   /* כתובת הכניסה המקורית */
   /* fbclid של כניסה ממודעה — מכתובת הכניסה המקורית (Hyperzod מחליפה כתובת בניווט); בזיכרון בלבד, עוגייה רק אחרי "מאשר".
@@ -755,6 +755,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
       bar = document.createElement('div');
       bar.id = 'mh-consent';
       bar.setAttribute('role', 'region');
+      bar.setAttribute('data-nosnippet', '');   /* v1.3.2 (B-73, maale-seo): גוגל הציג את נוסח הפס במקום תיאור הדף. חייב להיות על div / span / section ולפני ההכנסה ל-DOM */
       bar.setAttribute('aria-label', TXT.link);
       bar.setAttribute('dir', 'rtl');
       bar.innerHTML = '<p><a href="/he/page/privacy-policy"></a></p>' +
@@ -10388,19 +10389,47 @@ log('פעיל');
 /* mh-productbar-v1 */
 
 /* =========================================================
-   MH Words v1.2.0 | 2026-12-28 (v1.0.0: 26.12, בילד BzGVLZft של Hyperzod; v1.2.0: כפתור שיתוף מוצר, בילד B5696ZW3 — 3 מילים שחסרות בחבילה)
+   MH Words v1.3.0 | 2026-12-30 (v1.0.0: 26.12, בילד BzGVLZft של Hyperzod; v1.2.0: כפתור שיתוף מוצר, בילד B5696ZW3 — 3 מילים שחסרות בחבילה)
    תיבת הקופונים החדשה בקופה משתמשת ב-5 מילים שאין להן תרגום בחבילת השפה, ולכן הופיעו באנגלית ("View coupons", "Save ₪10 with …").
    ממלאים רק מפתח חסר: ברגע שהמילה קיימת בחבילה (אדמין) — היא גוברת. הכותרת = הטקסט הקיים מהאדמין (useCoupons).
    v1.1.0 (תקלת האשראי 27.12): הודעות קופצות (setToast) שכתובות באנגלית בקוד של Hyperzod, ושגיאת שרת גולמית אחת בתשלום:
    Undefined array key "payment_url" = Grow לא החזירה דף תשלום, ולכן אין חיוב. ההודעה על המסך 2.5 שניות (קבוע אצלם) — טקסט קצר.
    "לא חויבתם" רק שם; בשאר הודעות התשלום תרגום בלי הבטחה. הודעה שלא ברשימה עוברת כמו שהיא. לא להוסיף לכאן: "No slots available"
    (MH SchedUI, ובשבת MH Dalia) ו-"Review submitted" (בלוק "ההזמנות שלי") — הם מזהים את הטקסט באנגלית על המסך.
+   v1.3.0 (30.12, בילדים SdJsN1CO + DIc_JMW2): Hyperzod בנתה מחדש את דף הארנק ואת מימוש כרטיס המתנה, וכל הטקסטים חזרו באנגלית.
+   הם מגיעים מ-wallet_settings.language (לא מחבילת השפה). ממלאים כל ערך שאין בו עברית: ערך בעברית מהאדמין גובר. רק מה שלקוח פוגש כשקניית
+   כרטיסים כבויה — אם דוד ידליק מכירה, יש עוד ~80 טקסטים לתרגם. בדיקה: capture/gift-30.12/gift.mjs
    בדיקה: capture/build-check/coupons.mjs, capture/credit-down-27.12/toast.mjs
    ========================================================= */
 (function () {
   if (window.__MH_WORDS__) { return; }
   window.__MH_WORDS__ = true;
-  var S = null, n = 0, t, st = { version: '1.2.0', filled: [], toasts: 0, errors: 0 };
+  var S = null, n = 0, t, st = { version: '1.3.0', filled: [], wallet: 0, toasts: 0, errors: 0 };
+  var WAL = {
+    wallet: {
+      points_expires_on: 'בתוקף עד', points_expired_on: 'פג תוקף בתאריך', wallet_worth: 'שווה {{amount}} בתשלום',
+      wallet_per_order: 'עד {{points}} נקודות בכל הזמנה, בשווי {{amount}}', wallet_empty_balance: 'הנקודות שלכם יישמרו כאן',
+      wallet_expiring: 'התוקף של {{points}} נקודות מסתיים ב-{{date}}', wallet_expiring_hint: 'כדאי להשתמש בהן בהזמנה לפני כן.', wallet_more_title: 'עוד נקודות לארנק',
+      wallet_claim_note: 'הסכום נכנס לארנק כנקודות', wallet_invite: 'הזמינו חבר', wallet_invite_note: 'שתפו את הקוד שלכם וקבלו נקודות', wallet_history: 'תנועות בארנק',
+      wallet_filter_all: 'הכול', wallet_filter_added: 'התווספו', wallet_filter_spent: 'נוצלו', wallet_history_empty: 'עוד אין תנועות. נקודות שתקבלו ותשתמשו בהן יופיעו כאן.',
+      wallet_added_empty: 'עוד לא התווספו נקודות.', wallet_spent_empty: 'עוד לא השתמשתם בנקודות.', wallet_show_older: 'תנועות קודמות', wallet_load_failed: 'הארנק לא נטען.',
+      wallet_history_failed: 'התנועות לא נטענו.', wallet_try_again: 'נסו שוב', wallet_pending_order: 'יתווספו כשההזמנה תושלם', wallet_pending: 'עוד לא התווספו', wallet_cancelled: 'בוטל',
+      wallet_kind_order_earned: 'נקודות על הזמנה {{order}}', wallet_kind_order_spent: 'שימוש בהזמנה {{order}}', wallet_kind_order_returned: 'הוחזרו מהזמנה {{order}} שבוטלה',
+      wallet_kind_order_refunded: 'זיכוי על הזמנה {{order}}', wallet_kind_order_reversed: 'ירדו אחרי ההחזר על הזמנה {{order}}', wallet_kind_friend_reward: 'מתנה על הזמנת חבר',
+      wallet_kind_invite_welcome: 'נקודות הצטרפות עם קוד של חבר', wallet_kind_signup: 'נקודות הצטרפות', wallet_kind_gift_card: 'מימוש כרטיס מתנה',
+      wallet_kind_points_expired: 'נקודות שפג תוקפן'
+    },
+    claim_gift_card: {
+      gift_cards_title: 'כרטיסי מתנה', gift_card_tab_add: 'מימוש כרטיס מתנה', gift_card_tab_mine: 'הכרטיסים שלי', gift_card_add_title: 'קיבלתם כרטיס מתנה?',
+      gift_card_add_description: 'הוסיפו אותו לארנק ושלמו איתו על ההזמנות שלכם.', gift_card_number_or_code: 'מספר הכרטיס או קוד', gift_card_pin_label: 'קוד סודי, אם יש לכרטיס',
+      gift_card_add_to_wallet: 'הוסיפו לארנק', gift_card_add_help: 'המספר והקוד הסודי מופיעים במייל של כרטיס המתנה. קוד שקיבלתם מאיתנו מזינים בלי קוד סודי.',
+      gift_card_wallet_balance: 'יתרה בארנק', gift_card_points_added: 'נוספו {{points}} נקודות', gift_card_points_use: 'אפשר להשתמש בהן בתשלום של ההזמנה הבאה.',
+      gift_card_start_order: 'להזמנה', gift_card_add_another: 'מימוש כרטיס נוסף', gift_card_try_again: 'נסו שוב', gift_card_load_more: 'טען עוד', gift_card_promo_name: 'כרטיס מתנה',
+      gift_card_amount_name: 'כרטיס מתנה על {{amount}}', gift_card_added_line_number: 'מסתיים ב-{{code}}, נוסף ב-{{date}}', gift_card_added_line_code: '{{code}}, נוסף ב-{{date}}',
+      gift_card_added_title: 'נוספו לארנק', gift_card_empty_title: 'עוד אין כרטיסי מתנה', gift_card_empty_description: 'כרטיסים שתוסיפו לארנק יופיעו כאן.', gift_card_name: 'כרטיס מתנה',
+      gift_card_tag_for: 'עבור'
+    }
+  };
   var TOAST = [
     [/payment_url/, 'דף התשלום לא נפתח, ולא חויבתם. נסו שוב.'],
     [/^Unable to open the payment page/, 'דף התשלום לא נפתח. נסו שוב בעוד רגע.'],
@@ -10435,6 +10464,8 @@ log('פעיל');
         if (!p[s]) { p[s] = {}; }
         Object.keys(add[s]).forEach(function (k) { if (!p[s][k]) { p[s][k] = add[s][k]; st.filled.push(s + '.' + k); } });
       });
+      var L = (S.getters.getWalletSettings || {}).language;
+      if (L) { Object.keys(WAL).forEach(function (s) { var G = L[s] || (L[s] = {}); Object.keys(WAL[s]).forEach(function (k) { if (!/[א-ת]/.test(G[k] || '')) { G[k] = WAL[s][k]; st.wallet++; } }); }); }
     } catch (e) { st.errors++; }
   }
   function hook() {

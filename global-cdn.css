@@ -346,6 +346,12 @@ html body #ProfileSideBar .FvDmIs7p0Tcc svg path {
     fill: #b3161b !important;
 }
 
+/* 4ב. 30.12 (בילד SdJsN1CO): Hyperzod הוסיפה "Gift Cards" לתפריט של כל לקוח מחובר — באנגלית, כשהקנייה כבויה אצלנו.
+   מוסתר עד שדוד יחליט למכור כרטיסי מתנה; מי שיש לו קוד מממש אותו דרך "הארנק שלי" */
+html body #ProfileSideBar a.v-list-item[href$="/profile/gift-cards"] {
+    display: none !important;
+}
+
 /* 5. ניקוי קווים מפרידים (Dividers). 23.10: לא בפרטי ההזמנה (.scheme-order-divider) — שם ה-20px מעל ומתחת לכל קו
    פתחו חורים של 40–70px בכרטיס (בין שם העסק לטבלה, בין הסכומים לכפתורים); שם חוזרים הריווחים של Hyperzod */
 html body #profile hr.v-divider:not(.scheme-order-divider) {
@@ -432,41 +438,17 @@ html body #Languages input.radio:checked {
     box-shadow: inset 0 0 0 4px #fff !important;
 }
 
-/* 10. הארנק (.scheme-wallet-page): כרטיס היתרה בגרדיאנט האדום במקום שחור, וכפתור "ממש כרטיס מתנה" כמו כפתורי הפעולה —
-   בשורה אחת (נשבר לשתיים), פינות 14. כבוי (אין קוד) — ורוד בהיר עם טקסט אדום כהה (למטה) */
-html body .scheme-wallet-page .scheme-wallet-balance {
-    background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 12px 30px rgba(227, 30, 36, 0.25) !important;
+/* 10. הארנק וכרטיסי המתנה (.gift-cards — העטיפה של שני הדפים). 30.12 (בילד DIc_JMW2): Hyperzod בנתה מחדש את דף הארנק,
+   .scheme-wallet-* נעלמו והצבע הראשי הוא משתנה אחד (שחור) — מחליפים אותו באדום */
+html body .gift-cards {
+    --gc-primary: #e31e24 !important;
 }
-/* "יתרה זמינה": Hyperzod נותנת לבן 70% — על האדום יצא ורוד חלש (ניגודיות ~2:1) */
-html body .scheme-wallet-page .scheme-wallet-balance .scheme-wallet-balance__caption {
-    color: rgba(255, 255, 255, 0.9) !important;
-}
-/* נייד: הכרטיס נמתח מקצה לקצה — הפינות והזוהר נחתכו בשולי המסך */
-@media (max-width: 959px) {
-    html body .scheme-wallet-page .scheme-wallet-balance {
-        margin-inline: 16px !important;
-    }
-}
-html body .scheme-wallet-page button.tw-bg-black {
-    background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important;
-    border-radius: 14px !important;
-    white-space: nowrap !important;
-    padding: 0 16px !important;
-    min-height: 44px !important;
-}
-/* כבוי (אין קוד): Hyperzod מחווירה ל-50% — על הגרדיאנט יצא לבן על ורוד חיוור, לא קריא. כבוי = ורוד בהיר עם טקסט אדום כהה */
-html body .scheme-wallet-page button.tw-bg-black:disabled {
+/* כבוי (אין קוד): Hyperzod מחווירה ל-45% — לבן על ורוד, לא קריא. ורוד בהיר עם טקסט אדום כהה */
+html body .gift-cards .gc-button:disabled {
     opacity: 1 !important;
     background: rgba(227, 30, 36, 0.1) !important;
+    border-color: transparent !important;
     color: rgba(200, 21, 27, 0.75) !important;
-    box-shadow: none !important;
-}
-html body .scheme-wallet-page input[type="text"] {
-    border-radius: 14px !important;
-    min-height: 44px !important;
-    min-width: 0 !important;
 }
 
 /* 11. חלונית "ערוך פרופיל" (sidePanel editProfile, .edit-profile-model) — 4.12, בילד BSlLIj_e. Hyperzod בנו אותה מחדש
