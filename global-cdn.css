@@ -419,6 +419,13 @@ html body .scheme-order-tracking-header .back-btn::before {
     }
 }
 
+/* 8ב. דפי תוכן (/he/page/…) במחשב: אותה בעיה כמו בסעיף 8. הדף מתחיל ב-20 (tw-mt-5) וה-AppBar הקבוע (71px) כיסה את הכותרת (31.12, maale-ops) */
+@media (min-width: 960px) {
+    html body #MultiVendorHeaderRoot:has(#AppBar) ~ #app-router-view .custom-page {
+        margin-top: 88px !important;
+    }
+}
+
 /* 9. דף השפה (#Languages): כפתורי הבחירה באדום של האתר (בכרום כחול, בספארי אפור-שחור — ברירת המחדל של הדפדפן), 22px.
    מצוירים בעצמנו (appearance:none) — accent-color לא נצבע ב-WebKit. :checked על ה-input עצמו (לא :has) מתעדכן גם בספארי */
 html body #Languages input.radio {
@@ -6517,7 +6524,7 @@ html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-
 /* mh-addresses-v1 */
 
 /* =========================================================
-   חלק 47: ראש דף עסק — MH MerchantHead v1.1.0 | 2026-09-23, 2026-11-28 (אפשרות 1)
+   חלק 47: ראש דף עסק — MH MerchantHead v1.2.0 | 2026-09-23, 2026-11-28 (אפשרות 1), 2026-12-31 (רגע הטעינה, בסוף הבלוק)
    הבעלים היחיד של החלק העליון בדפי העסקים: #merchant-header-v3 (כיסוי, לוגו, שם, כתובת,
    מרחק, תיאור), .merchant-cover-warning / .scheme-merchant-order-warning (תג "הפתיחה הבאה"),
    .merchant-floating-actions (חזרה/סינון/חיפוש), .merchant-cover-header (כותרת בגלילה, מובייל)
@@ -6538,13 +6545,13 @@ html body .v-bottom-sheet__content > .v-card > .tw-px-4.tw-pb-8 > .tw-border.tw-
    הלוגו עגול/מרובע לפי האדמין (בלוק 28.11 למטה). בדסקטופ — אותם אסימונים על הגיאומטריה הקיימת (רצועה + לוגו בצד).
    ========================================================= */
 /* ---------- מובייל ---------- */
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 {
     padding-top: 0 !important;
     background: #fff !important;
     box-shadow: none !important;
 }
 /* הכיסוי: ה-div עם מחלקות aspect של Hyperzod (ריק אצלנו, או עם <img> אם תוגדר תמונה) */
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="aspect"] {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > div[class*="aspect"] {
     position: relative !important;
     overflow: hidden !important;
     margin: 0 !important;
@@ -6558,13 +6565,13 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="
         repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 2px, rgba(255, 255, 255, 0) 2px 16px),
         linear-gradient(160deg, #ef4449 0%, #b3121a 100%) !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="aspect"] img {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > div[class*="aspect"] img {
     display: block !important;
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="aspect"]:has(img)::after {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > div[class*="aspect"]:has(img)::after {
     content: '' !important;
     position: absolute !important;
     inset: 0 !important;
@@ -6572,7 +6579,7 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 > div[class*="
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.32) 100%) !important;
 }
 /* המעטפת מתחת לכיסוי = גיליון לבן עם קצה מקושת שעולה 32px על הכיסוי; הלוגו בזרימה, במרכז הקשת */
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > .tw-px-3 {
     position: relative !important;
     z-index: 1 !important;
     margin-top: -32px !important;
@@ -6580,10 +6587,10 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 {
     border-radius: 50% 50% 0 0 / 40px 40px 0 0 !important;
     padding: 0 20px 4px !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .tw-flex {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > .tw-px-3 > .tw-flex {
     margin-top: 0 !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 .merchant-header-img {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 .merchant-header-img {
     position: relative !important;
     top: auto !important;
     z-index: 2 !important;
@@ -6596,11 +6603,11 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 .merchant-head
     background: #fff !important;
     box-shadow: 0 10px 28px rgba(17, 17, 17, 0.16), 0 1px 3px rgba(0, 0, 0, 0.10) !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 .merchant-header-img img {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 .merchant-header-img img {
     border-radius: 20px !important;
     object-fit: cover !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 h1.store-name {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 h1.store-name {
     margin-top: 12px !important;
     font-size: 27px !important;
     line-height: 1.15 !important;
@@ -6609,18 +6616,18 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 h1.store-name 
     color: #121212 !important;
     text-transform: none !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 #MerchantAddress {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 #MerchantAddress {
     margin-top: 4px !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
     color: #6f6b68 !important;
     text-transform: none !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .tw-flex.tw-items-center.tw-gap-2 {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > .tw-px-3 > .tw-flex.tw-items-center.tw-gap-2 {
     margin-top: 14px !important;
     gap: 8px !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .tw-flex.tw-items-center.tw-gap-2 > div {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 > .tw-px-3 > .tw-flex.tw-items-center.tw-gap-2 > div {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
@@ -6632,18 +6639,18 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 > .tw-px-3 > .
     color: #2b2a29 !important;
 }
 /* שורת המטא: מרחק, דירוג (כוכב) וכל ילד אחר — אותה גלולה */
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 #MerchantDistance img {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 #MerchantDistance img {
     margin: 0 !important;
     width: 13px !important;
     opacity: 0.8 !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 #MerchantDistance span {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 #MerchantDistance span {
     margin: 0 !important;
     top: 0 !important;
 }
 /* תיאור העסק (אלרגנים / כשרות / "התמונות להמחשה" / הזמנה מראש) — שורה שקטה עם סמל מידע, בלי מסגרת.
    סמל ניטרלי בכוונה: הטקסט חופשי, ו-✓ ירוק ליד "אלרגנים: אגוזים" היה מטעה */
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 div.tw-w-full.tw-border.tw-text-center {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 div.tw-w-full.tw-border.tw-text-center {
     white-space: pre-line !important;
     margin: 12px 0 8px !important;
     padding: 0 !important;
@@ -6656,7 +6663,7 @@ html body .merchant-page.merchant-mobile-view #merchant-header-v3 div.tw-w-full.
     line-height: 1.55 !important;
     color: #6f6b68 !important;
 }
-html body .merchant-page.merchant-mobile-view #merchant-header-v3 div.tw-w-full.tw-border.tw-text-center::before {
+html body :is(.merchant-page.merchant-mobile-view, .merchant-skeleton-overlay) #merchant-header-v3 div.tw-w-full.tw-border.tw-text-center::before {
     content: '' !important;
     display: inline-block !important;
     width: 14px !important;
@@ -6770,8 +6777,8 @@ html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .merchan
 }
 /* 28.11 (דוד: "שיהיה את האופציה לשניהם", דגי יהלום = עגול): Logo Display Style באדמין מסומן על הלוגו —
    Circular = tw-rounded-full, Square = tw-rounded-lg. עגול נשאר עגול; ריבוע — הפינות שלמעלה (24/30). אחרי שני הבלוקים בכוונה (אותה ספציפיות) */
-html body .merchant-page #merchant-header-v3 .merchant-header-img.tw-rounded-full,
-html body .merchant-page #merchant-header-v3 .merchant-header-img.tw-rounded-full img {
+html body :is(.merchant-page, .merchant-skeleton-overlay) #merchant-header-v3 .merchant-header-img.tw-rounded-full,
+html body :is(.merchant-page, .merchant-skeleton-overlay) #merchant-header-v3 .merchant-header-img.tw-rounded-full img {
     border-radius: 50% !important;
 }
 html body .merchant-page:not(.merchant-mobile-view) #merchant-header-v3 .header-content .tw-relative {
@@ -6893,6 +6900,15 @@ html body .merchant-page:not(.merchant-mobile-view) #MerchantStickyHeader {
 @media (prefers-reduced-motion: reduce) {
     html body .merchant-page .merchant-header-img { transition: none !important; }
 }
+/* ---------- הרגע שבו העסק נטען (31.12) ----------
+   עד שהדף מוכן Hyperzod מציגה את ראש הדף מהנתונים של הכרטיס: באפליקציה בשכבה מעל הדף (.merchant-skeleton-overlay, חדש מ-31.12;
+   הבלוק של המובייל למעלה חל גם עליה), ובדפדפן בתוך הדף (.scheme-merchant-warm-loader). אותו עיצוב, כדי שהדף לא יקפוץ.
+   הרקע: השכבה שקופה כשאין ערכת צבעים באדמין, והדף שמתחתיה נראה דרכה. המרחק עוד לא ידוע ("n/a"): גלולה ריקה ברוחב של הסופית.
+   שורת הקטגוריה מופיעה רק ברגע הזה (בדף המוכן אין אותה). הפריסה עצמה (logo-up): MH StoreHead ב-custom-footer.js. */
+html body .merchant-skeleton-overlay { background: #fff !important; }
+html body #merchant-header-v3 .header-content .text-subtitle-1 { display: none !important; }
+html body :is(.merchant-skeleton-overlay, .merchant-page:has(.scheme-merchant-warm-loader)) #merchant-header-v3 #MerchantDistance { min-width: 118px !important; min-height: 34px !important; box-sizing: border-box !important; }
+html body :is(.merchant-skeleton-overlay, .merchant-page:has(.scheme-merchant-warm-loader)) #merchant-header-v3 #MerchantDistance > * { visibility: hidden !important; }
 /* mh-merchanthead-v1 */
 
 /* =========================================================

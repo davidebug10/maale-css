@@ -3074,6 +3074,7 @@ var SEO_PAGES = {
   'hamburger-maale-adumim': 'משלוחי המבורגר במעלה אדומים: בורגר מרקט עם בשר שנטחן במקום, פטריקס הבשרית הכשרה למהדרין, טוסטים בשריים מטוסטראק. מזמינים בקליק ושליח מקומי מביא.',
   'bakery-maale-adumim': 'מאפייה וקונדיטוריה במעלה אדומים במשלוח: לחמי מחמצת ועוגות מרולדין, בורקסים ורוגלך מברכת השבת, סמבוסק ובייגלה ממפגש השייח. מזמינים בקליק עד הדלת.',
   'kosher-restaurants-maale-adumim': 'מסעדות כשרות במעלה אדומים עם משלוחים: פלאפל וסביח, מעורב ירושלמי, פסטה, סלטים, פיצה ומאפים, עם סוג הכשרות של כל עסק. מזמינים בקליק ושליח מקומי מביא.',
+  'shabbat-food-maale-adumim': 'אוכל לשבת במשלוח במעלה אדומים: חלות, סלטים וממולאים, דגים טריים, יין, פרחים וקינוחים מעסקים של העיר. מזמינים מהטלפון ושליח מקומי מביא.',
   'join-business': 'בעלי עסקים במעלה אדומים: הצטרפו למעלה המשלוחים, אפליקציית המשלוחים המקומית. שליחים מהעיר, תפריט דיגיטלי, תשלום באתר או במזומן, מודל עמלה על הזמנות. דברו איתנו.',
   'contact-us': 'דברו איתנו: שירות הלקוחות של מעלה המשלוחים, אפליקציית המשלוחים של מעלה אדומים. שאלות על הזמנה, בעלי עסקים שרוצים להצטרף, הערות ומחמאות.'
 };
@@ -10510,5 +10511,40 @@ log('פעיל');
 /* mh-words-v1 */
 })();
 
+
+/* =========================================================
+   MH StoreHead v1.0.0 | 2026-12-31
+   ראש דף העסק ברגע הטעינה. Hyperzod מציירת אותו לפי תבנית הדף המשותפת (MerchantHomePage), ושם מסומנת הפריסה "default";
+   הדפים של העסקים שלנו הם "logo-up" (הפריסה שמעוצבת ב-global-cdn.css, חלק 47). בלי זה רואים עד שנייה וחצי ראש דף אחר, ואז קפיצה.
+   כאן מסמנים בתבנית שבזיכרון את "logo-up". לא נוגע בדף של עסק ולא באדמין. בדיקה: capture/open-31.12/opening.mjs, timeline.mjs
+   ========================================================= */
+(function () {
+  if (window.__MH_STOREHEAD__) { return; }
+  window.__MH_STOREHEAD__ = 1;
+  var S, t, n = 0, st = { hooked: 0, set: 0, errors: 0 };
+  function fix() {
+    try {
+      ((S.getters.getPages.merchantPage.data || {}).sections || []).forEach(function (s) {
+        (s.type === 'CoverWithProfilePicture' ? s.attributes || [] : []).forEach(function (a) {
+          var v = a.key === 'CoverWithProfile' && a.value && a.value.views;
+          if (!v || !v.some(function (x) { return x.key === 'logo-up' && !x.is_active; })) { return; }
+          v.forEach(function (x) { x.is_active = x.key === 'logo-up'; });
+          st.set++;
+        });
+      });
+    } catch (e) { st.errors++; }
+  }
+  function hook() {
+    try { S = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { S = null; }
+    if (!S) { return false; }
+    S.subscribe(function (m) { if (m.type === 'setPageBuilderData') { fix(); } });
+    st.hooked++;
+    if (S.getters.getPages) { fix(); }
+    return true;
+  }
+  if (!hook()) { t = setInterval(function () { if (hook() || ++n > 1200) { clearInterval(t); } }, 25); }
+  window.MH_STOREHEAD = { stats: function () { return st; } };
+})();
+/* mh-storehead-v1 */
 
 }   /* סוף השומר מטעינה כפולה (window.__MH_FOOTER__) — בראש הקובץ */
