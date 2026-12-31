@@ -4614,16 +4614,13 @@ html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow :is(.decrement-btn, .
     background: transparent !important;
     min-width: 40px !important;
 }
-html body .product-popup input#quantity,
-html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow input#quantity {
+/* המספר: מבילד DuxHKYs0 (31.12) הוא span.qty-reel#quantity ולא שדה input */
+html body .product-popup #quantity,
+html body .tw-mb-14.native-safe-pad-top .bottom-bar-shadow #quantity {
     color: #111111 !important;
     font-weight: 900 !important;
     font-size: 18px !important;
-    background: transparent !important;
-    text-align: center !important;
 }
-/* 23.10 (ניקוי 2): .v-field__overlay הוסר מהרשימה — כפילות של "4. ניקוי לוגי" בראש הקובץ */
-html body .product-popup #add_to_cart_hide_from_mobile_app .v-field__outline { display: none !important; }
 
 /* 9. דף המנה המלא (/he/m/…/product/…) בטלפון ובאפליקציה — MH DishBar v1.0.0 | 2026-12-29 (שיווק: מ-3.1 מודעות נפתחות ישר על מנה)
    כפתור ההוספה היה בסוף הדף, כשלושה מסכים למטה. עכשיו הפס דבוק לתחתית המסך כל עוד גוללים במנה, ובסוף המנה יושב במקום הרגיל שלו —
@@ -9628,3 +9625,11 @@ html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card 
     html body :is([id="MerchantCollection"], #merchants_by_category) .merchant-card:has(.merchant-card-body[data-mh-meta*="🎉"]) .cover-img::after { animation: none !important; }
 }
 /* mh-debut-v1 */
+
+/* =========================================================================
+   חלק 71: MH Qty v1.0.0 | 2026-12-31 — הכפתור האדום של הכמות (פלוס / מינוס) בכרטיסי מוצר, בעגלה ובקופה
+   מבילד DuxHKYs0 הצבע יושב על .qty-paint, עם כתם בהיר למעלה שדוהה את האדום ומחליש את המספר הלבן → אדום מלא, כמו שהיה.
+   האנימציות של Hyperzod נשארות (הלחיצה, גלגול המספר, וההבזק בזמן לחיצה = .qty-shine).
+   ========================================================================= */
+html body :is(.counter-btn, .cart-qty-button) .qty-paint { background-image: none !important; }
+/* mh-qty-v1 */
