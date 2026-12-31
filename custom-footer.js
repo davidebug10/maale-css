@@ -1189,7 +1189,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 })();
 
 /* =========================================================
-   אישור גיל 18+ בהוספה לעגלה — MH AgeGate v1.3.0 | 2026-07-25, עדכון 2026-09-09, 2026-10-07 (v1.2.1: "מארזים עם אלכוהול" של פרחי דליה), 2026-11-28 (v1.3.0: לפי כל הקטגוריות של המוצר)
+   אישור גיל 18+ בהוספה לעגלה — MH AgeGate v1.3.1 | 2026-07-25, עדכון 2026-09-09, 2026-10-07 (v1.2.1: "מארזים עם אלכוהול" של פרחי דליה), 2026-11-28 (v1.3.0: לפי כל הקטגוריות של המוצר), 2026-12-31 (v1.3.1: גם בהמלצות)
    - תופס לחיצה על button.add-btn בשלב ה-capture (לפני Vue)
    - מזהה קטגוריה: .product-category-name בפופאפ מוצר; ברשימה — כותרת הסקשן
      (.special-listing-inner / .cat-item): ה-h3 הראשון שאינו בתוך כרטיס מוצר.
@@ -1210,6 +1210,8 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
          בכרטיס לפי ה-id של .v-card (= מזהה המוצר) ב-state.Merchant.categoryProducts; השמות מאותה רשימה
          (name + התרגומים). נמדד 28.11 במילק: "מבצע זוג חלב" = [מבצעים, מוצרי חלב וביצים].
          בדף החיפוש (אין קטגוריות בזיכרון, ובפופאפ אין שם קטגוריה — חור גם לפני 28.11): שמות הסקשנים מהאינדקס של MH Search.
+   - v1.3.1 (31.12): מוצר שלא נמצא בזיכרון מזוהה באינדקס לפי ה-id של הכרטיס. דף העסק טוען 20 ראשונים בכל קטגוריה,
+     ו"ייתכן שתאהבו גם" (לפני התשלום, ובקופה) והחיפוש בחנות מביאים מוצרים בקריאה נפרדת.
      MH AgeDoor / MH OrderTrack בודקים את כל product_categories של מוצרי העגלה (עם שמות, מהשרת) — לא צריכים שינוי.
    - אחרי אישור: נשמר ב-sessionStorage ומופעל click חוזר על הכפתור
    - בדיקה: window.MH_AGEGATE.categoryOf(button) / .dataCategories(button) / .stats()
@@ -1248,7 +1250,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         document.head.appendChild(st);
     }
 
-    var stats = { version: '1.3.0', checked: 0, gated: 0, byMerchant: 0, byCategory: 0, byData: 0 };
+    var stats = { version: '1.3.1', checked: 0, gated: 0, byMerchant: 0, byCategory: 0, byData: 0 };
     /* /he/m/<slug>/<merchantId> — מחזיר true רק אם המזהה נמצא ברשימה המפורשת */
     function onAgeMerchant() {
         var m = String(location.pathname).match(/\/m\/[^/]+\/([0-9a-fA-F]{16,})/);
@@ -1294,11 +1296,11 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     function dataCategories(target) {
         var st, names = [];
         try { st = document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (err) { return names; }
-        var cats = (st && st.state.Merchant && st.state.Merchant.categoryProducts) || [], p = null;
+        var cats = (st && st.state.Merchant && st.state.Merchant.categoryProducts) || [], p = null, pid;
         if (target.closest('.product-popup') || productPageRoot()) {
             p = st.state.Product && st.state.Product.addItem;
         } else {
-            var card = target.closest('.v-card[id]'), id = card && card.id;
+            var card = target.closest('.v-card[id]'), id = pid = card && card.id;
             for (var i = 0; id && !p && i < cats.length; i++) {
                 var list = (cats[i] && cats[i].category_products) || [];
                 for (var j = 0; j < list.length; j++) { if (list[j] && list[j]._id === id) { p = list[j]; break; } }
@@ -1310,11 +1312,12 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
             names.push(String(c.name || '').trim());
             (c.language_translation || []).forEach(function (l) { if (l && l.key === 'name' && l.value) { names.push(String(l.value).trim()); } });
         });
-        var I = p && p._id && idx();
+        pid = (p && p._id) || pid;   /* v1.3.1: גם בלי p. מוצר שלא בזיכרון (המלצות, "הצג עוד") מזוהה לפי ה-id של הכרטיס */
+        var I = pid && idx();
         ((I && I.stores) || []).forEach(function (s) {
-            if (p.merchant_id && s.id !== p.merchant_id) { return; }
+            if (p && p.merchant_id && s.id !== p.merchant_id) { return; }
             (s.secs || []).forEach(function (x) {
-                if ((x[1] || []).some(function (q) { return q[0] === p._id; })) { names.push(String(x[0] || '').trim()); }
+                if ((x[1] || []).some(function (q) { return q[0] === pid; })) { names.push(String(x[0] || '').trim()); }
             });
         });
         return names;
@@ -1383,7 +1386,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         ageMerchants: AGE_MERCHANTS.slice(),
         stats: function () { return { version: stats.version, checked: stats.checked, gated: stats.gated, byMerchant: stats.byMerchant, byCategory: stats.byCategory, byData: stats.byData }; }
     };
-    /* mh-agegate-v1.3.0 */
+    /* mh-agegate-v1.3.1 */
 })();
 
 /* ============================================================================
