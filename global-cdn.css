@@ -1082,18 +1082,20 @@ html body #summary table.summary-card td.text-end span.tw-font-semibold.tw-text-
 
 /* 2. עיצוב ה-Bottom Sheet (החלונית שנפתחת) — הקליפה הכללית של כל חלונית תחתונה.
    22.10 (QA דליפות): היה ".v-bottom-sheet__content …" בלי שום עוגן, ונגע גם במקומות שאינם חלונית. עכשיו אותן הצהרות בדיוק,
-   באותה ספציפיות (העוגן עטוף ב-:where, ולכן כל בעלים שגבר עליו עד היום — 22י, 41, 44, 46, 49, 56, 64 — עדיין גובר), עם שלוש החרגות:
+   באותה ספציפיות (העוגן עטוף ב-:where, ולכן כל בעלים שגבר עליו עד היום — 22י, 41, 44, 46, 49, 56, 64 — עדיין גובר), עם ארבע החרגות:
    (1) .merchant-bottom-sheet = חלון החנות באפליקציה (מסך מלא, לא חלונית): כרטיס השם בראש החנות נחתך (לבן, פינות 32 רק למעלה,
        ריפוד 24/20) וכל כרטיס מוצר קיבל ריפוד + טשטוש.
    (2) .scheme-location-search-host = חלון המיקום (מסך מלא): ה-⋮ של כל כתובת שמורה קיבל את "בועת ה-X" של חלק 12ג.
    (3) .v-card בתוך .v-card — הקליפה (ריפוד, פינות עליונות, זכוכית) היא של הכרטיס של החלונית עצמה, לא של כרטיסים שבתוכו:
        בעגלה באפליקציה כפתור "המשך לתשלום" (.v-card--link) נצבע לבן על טקסט לבן = בלתי נראה, ופריטי העגלה ישבו בכרטיסים מקוננים;
-       ב"ייתכן שתאהבו גם" הטשטוש של כרטיס המוצר האחרון צבע פס ורוד מאחורי "המשך לתשלום". */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-overlay__content.v-bottom-sheet__content {
+       ב"ייתכן שתאהבו גם" הטשטוש של כרטיס המוצר האחרון צבע פס ורוד מאחורי "המשך לתשלום".
+   (4) .checkout-journey = "ייתכן שתאהבו גם" בטלפון (31.12, בילד Ch_0gAv6): אין בה יותר כרטיס עוטף, ולכן כל שורת מוצר נצבעה כאילו היא
+       החלונית עצמה. הבעלים שם = חלק 64. */
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-overlay__content.v-bottom-sheet__content {
     background: transparent !important;
 }
 
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-card:where(:not(.v-card .v-card)) {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card:where(:not(.v-card .v-card)) {
     background: rgba(255, 255, 255, 0.9) !important;
     backdrop-filter: blur(50px) saturate(210%) !important;
     -webkit-backdrop-filter: blur(50px) saturate(210%) !important;
@@ -1107,25 +1109,25 @@ html body #summary table.summary-card td.text-end span.tw-font-semibold.tw-text-
 html body .half-sheet.v-bottom-sheet:not(.v-dialog--fullscreen) > .v-overlay__content.v-bottom-sheet__content > .v-card { border-radius: 32px 32px 0 0 !important; }
 
 /* כותרת החלונית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-card-title {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title {
     padding: 0 0 20px 0 !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
     margin-bottom: 20px !important;
 }
 
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-card-title span {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title span {
     font-size: 17px !important;
     font-weight: 800 !important;
     color: #000 !important;
 }
 
 /* האייקון בכותרת החלונית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-card-title svg path {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title svg path {
     fill: #e31e24 !important;
 }
 
 /* כפתור הסגירה (X). 23.10: לא כוכבי הדירוג (.v-rating) — גם הם v-btn--icon, וקיבלו כל אחד בועה אפורה של 64px (חמש בועות צמודות) */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)) {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)) {
     background: rgba(0, 0, 0, 0.04) !important;
     border-radius: 50% !important;
     transition: transform 0.2s ease !important;
@@ -1146,7 +1148,7 @@ html body .v-bottom-sheet__content table.summary-card td {
 }
 
 /* שורת ה"סה"כ לתשלום" הסופית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .tw-border-t {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .tw-border-t {
     border-top: 2px solid #f0f0f0 !important;
     padding-top: 20px !important;
 }
@@ -1592,7 +1594,7 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
    ========================================================= */
 
 /* --- 1. עיצוב המעטפת (הבועה החיצונית) --- */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text {
     background: rgba(255, 255, 255, 0.9) !important; /* לבן כמעט מלא לנראות שיא */
     backdrop-filter: blur(10px) !important;
     border: 1px solid rgba(227, 30, 36, 0.1) !important; /* מסגרת אדומה דקיקה */
@@ -1604,8 +1606,7 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 }
 /* 23.10 (ניקוי 2, מגע): הבועה 36px — שטח הלחיצה 44px בלי שינוי נראה: ::before שקוף שבולט 4px מכל צד (5 מתוך המסגרת של 1px;
    ה-v-btn כבר position:relative; ה-::after שלו תפוס — טבעת הפוקוס של Vuetify). נבדק ב-elementFromPoint: לא לוקח לחיצות משכן. */
-/* (לא בחץ החזרה של "ייתכן שתאהבו גם" — הוא כבר 44 ו-position:static אצלנו בחלק 64, וה-::before היה נמדד מהכותרת כולה) */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text:where(:not(.checkout-journey-back))::before {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text::before {
     content: "" !important;
     position: absolute !important;
     top: -5px !important;
@@ -1615,13 +1616,13 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 }
 /* ה-X של חלונית ההתחברות יושב בפינה העליונה-ימנית של ה-.v-card-title (tw--mb-5 — רק שם בבילד), שחותך (overflow:hidden של Vuetify)
    כל מה שמעליו ומימינו — ה-8px הולכים שמאלה ולמטה, לשטח הריק של הכותרת */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-card-title.tw--mb-5 .v-btn--icon.v-btn--variant-text::before {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title.tw--mb-5 .v-btn--icon.v-btn--variant-text::before {
     bottom: -9px !important;
     left: -9px !important;
 }
 
 /* אפקט ריחוף ולחיצה */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)):active {   /* 23.10: לא כוכבי הדירוג (כמו בבועת ה-X ב-8z) */
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)):active {   /* 23.10: לא כוכבי הדירוג (כמו בבועת ה-X ב-8z) */
     transform: scale(0.9) !important;
     background: rgba(227, 30, 36, 0.05) !important;
 }
@@ -1629,7 +1630,7 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 /* --- 2. תיקון ה-X (הזרקת צבע אדום לאייקון) --- */
 
 /* כאן אנחנו משתמשים ב-Filter כדי להכריח את ה-SVG להפוך לאדום מותג */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn--icon .v-img__img {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon .v-img__img {
     filter: brightness(0) saturate(100%) invert(18%) sepia(88%) saturate(5427%) hue-rotate(352deg) brightness(91%) contrast(92%) !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -1639,12 +1640,12 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 /* --- 3. ניקוי שכבות המערכת שחוסמות את ה-X (.v-btn__overlay/__underlay) — הוסר 23.10: כפילות של "4. ניקוי לוגי" בראש הקובץ --- */
 
 /* --- 3. ניקוי שכבות המערכת שחוסמות את ה-X בלבד --- */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn--icon .v-responsive__sizer {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon .v-responsive__sizer {
     display: none !important;
 }
 
 /* וידוא שהאייקון ממורכז אופטית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host)) > .v-bottom-sheet__content .v-btn__content {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn__content {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -8653,63 +8654,62 @@ html body .merchant-page .v-card__loader > .v-progress-linear:not(.v-progress-li
 /* mh-sheetexit-v1 */
 
 /* =========================================================
-   חלק 64: ההמלצות של Hyperzod — "ייתכן שתאהבו גם" — MH Recs v1.0.0 | 2026-10-22 (דוד הפעיל 22.10: Last Minute Add ons + Checkout Upsell)
+   חלק 64: ההמלצות של Hyperzod — "ייתכן שתאהבו גם" — MH Recs v1.1.0 | 2026-10-22 (דוד הפעיל 22.10: Last Minute Add ons + Checkout Upsell), 31.12: המבנה החדש בטלפון (בילד Ch_0gAv6)
    הבעלים של: (א) החלונית שלפני התשלום — .checkout-journey-sheet (נפתחת מ"המשך לתשלום" כש-recommendations.similar_items.last_minute דלוק;
-   חלון v-bottom-sheet במסך מלא: כותרת + חזרה, רשימת .scheme-recommended-product-card, ו-.checkout-journey-sheet__footer עם "המשך לתשלום");
+   בטלפון, מבילד Ch_0gAv6 (31.12): חצי חלונית .v-bottom-sheet.checkout-journey, בלי .v-card: ידית גרירה, שם, X, רשימה .checkout-journey-list,
+   ולמטה סיכום ("2 פריטים · סכום", כשיש יותר מפריט אחד) + "המשך לתשלום". במחשב: v-dialog עם הרשימה הישנה .product-horizontal-cards);
    (ב) הפס בצ'ק-אאוט — .similar-items-panel (קרוסלה של .product-card-basic ברוחב 140, כש-similar_items.checkout דלוק).
    מה היה: כלל ישן לא ממוקד (".v-bottom-sheet__content .v-card", "2. עיצוב ה-Bottom Sheet") נתן לחלונית ריפוד 24/20, פינות 32
    וטשטוש — פאנל לבן "תקוע" בתוך מסגרת אפורה — וגם לכל כרטיס מוצר בתוכה; כפתור החזרה עלה על הכותרת; "+" מרובע אדום בצ'ק-אאוט.
    עכשיו: שורות כמו בחיפוש בתוך חנות (חלק 62) — אריח 88 עם קו דק, שם, תיאור בשורה, מחיר, "+" עיגול לבן בפינת האריח —
-   כותרת עם חזרה מתחת לפס השעון, וכפתור "המשך לתשלום" מלא ברוחב. בלי זכוכית, בלי צללים.
+   וכפתור "המשך לתשלום" בגרדיאנט. בלי זכוכית, בלי צללים. הכללים הכלליים של החלוניות (חלקים 2, 12ג) לא חלים עליה: :not(.checkout-journey).
    ========================================================= */
 /* ---------- (א) החלונית שלפני התשלום ---------- */
-html body .v-bottom-sheet__content > .v-card:has(> .checkout-journey-sheet) { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html body .checkout-journey-sheet { background: #fff !important; }
-html body .v-bottom-sheet:not(.v-dialog--fullscreen) > .v-bottom-sheet__content > .v-card:has(> .checkout-journey-sheet) { border-radius: 16px 16px 0 0 !important; overflow: hidden !important; }   /* מחשב: חלונית צפה, לא מסך מלא */
-/* כותרת: חזרה (44, עיגול אפור) + שם */
-html body .checkout-journey-sheet > div:first-child { gap: 10px !important; padding: 12px 16px !important; border-bottom: 1px solid #f0ece8 !important; }   /* החלונית עצמה כבר מתחת לפס השעון (Hyperzod) */
-html body .checkout-journey-sheet button.v-btn.v-btn--icon.checkout-journey-back { position: static !important; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-width: 44px !important; margin: 0 !important; border-radius: 999px !important; background: #f3f1ee !important; color: #111 !important; box-shadow: none !important; transform: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* חלק 12ג (ישן, גלובלי לכל כפתור אייקון בחלונית) נתן בועה לבנה שעלתה על הכותרת */
-html body .checkout-journey-sheet button.v-btn.v-btn--icon.checkout-journey-back .v-icon { font-size: 26px !important; width: 26px !important; height: 26px !important; color: #111 !important; transform: scaleX(-1) !important; }   /* 23.10: "‹" → "›" (חזרה ב-RTL מצביעה ימינה) */
+/* כותרת. מחשב: שם בלבד. טלפון (.checkout-journey-sheet__header, מ-31.12): ידית גרירה, שם, שם העסק, X (עיגול אפור 34 עם שטח לחיצה 44 של Hyperzod) */
+html body .checkout-journey-sheet > div:first-child { gap: 10px !important; padding: 12px 16px !important; border-bottom: 1px solid #f0ece8 !important; }
+html body .checkout-journey-sheet > div.checkout-journey-sheet__header:first-child { padding: 24px var(--bottom-cta-gutter) 12px !important; }   /* 24: מקום לידית הגרירה. gutter של Hyperzod (20 בטלפון, 32 בטאבלט), כמו השורות */
 html body .checkout-journey-sheet > div:first-child h2 { margin: 0 !important; font-size: 21px !important; font-weight: 800 !important; line-height: 1.25 !important; color: #111 !important; letter-spacing: 0 !important; }
-/* הרשימה */
-html body .checkout-journey-sheet .product-horizontal-cards { display: block !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card { height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; margin: 0 !important; border-style: solid !important; border-color: #f0ece8 !important; border-width: 0 0 1px !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important; padding: 0 !important; -webkit-tap-highlight-color: transparent !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card:last-child { border-bottom: 0 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card > .v-card-text { padding: 12px 0 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .v-card-text > .tw-grid { display: flex !important; height: auto !important; align-items: center !important; gap: 14px !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .v-card-text > .tw-grid > :first-child { flex: 1 1 auto !important; min-width: 0 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .rec-item-title { max-width: none !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .product-name { margin: 0 0 2px !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.35 !important; color: #111 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .product-description { margin: 0 0 4px !important; font-size: 13px !important; line-height: 1.4 !important; color: #6b7280 !important; -webkit-line-clamp: 1 !important; line-clamp: 1 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .product-description:empty { display: none !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .product-price { margin: 0 !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.25 !important; color: #c8151b !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .product-price small { margin-inline-start: 6px !important; font-size: 13px !important; font-weight: 500 !important; color: #9ca3af !important; }
+/* הרשימה: .product-horizontal-cards במחשב, .checkout-journey-list בטלפון (מ-31.12) */
+html body .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) { display: block !important; --journey-photo: 88px; }   /* 88: גם שלד הטעינה בגודל האריח */
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card { height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; margin: 0 !important; border-style: solid !important; border-color: #f0ece8 !important; border-width: 0 0 1px !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important; padding: 0 !important; -webkit-tap-highlight-color: transparent !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card:last-child { border-bottom: 0 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card > .v-card-text { padding: 12px 0 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .v-card-text > .tw-grid { display: flex !important; height: auto !important; align-items: center !important; gap: 14px !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .v-card-text > .tw-grid > :first-child { flex: 1 1 auto !important; min-width: 0 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .rec-item-title { max-width: none !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .product-name { margin: 0 0 2px !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.35 !important; color: #111 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .product-description { margin: 0 0 4px !important; font-size: 13px !important; line-height: 1.4 !important; color: #6b7280 !important; -webkit-line-clamp: 1 !important; line-clamp: 1 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .product-description:empty { display: none !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .product-price { margin: 0 !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.25 !important; color: #c8151b !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .product-price small { margin-inline-start: 6px !important; font-size: 13px !important; font-weight: 500 !important; color: #9ca3af !important; }
 /* אריח התמונה */
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h { flex: 0 0 88px !important; width: 88px !important; min-width: 0 !important; height: auto !important; min-height: 0 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img { width: 88px !important; height: 88px !important; min-height: 0 !important; max-height: 88px !important; aspect-ratio: 1 / 1 !important; margin: 0 !important; border: 1px solid #ece8e3 !important; border-radius: 16px !important; background: #fff !important; box-shadow: none !important; overflow: visible !important; box-sizing: border-box !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img > .tw-cursor-pointer { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }   /* העטיפה הצטמקה ל-46×38 */
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img .v-img { width: 100% !important; height: 100% !important; border-radius: 15px !important; overflow: hidden !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h { flex: 0 0 88px !important; width: 88px !important; min-width: 0 !important; height: auto !important; min-height: 0 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img { width: 88px !important; height: 88px !important; min-height: 0 !important; max-height: 88px !important; aspect-ratio: 1 / 1 !important; margin: 0 !important; border: 1px solid #ece8e3 !important; border-radius: 16px !important; background: #fff !important; box-shadow: none !important; overflow: visible !important; box-sizing: border-box !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img > .tw-cursor-pointer { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }   /* העטיפה הצטמקה ל-46×38 */
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img .v-img { width: 100% !important; height: 100% !important; border-radius: 15px !important; overflow: hidden !important; }
 /* "+" / מונה — בפינה התחתונה החיצונית של האריח */
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img > .tw-absolute { top: auto !important; bottom: -8px !important; left: -8px !important; right: auto !important; width: max-content !important; transform: none !important; z-index: 3 !important; }   /* max-content: מונה הכמות (96) לא גולש שמאלה מחוץ למסך ב-RTL */
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card :is(.v-card__overlay, .v-card__underlay) { display: none !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .add-product-btn { margin: 0 !important; padding: 0 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img button.add-btn { width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: #fff !important; color: #e31e24 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 2px 8px rgba(17, 17, 17, 0.14), 0 0 0 1px rgba(17, 17, 17, 0.06) !important; font-size: 0 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img button.add-btn svg { width: 15px !important; height: 15px !important; margin: 0 !important; color: #e31e24 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .counter-btn { width: 96px !important; height: 36px !important; border: 0 !important; border-radius: 999px !important; background: #e31e24 !important; box-shadow: 0 2px 8px rgba(17, 17, 17, 0.14) !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .counter-btn :is(.decrement-btn, .increment-btn) { width: 34px !important; height: 36px !important; padding: 0 !important; display: grid !important; place-items: center !important; background: transparent !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .counter-btn .counter-input { background: transparent !important; font-size: 15px !important; font-weight: 800 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img > .tw-absolute { top: auto !important; bottom: -8px !important; left: -8px !important; right: auto !important; width: max-content !important; transform: none !important; z-index: 3 !important; }   /* max-content: מונה הכמות (96) לא גולש שמאלה מחוץ למסך ב-RTL */
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card :is(.v-card__overlay, .v-card__underlay) { display: none !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .add-product-btn { margin: 0 !important; padding: 0 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img button.add-btn { width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: #fff !important; color: #e31e24 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 2px 8px rgba(17, 17, 17, 0.14), 0 0 0 1px rgba(17, 17, 17, 0.06) !important; font-size: 0 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .pro-card-h-img button.add-btn svg { width: 15px !important; height: 15px !important; margin: 0 !important; color: #e31e24 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .counter-btn { width: 96px !important; height: 36px !important; border: 0 !important; border-radius: 999px !important; background: #e31e24 !important; color: #fff !important; box-shadow: 0 2px 8px rgba(17, 17, 17, 0.14) !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .counter-btn :is(.decrement-btn, .increment-btn) { width: 34px !important; height: 36px !important; padding: 0 !important; display: grid !important; place-items: center !important; background: transparent !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .counter-btn .counter-input { background: transparent !important; color: #fff !important; font-size: 15px !important; font-weight: 800 !important; }
 /* מוצר בלי תמונה: הכפתור בשורת המחיר — גלולה לבנה עם קו */
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .price.tw-flex button.add-btn { width: auto !important; min-width: 0 !important; max-width: none !important; height: 36px !important; min-height: 36px !important; max-height: 36px !important; padding: 0 14px !important; border: 1px solid #e6e2dd !important; border-radius: 999px !important; background: #fff !important; color: #c8151b !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; font-size: 14px !important; font-weight: 700 !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .v-card-text > .tw-grid > :first-child > .tw-flex { align-items: stretch !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .price.tw-flex { justify-content: space-between !important; align-items: center !important; gap: 10px !important; width: 100% !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card .price.tw-flex > .tw-relative { position: static !important; top: 0 !important; }   /* Hyperzod: .price > .tw-relative absolute — עלה על השם */
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .price.tw-flex button.add-btn { width: auto !important; min-width: 0 !important; max-width: none !important; height: 36px !important; min-height: 36px !important; max-height: 36px !important; padding: 0 14px !important; border: 1px solid #e6e2dd !important; border-radius: 999px !important; background: #fff !important; color: #c8151b !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; font-size: 14px !important; font-weight: 700 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .v-card-text > .tw-grid > :first-child > .tw-flex { align-items: stretch !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .price.tw-flex { justify-content: space-between !important; align-items: center !important; gap: 10px !important; width: 100% !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card .price.tw-flex > .tw-relative { position: static !important; top: 0 !important; }   /* Hyperzod: .price > .tw-relative absolute — עלה על השם */
 /* כפתור "המשך לתשלום" */
 html body .checkout-journey-sheet__footer { padding-top: 12px !important; padding-inline: 16px !important; box-shadow: none !important; border-top: 1px solid #f0ece8 !important; background: #fff !important; }
+html body .checkout-journey-mobile .checkout-journey-sheet__footer { padding-inline: var(--bottom-cta-gutter) !important; }
 /* 23.10: גרדיאנט QLED + זוהר ופינות 16 — כמו "הוספה" בחלון המוצר (היה אדום שטוח מסבב "השחור") */
 html body .checkout-journey-sheet__footer .v-btn { width: 100% !important; height: 52px !important; border-radius: 16px !important; background: linear-gradient(135deg, #ff3b41 0%, #c8151b 100%) !important; color: #fff !important; box-shadow: 0 10px 26px rgba(227, 30, 36, 0.28) !important; font-size: 17px !important; font-weight: 800 !important; letter-spacing: 0 !important; text-transform: none !important; transition: transform .15s ease, box-shadow .15s ease !important; }
 html body .checkout-journey-sheet__footer .v-btn .v-btn__overlay { opacity: 0 !important; }
 html body .checkout-journey-sheet__footer .v-btn:active { transform: scale(0.98) !important; box-shadow: 0 4px 12px rgba(227, 30, 36, 0.25) !important; }
-html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card:active { background: #faf8f6 !important; }
+html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card:active { background: #faf8f6 !important; }
 
 /* ---------- (ב) "ייתכן שתאהבו גם" בצ'ק-אאוט ---------- */
 html body .similar-items-panel .similar-items-wrap > div:first-child h1 { margin: 0 !important; font-size: 17px !important; font-weight: 800 !important; line-height: 1.3 !important; color: #111 !important; }
@@ -8727,7 +8727,7 @@ html body .similar-items-panel .product-card-basic .v-card-text { padding: 8px 2
 html body .similar-items-panel .product-card-basic .product-name { font-size: 13.5px !important; font-weight: 600 !important; line-height: 1.35 !important; color: #111 !important; }
 html body .similar-items-panel .product-card-basic .product-price { font-size: 14.5px !important; font-weight: 800 !important; color: #c8151b !important; }
 @media (hover: hover) {
-    html body .v-overlay .checkout-journey-sheet .product-horizontal-cards .product-card-horizontal.scheme-recommended-product-card:hover { background: #faf8f6 !important; }
+    html body .v-overlay .checkout-journey-sheet :is(.product-horizontal-cards, .checkout-journey-list) .product-card-horizontal.scheme-recommended-product-card:hover { background: #faf8f6 !important; }
     html body .checkout-journey-sheet__footer .v-btn:hover { box-shadow: 0 12px 30px rgba(227, 30, 36, 0.36) !important; }
 }
 /* mh-recs-v1 */
