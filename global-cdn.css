@@ -2812,6 +2812,8 @@ html body .scheme-auth-panel > .v-overlay__content > .draggable-sheet-surface > 
 html body .scheme-auth-panel.v-dialog--fullscreen > .v-overlay__content > .draggable-sheet-surface > .v-card{padding-top:0 !important;border-radius:0 !important;box-shadow:none !important;}   /* מסך מלא: בלי פינות ובלי הילה על הפס הלבן שמעל */
 /* ובאפליקציה פס השעון של החלונות במסך מלא (הכניסה, "ערוך פרופיל") נשאר שקוף, והדף הכהה נראה דרכו: השכבה שקופה כשאין ערכת צבעים באדמין */
 html body .v-dialog--fullscreen > .v-overlay__content > .draggable-sheet-surface{background:#fff !important;}
+/* הידית במסך מלא: מתחת לשורת השעון ולא בתוכה. מזיזים רק את הפס (לא נלחץ), לא את האזור שלו: הוא ברוחב מלא והיה מכסה את כפתור החזרה */
+html body .v-dialog--fullscreen > .v-overlay__content > .draggable-sheet-surface > .sheet-drag-handle-zone > .sheet-drag-handle{transform:translateY(var(--native-status-bar-height,0px)) !important;}
 html body .v-bottom-sheet__content .v-card:has(#Phone) > .v-card-text > .v-card-title{
   padding:0 !important;margin:8px 0 -20px !important;border-bottom:0 !important;overflow:visible !important;}
 /* שלב קוד האימות (גם בדף הפתיחה #WelcomePage): (3) המספר הוצג הפוך — "500000000 972+" (מספר בתוך משפט RTL) — עכשיו "+972 500000000".
@@ -4352,7 +4354,23 @@ html body .product-popup .product-popup__bar {
     pointer-events: auto !important;
     z-index: 3 !important;
 }
+/* ידית הגרירה (31.12, בילד DKODfx_X: אפשר לסגור את החלון בגרירה למטה). Hyperzod מציירת אותה בלי תמונה בראש הפס, ועם תמונה בלבן מעל התמונה,
+   ואצלנו התמונה מתחילה אחרי הפס, אז הידית הלבנה נפלה לרווח שביניהם. כאן בשני המקרים: ידית אפורה בראש הפס, מתחת לשורת השעון. הגרירה עצמה עובדת
+   מכל הפס. ה-::before של הפס אצלם = הצללה כהה מאחורי השעון. בדיקות: capture/pull-31.12/handle.mjs, drag.mjs */
 html body .product-popup .product-popup__bar::before { content: none !important; }
+html body .product-popup .product-popup__handle--hero { display: none !important; }
+html body .product-popup .product-popup__bar > .product-popup__handle > .sheet-drag-handle { transform: translateY(var(--native-status-bar-height, 0px)) !important; }
+html body .product-popup:has(.product-popup__handle--hero) .product-popup__bar::before {
+    content: "" !important;
+    inset: calc(8px + var(--native-status-bar-height, 0px)) auto auto calc(50% - 18px) !important;
+    width: 36px !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    background: rgba(26, 26, 26, 0.22) !important;
+    opacity: 1 !important;
+    z-index: 0 !important;
+}
+/* mh-product-handle-v1 */
 /* 28.12 (בילד Dg5nHpn_): אצל Hyperzod החלון הוא עכשיו כרטיס, ומעליו רווח שקוף בגובה שורת השעון + 8px (לחיצה עליו סוגרת). אצלנו הפס הלבן
    כבר כולל את שורת השעון: הרווח נפל בין הפס לתמונה והוריד אותה ב-67px באפליקציה, ובמוצר בלי תמונה הוריד את הפס עצמו */
 html body .product-popup .product-popup__gap { display: none !important; }
