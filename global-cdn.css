@@ -2727,6 +2727,10 @@ html body .v-navigation-drawer #Phone #mh-privacy-link{
   font-family:'Heebo',sans-serif;}
 #mh-terms-accept:active{transform:scale(.97);}
 
+/* === "משיכה למטה לרענון" (דף הבית ודף ההזמנות, בילד DKODfx_X) | 2026-12-31 === העיגול של Hyperzod היה כחול (ברירת המחדל של Vuetify) */
+html body .ptr-slot { --ptr-spinner-color: #e31e24 !important; }
+/* mh-ptr-v1 */
+
 /* === חלק 34 | עיצוב חלונית התחברות (Bottom-Sheet) | 2026-06-27 ===
    Scope: .v-bottom-sheet__content:has(#Phone) — נבדק ייחודי (1 התאמה)
    מביא את שפת ה-Liquid Glass של דף הבית לחלונית ההתחברות שאחרי התנתקות.
@@ -2799,10 +2803,16 @@ html body .v-navigation-drawer #Phone .recaptcha-branding{
 /* 23.10 (ליטוש p2): (1) משטח אחד — הכרטיס הפנימי קיבל מהקליפה הכללית (8z) פינות 32 וצל משלו בתוך החלונית (פינות 28):
    "כרטיס בתוך כרטיס" עם הילה אפורה בפינות. (2) שורת ה-X: 8z ריפדה אותה (20 + קו + 20) ודרסה את ה-tw--mb-5 של Hyperzod —
    פס ריק של ~120px עם קו מתחת ל-X, וה-overflow:hidden של השורה חתך את צד הבועה. עכשיו ה-X למעלה, בלי קו, והבועה שלמה. */
-html body .v-bottom-sheet__content:has(#Phone) > .v-card{
+html body .v-bottom-sheet__content:has(#Phone) > .draggable-sheet-surface{border-radius:inherit !important;}   /* 31.12 (בילד DKODfx_X): שכבת הגרירה של Hyperzod יושבת עכשיו בין החלונית לכרטיס */
+html body .v-bottom-sheet__content .v-card:has(#Phone){
   border-radius:inherit !important;box-shadow:none !important;padding-top:8px !important;
   -webkit-backdrop-filter:none !important;backdrop-filter:none !important;}   /* החלונית אטומה — הטשטוש רק צייר הילה בפינות */
-html body .v-bottom-sheet__content:has(#Phone) > .v-card > .v-card-text > .v-card-title{
+html body .scheme-auth-panel > .v-overlay__content > .draggable-sheet-surface > .v-card > .v-card-text{padding:16px 24px 24px !important;}   /* 31.12: הריפוד שהיה — הכלל של Vuetify דורש כרטיס ישירות בחלונית. ב-16 ההילה של הכפתור נחתכת בצדדים */
+/* 31.12: שלבי הכניסה במסך מלא (קוד, הרשמה, סיסמה): פס השעון עבר לשכבת הגרירה, והריפוד הכללי של החלוניות (24, חלק 8z) נוסף עליו */
+html body .scheme-auth-panel.v-dialog--fullscreen > .v-overlay__content > .draggable-sheet-surface > .v-card{padding-top:0 !important;border-radius:0 !important;box-shadow:none !important;}   /* מסך מלא: בלי פינות ובלי הילה על הפס הלבן שמעל */
+/* ובאפליקציה פס השעון של החלונות במסך מלא (הכניסה, "ערוך פרופיל") נשאר שקוף, והדף הכהה נראה דרכו: השכבה שקופה כשאין ערכת צבעים באדמין */
+html body .v-dialog--fullscreen > .v-overlay__content > .draggable-sheet-surface{background:#fff !important;}
+html body .v-bottom-sheet__content .v-card:has(#Phone) > .v-card-text > .v-card-title{
   padding:0 !important;margin:8px 0 -20px !important;border-bottom:0 !important;overflow:visible !important;}
 /* שלב קוד האימות (גם בדף הפתיחה #WelcomePage): (3) המספר הוצג הפוך — "500000000 972+" (מספר בתוך משפט RTL) — עכשיו "+972 500000000".
    (4) "שינוי" ו"כניסה עם סיסמה"/"שכחת סיסמה" היו בכחול של Hyperzod — עכשיו באדום הכהה של הקישורים באתר. טקסטים והתנהגות — בלי שינוי. */
