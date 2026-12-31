@@ -1189,7 +1189,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
 })();
 
 /* =========================================================
-   אישור גיל 18+ בהוספה לעגלה — MH AgeGate v1.3.2 | 2026-07-25, עדכון 2026-09-09, 2026-10-07 (v1.2.1: "מארזים עם אלכוהול" של פרחי דליה), 2026-11-28 (v1.3.0: לפי כל הקטגוריות של המוצר), 2026-12-31 (v1.3.1: גם בהמלצות; v1.3.2: גם בחיפוש הכללי ובדף המלא של מוצר)
+   אישור גיל 18+ בהוספה לעגלה — MH AgeGate v1.3.3 | 2026-07-25, עדכון 2026-09-09, 2026-10-07 (v1.2.1: "מארזים עם אלכוהול" של פרחי דליה), 2026-11-28 (v1.3.0: לפי כל הקטגוריות של המוצר), 2026-12-31 (v1.3.1: גם בהמלצות; v1.3.2: גם בחיפוש הכללי ובדף המלא של מוצר; v1.3.3: גם ב"להזמין מחדש")
    - תופס לחיצה על button.add-btn בשלב ה-capture (לפני Vue)
    - מזהה קטגוריה: .product-category-name בפופאפ מוצר; ברשימה — כותרת הסקשן
      (.special-listing-inner / .cat-item): ה-h3 הראשון שאינו בתוך כרטיס מוצר.
@@ -1213,6 +1213,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
    - v1.3.1 (31.12): מוצר שלא נמצא בזיכרון מזוהה באינדקס לפי ה-id של הכרטיס. דף העסק טוען 20 ראשונים בכל קטגוריה,
      ו"ייתכן שתאהבו גם" (לפני התשלום, ובקופה) והחיפוש בחנות מביאים מוצרים בקריאה נפרדת.
    - v1.3.2 (31.12): אין id ואין addItem (אריח בחיפוש הכללי, הדף המלא של מוצר) — המוצר נלקח מהרכיב שמצייר את הכפתור (itemOf).
+   - v1.3.3 (31.12): "להזמין מחדש" (דף ההזמנות ודף של הזמנה) ממלאת עגלה שלמה בלי button.add-btn — אותה שאלה, לפי כל מוצרי ההזמנה.
      MH AgeDoor / MH OrderTrack בודקים את כל product_categories של מוצרי העגלה (עם שמות, מהשרת) — לא צריכים שינוי.
    - אחרי אישור: נשמר ב-sessionStorage ומופעל click חוזר על הכפתור
    - בדיקה: window.MH_AGEGATE.categoryOf(button) / .dataCategories(button) / .stats()
@@ -1239,6 +1240,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
     /* חנויות שכל המלאי בהן 18+. חסימה לפי מזהה החנות ב-URL בלבד — סקופ נעול,
        לא נוגע בשום חנות אחרת גם אם שמות הקטגוריות ישתנו. */
     var AGE_MERCHANTS = ['6aa076d67a4248e3ff053582']; /* גואה */
+    var REORDER = '[data-test-id="test-abA450cxXh30"]';   /* כפתור "להזמין מחדש" של Hyperzod (repeat-order) */
     var KEY = 'mhAgeOK';
     var STYLE_ID = 'mh-age-style';
     var GATE_ID = 'mh-age-gate';
@@ -1251,7 +1253,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         document.head.appendChild(st);
     }
 
-    var stats = { version: '1.3.2', checked: 0, gated: 0, byMerchant: 0, byCategory: 0, byData: 0 };
+    var stats = { version: '1.3.3', checked: 0, gated: 0, byMerchant: 0, byCategory: 0, byData: 0 };
     /* /he/m/<slug>/<merchantId> — מחזיר true רק אם המזהה נמצא ברשימה המפורשת */
     function onAgeMerchant() {
         var m = String(location.pathname).match(/\/m\/[^/]+\/([0-9a-fA-F]{16,})/);
@@ -1293,7 +1295,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         }
         return IDX;
     }
-    /* המוצר של הרכיב שמצייר את הכפתור: item באריח (add-product), product בדף המלא (ProductDetailCore).
+    /* המוצר של הרכיב שמצייר את הכפתור: item באריח (add-product), product בדף המלא (ProductDetailCore), data = ההזמנה ב"להזמין מחדש".
        ב-production מגיעים לרכיב רק מ-#app._vnode; יורדים רק בענף שמכיל את הכפתור */
     function itemOf(target) {
         var hit = null;
@@ -1301,7 +1303,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
             var el = v && v.el && v.el.nodeType === 1 ? v.el : null, c = v && v.component, q;
             if (!v || d > 300 || (el && !el.contains(target))) { return; }
             if (c) {
-                q = el && (c.props.item || c.props.product);
+                q = el && (c.props.item || c.props.product || c.props.data);
                 if (q && q._id) { hit = q; }
                 node(c.subTree, d + 1);
             }
@@ -1332,18 +1334,18 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
             (c.language_translation || []).forEach(function (l) { if (l && l.key === 'name' && l.value) { names.push(String(l.value).trim()); } });
         });
         pid = (p && p._id) || pid;   /* v1.3.1: גם בלי p. כרטיס בחלונית (המלצות) מזוהה לפי ה-id שלו */
-        var I = pid && idx();
+        var I = pid && idx(), all = p && p.cart ? (p.cart.cart_items || []).map(function (x) { return x.product_id; }) : [pid];
         ((I && I.stores) || []).forEach(function (s) {
             if (p && p.merchant_id && s.id !== p.merchant_id) { return; }
             (s.secs || []).forEach(function (x) {
-                if ((x[1] || []).some(function (q) { return q[0] === pid; })) { names.push(String(x[0] || '').trim()); }
+                if ((x[1] || []).some(function (q) { return all.indexOf(q[0]) !== -1; })) { names.push(String(x[0] || '').trim()); }
             });
         });
         return names;
     }
     /* MH Search מוגדר בהמשך הקובץ ומוריד את האינדקס בעצמו אחרי 2.5 ש' — כאן רק לוקחים את אותה הבטחה.
-       בכניסה ישירה למוצר או לחיפוש אין מקור אחר לקטגוריות, לכן מיד */
-    setTimeout(idx, /\/(product|search)(\/|$)/.test(location.pathname) ? 0 : 3000);
+       בכניסה ישירה למוצר, לחיפוש או להזמנות אין מקור אחר לקטגוריות, לכן מיד */
+    setTimeout(idx, /\/(product|search|profile)(\/|$)/.test(location.pathname) ? 0 : 3000);
 
     function showGate(btn) {
         if (document.getElementById(GATE_ID)) { return; }
@@ -1378,7 +1380,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         try { approved = sessionStorage.getItem(KEY) === '1'; } catch (err) {}
         if (approved) { return; }
         if (!e.target || !e.target.closest) { return; }
-        var btn = e.target.closest('button.add-btn');
+        var btn = e.target.closest('button.add-btn, ' + REORDER);
         if (!btn) { return; }
         var cat = categoryOf(e.target);
         stats.checked++;
@@ -1407,7 +1409,7 @@ if (!window.__MH_FOOTER__) { window.__MH_FOOTER__ = true;
         ageMerchants: AGE_MERCHANTS.slice(),
         stats: function () { return { version: stats.version, checked: stats.checked, gated: stats.gated, byMerchant: stats.byMerchant, byCategory: stats.byCategory, byData: stats.byData }; }
     };
-    /* mh-agegate-v1.3.2 */
+    /* mh-agegate-v1.3.3 */
 })();
 
 /* ============================================================================
