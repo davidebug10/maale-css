@@ -5183,7 +5183,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מחרוזות שאין להן תרגום בחבילת השפה — MH Lang  |  v1.5.0 | 2026-10-06 (v1.4.0: 29.9, v1.3.0: 23.9, v1.2.0: 22.9, v1.1.0: 10.9)
+   מחרוזות שאין להן תרגום בחבילת השפה — MH Lang  |  v1.7.0 | 2026-12-31 (v1.5.0: 6.10, v1.4.0: 29.9, v1.3.0: 23.9, v1.2.0: 22.9, v1.1.0: 10.9)
    Hyperzod מציירת טקסטים עם ברירת מחדל באנגלית כשמפתח חסר בחבילה (למשל getLug().common.X || "English").
    (ב-10.9 גם התג בכרטיס המוצר: common.customizable || "Customizable". בבילד של 23.10 הוא common.customize || "Customize",
    והערך הישן הוסר מ-MAP.)
@@ -5196,7 +5196,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_LANG__) { return; }
   window.__MH_LANG__ = true;
-  var VERSION = '1.6.2';
+  var VERSION = '1.7.0';
   /* סלקטור → { אנגלית: עברית } */
   var MAP = [
     /* '.product-customizable-tag' "Customizable" → "ניתן להתאמה" — הוסר 23.10 (מת: היום Hyperzod מציירת שם
@@ -5219,7 +5219,13 @@ log('פעיל');
     { sel: '#addresses .scheme-status-badge', text: { 'Active': 'פעילה' } },
     { sel: '#addresses p.tw-mt-4', text: { 'Loading Addresses...': 'טוען כתובות...' } },
     { sel: '.v-bottom-sheet__content .half-sheet__header', text: { 'Address options': 'אפשרויות כתובת' } },   /* 23.12 (h8BT8wnw): הכותרת עברה מ-.v-card-title */
-    { sel: '.v-bottom-sheet__content .tw-h-\\[44px\\].tw-cursor-pointer span.tw-font-medium', text: { 'Edit': 'עריכה', 'Delete': 'מחיקה' } }
+    { sel: '.v-bottom-sheet__content .tw-h-\\[44px\\].tw-cursor-pointer span.tw-font-medium', text: { 'Edit': 'עריכה', 'Delete': 'מחיקה' } },
+    /* 31.12: "שכחתי סיסמה", מסך הסיסמה החדשה. div:not(:has(*)) = רק הכותרת עצמה, לא השורה שיש בה גם כפתור חזרה */
+    { sel: '.scheme-auth-panel .v-card-title div:not(:has(*))', text: { 'Enter new password': 'סיסמה חדשה' } },
+    { sel: '.login-btn .v-btn__content', text: { 'Set Password': 'שמירת הסיסמה' } },
+    { sel: '.auth-input .v-messages__message', text: { 'minimum 6 characters': 'לפחות 6 תווים', 'Passwords does not match.': 'הסיסמאות לא זהות' } },
+    /* 31.12 (בילד DKODfx_X): משיכה לרענון בדף ההזמנות שלא הצליחה */
+    { sel: '#orders-pull-body > [role="alert"] > *', text: { 'Unable to refresh orders.': 'ההזמנות לא התעדכנו.', 'Retry': 'נסו שוב' } }
   ];
   /* החלפת תחילית בתוך טקסט קיים (לא שוויון מלא), לאלמנטים שהטקסט שלהם מורכב מתווית + ערך */
   var PREFIX = [
@@ -10417,7 +10423,7 @@ log('פעיל');
 /* mh-productbar-v1 */
 
 /* =========================================================
-   MH Words v1.3.0 | 2026-12-30 (v1.0.0: 26.12, בילד BzGVLZft של Hyperzod; v1.2.0: כפתור שיתוף מוצר, בילד B5696ZW3 — 3 מילים שחסרות בחבילה)
+   MH Words v1.4.0 | 2026-12-31 (v1.3.0: 30.12; v1.0.0: 26.12, בילד BzGVLZft של Hyperzod; v1.2.0: כפתור שיתוף מוצר, בילד B5696ZW3 — 3 מילים שחסרות בחבילה)
    תיבת הקופונים החדשה בקופה משתמשת ב-5 מילים שאין להן תרגום בחבילת השפה, ולכן הופיעו באנגלית ("View coupons", "Save ₪10 with …").
    ממלאים רק מפתח חסר: ברגע שהמילה קיימת בחבילה (אדמין) — היא גוברת. הכותרת = הטקסט הקיים מהאדמין (useCoupons).
    v1.1.0 (תקלת האשראי 27.12): הודעות קופצות (setToast) שכתובות באנגלית בקוד של Hyperzod, ושגיאת שרת גולמית אחת בתשלום:
@@ -10427,12 +10433,13 @@ log('פעיל');
    v1.3.0 (30.12, בילדים SdJsN1CO + DIc_JMW2): Hyperzod בנתה מחדש את דף הארנק ואת מימוש כרטיס המתנה, וכל הטקסטים חזרו באנגלית.
    הם מגיעים מ-wallet_settings.language (לא מחבילת השפה). ממלאים כל ערך שאין בו עברית: ערך בעברית מהאדמין גובר. רק מה שלקוח פוגש כשקניית
    כרטיסים כבויה — אם דוד ידליק מכירה, יש עוד ~80 טקסטים לתרגם. בדיקה: capture/gift-30.12/gift.mjs
-   בדיקה: capture/build-check/coupons.mjs, capture/credit-down-27.12/toast.mjs
+   v1.4.0 (31.12, בילד DKODfx_X): רענון של דף הבית שנכשל — Hyperzod שולחת את ההודעה בשדה text במקום message, ולכן הופיעה בועה ריקה.
+   בדיקה: capture/build-check/coupons.mjs, capture/credit-down-27.12/toast.mjs, capture/pull-31.12/pull.mjs (FAIL=1)
    ========================================================= */
 (function () {
   if (window.__MH_WORDS__) { return; }
   window.__MH_WORDS__ = true;
-  var S = null, n = 0, t, st = { version: '1.3.0', filled: [], wallet: 0, toasts: 0, errors: 0 };
+  var S = null, n = 0, t, st = { version: '1.4.0', filled: [], wallet: 0, toasts: 0, errors: 0 };
   var WAL = {
     wallet: {
       points_expires_on: 'בתוקף עד', points_expired_on: 'פג תוקף בתאריך', wallet_worth: 'שווה {{amount}} בתשלום',
@@ -10471,11 +10478,13 @@ log('פעיל');
     [/^Unable to check this location/, 'לא הצלחנו לבדוק את הכתובת. נסו שוב.'],   /* 28.12: תקלה אמיתית; "מחוץ לאזור" = MH Area */
     [/^Unable to load storefront for this location/, 'לא הצלחנו לעבור לכתובת הזאת. נסו שוב.'],
     [/^You.re Offline$/, 'אין חיבור לאינטרנט.'],
-    [/^You.re back Online$/, 'החיבור לאינטרנט חזר.']
+    [/^You.re back Online$/, 'החיבור לאינטרנט חזר.'],
+    [/^Unable to refresh\. Please try again/, 'הרענון לא הצליח. נסו שוב.']
   ];
   function pack() { var b = S.getters.getBootSettings, p = b && b.language_client; return p && /[א-ת]/.test((p.generalMessages || {}).useCoupons || '') ? p : null; }   /* רק חבילה עברית */
   function toast(m) {   /* רץ מיד אחרי ש-Hyperzod שמרה את ההודעה ולפני שהיא מצוירת — האנגלית לא מהבהבת */
     try {
+      if (m && !m.message && typeof m.text === 'string') { m.message = m.text; }
       if (!m || !m.message || !pack()) { return; }
       TOAST.some(function (x) { var a = x[0].exec(String(m.message)); if (!a) { return false; } m.message = x[1].replace('$1', a[1] || ''); st.toasts++; return true; });
     } catch (e) { st.errors++; }
