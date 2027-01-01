@@ -4478,6 +4478,8 @@ html body .product-popup .v-carousel-item .v-img.image {
 }
 html body .product-popup .v-carousel-item .v-img.image .v-responsive__sizer { display: block !important; padding-bottom: 100% !important; }
 html body .product-popup .v-carousel-item .v-img.image .v-img__img { opacity: 1 !important; visibility: visible !important; object-fit: cover !important; }
+/* 1.1.2027 (בילד Bcz5zclW): בטלפון שוכב Hyperzod קובעת למסגרת יחס של 2:1. ריבוע בתוכה נחתך, ונראה רק החצי העליון של התמונה */
+@media (orientation: landscape) { html body .product-popup .product-image-slider--fixed-ratio .v-img.image .v-responsive__sizer { padding-bottom: calc(50% - 1px) !important; } } /* mh-pic-landscape-v1 */
 html body .product-popup .v-carousel__controls {
     background: rgba(255, 255, 255, 0.35) !important;
     backdrop-filter: blur(6px) !important;
