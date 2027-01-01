@@ -5,6 +5,7 @@
 // steps.json: { "url": "...", "width": 390, "height": 844, "ua": "...", "block": ["regex", ...],
 //               "injectCss": "path", "injectJs": "path", "injectJsStart": "path" (לפני כל סקריפט בדף — מאזינים לשגיאות/לוגים), "wait": 6,
 //               "steps": [ { "js": "...", "wait": 1.0, "snap": "out.png", "clip": [x,y,w,h], "print": true } ] }
+// "html": "path" = הדף עצמו מקובץ, בכתובת של url (להרצת גרסה קודמת של Hyperzod: curl של הדף + החלפת שמות index-*.js / style-*.css).
 // js שמחזיר מחרוזת/מספר מודפס ל-stdout כשה-print=true. clip ביחידות CSS.
 // "native": true = מצב אפליקציה כמו react-native-webview (window.ReactNativeWebView דרך messageHandlers; כל הודעה מודפסת "RN <זמן> <סוג> <KB>").
 // קריסת תהליך הדף מודפסת "WEBCONTENT TERMINATED at <זמן>" ויציאה 4.
@@ -12,7 +13,7 @@ import Cocoa
 import WebKit
 
 struct Step: Decodable { let js: String?; let wait: Double?; let snap: String?; let clip: [Double]?; let print: Bool? }
-struct Cfg: Decodable { let url: String; let width: Double?; let height: Double?; let ua: String?; let block: [String]?; let injectCss: String?; let injectJs: String?; let injectJsStart: String?; let wait: Double?; let native: Bool?; let steps: [Step] }
+struct Cfg: Decodable { let url: String; let html: String?; let width: Double?; let height: Double?; let ua: String?; let block: [String]?; let injectCss: String?; let injectJs: String?; let injectJsStart: String?; let wait: Double?; let native: Bool?; let steps: [Step] }
 
 final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
   let t0 = Date()
@@ -59,6 +60,7 @@ final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
       window.alphaValue = 0.01; window.ignoresMouseEvents = true; window.hasShadow = false; window.level = .normal
       window.contentView = web; window.orderFront(nil)
       let u = URL(string: cfg.url)!
+      if let p = cfg.html, let t = try? String(contentsOfFile: p, encoding: .utf8) { web.loadHTMLString(t, baseURL: u); return }   /* 1.1.2027: דף מקובץ בכתובת האמיתית — כך מריצים גרסה קודמת של Hyperzod (index/style ישנים) להשוואה */
       if u.isFileURL { web.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent()) } else { web.load(URLRequest(url: u)) }
     }
     if let b = cfg.block, !b.isEmpty {
