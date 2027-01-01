@@ -8583,7 +8583,7 @@ log('פעיל');
 })();
 
 /* =========================================================================
-   החיפוש בתוך חנות — MH StoreSearch  |  v1.1.0 | 2026-11-28 (v1.0.0 20.10, דוד: "לעצב את מנגנון החיפוש שיהיה נוח")
+   החיפוש בתוך חנות — MH StoreSearch  |  v1.1.1 | 2027-01-01 (v1.0.0 20.10, דוד: "לעצב את מנגנון החיפוש שיהיה נוח")
    -------------------------------------------------------------------------
    הדף: #MerchantSearchPage (הנתיב merchant-search — הזכוכית בראש דף העסק). Hyperzod כבר מחפשת תוך כדי
    הקלדה (v-debounce 500ms על keyup, GET /store/v1/search/merchant/products). כאן:
@@ -8601,6 +8601,8 @@ log('פעיל');
      - placeholder "חיפוש ב-Milk" גם בשני השדות האלה (Hyperzod: "חיפוש ב Milk" / "חיפוש").
      - נייד: שדה "חיפוש ב-<חנות>" בגיליון של ראש העסק (#mh-ss-field) — רק בחנות של 8+ קטגוריות (כמו מפת הקטגוריות);
        לחיצה = לחיצה על הזכוכית של Hyperzod (.merchant-floating-btn — אותו מעבר גם באפליקציה).
+   v1.1.1 (1.1.2027, גרסת Hyperzod kzVsmUCA): באפליקציה החיפוש נפתח כחלון מעל החנות (.merchant-search-bottom-sheet,
+     הנתיב לא משתנה) — אותו #MerchantSearchPage, אבל לשדה אין שם id. השדה נמצא עכשיו לפי מקומו בשורת החיפוש.
    לא נוגעים ב-DOM של Vue: מאפייני data-* ו-placeholder בלבד, ואלמנטים משלנו (#mh-ss-empty אחרי הראש, #mh-ss-clear בשורה, #mh-ss-field).
    העיצוב — CSS חלק 62. נכשל-פתוח: בלי ה-JS הדף של Hyperzod כמו שהוא. בדיקה: window.MH_STORESEARCH.stats()
    ========================================================================= */
@@ -8608,7 +8610,8 @@ log('פעיל');
   'use strict';
   if (window.__MH_STORESEARCH__) { return; }
   window.__MH_STORESEARCH__ = true;
-  var VERSION = '1.1.0', KEY = 'mh_ss_recent', MAX = 6;
+  var VERSION = '1.1.1', KEY = 'mh_ss_recent', MAX = 6;
+  var INP = '.scheme-merchant-search-control-bar input';   /* השדה היחיד בשורה. לא #searchProducts: בחלון החיפוש של האפליקציה (1.1.2027) אין לו id */
   var stats = { version: VERSION, syncs: 0, cleared: 0, saved: 0, recentTaps: 0, forwarded: 0, opened: 0, fieldTaps: 0, errors: 0 };
 
   function store() { try { return document.getElementById('app').__vue_app__.config.globalProperties.$store; } catch (e) { return null; } }
@@ -8666,7 +8669,7 @@ log('פעיל');
     list.forEach(function (q) {
       var b = el('button', { type: 'button', 'class': 'mh-ss-chip' }, q);
       b.addEventListener('click', function () {
-        var inp = page.querySelector('#searchProducts'); if (!inp) { return; }
+        var inp = page.querySelector(INP); if (!inp) { return; }
         stats.recentTaps++; setQuery(inp, q); inp.blur(); sync();
       });
       chips.appendChild(b);
@@ -8690,7 +8693,7 @@ log('פעיל');
   function flush() {
     if (!fwd) { return; }
     var text = fwd.el.value.replace(/^\s+/, ''); if (!text) { return; }
-    var inp = document.querySelector('#MerchantSearchPage #searchProducts');
+    var inp = document.querySelector('#MerchantSearchPage ' + INP);
     /* מקלדת (בלי לחיצה): Hyperzod לא פותחת — אנחנו. 300ms: אחרי לחיצה הניווט שלה כבר בדרך, ולא דוחפים פעמיים */
     if (!inp) { if (!fwd.opened && onStorePage()) { fwd.opened = true; setTimeout(function () { if (onStorePage()) { openSearch(); } }, 300); } return; }
     fwd.el.value = ''; fwd.el.dispatchEvent(new Event('input', { bubbles: true }));                /* v-model (searchQuery / query) מתרוקן */
@@ -8722,7 +8725,7 @@ log('פעיל');
     try { flush(); syncStore(); } catch (e) { stats.errors++; }
     try {
       var page = document.getElementById('MerchantSearchPage'); if (!page) { return; }
-      var inp = page.querySelector('#searchProducts'), bar = page.querySelector('.scheme-merchant-search-control-bar');
+      var inp = page.querySelector(INP), bar = page.querySelector('.scheme-merchant-search-control-bar');
       var head = page.querySelector('.scheme-merchant-search-header');
       if (!inp || !bar || !head) { return; }
       stats.syncs++;
@@ -8731,7 +8734,7 @@ log('פעיל');
       var x = bar.querySelector('#mh-ss-clear');
       if (!x) {
         x = el('button', { type: 'button', id: 'mh-ss-clear', 'aria-label': 'ניקוי החיפוש' });
-        x.addEventListener('click', function () { var i = page.querySelector('#searchProducts'); if (!i) { return; } stats.cleared++; setQuery(i, ''); i.focus(); sync(); });
+        x.addEventListener('click', function () { var i = page.querySelector(INP); if (!i) { return; } stats.cleared++; setQuery(i, ''); i.focus(); sync(); });
         bar.appendChild(x);
       }
       if (!!q !== x.hasAttribute('data-on')) { if (q) { x.setAttribute('data-on', ''); } else { x.removeAttribute('data-on'); } }
@@ -8771,7 +8774,7 @@ log('פעיל');
   try {
     new MutationObserver(function () { if (document.getElementById('MerchantSearchPage') || document.getElementById('merchant-header-v3') || document.getElementById('navSearchBar')) { schedule(); } })
       .observe(document.documentElement, { subtree: true, childList: true });
-    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'searchProducts') { schedule(); } }, true);
+    document.addEventListener('input', function (e) { if (e.target && e.target.closest && e.target.closest('#MerchantSearchPage')) { schedule(); } }, true);
     /* v1.1.0 — השדות של המחשב: ה-keyup לא מגיע ל-getSearch / submitSearch של Hyperzod (אלה ששלחו לחיפוש הכללי) */
     document.addEventListener('focusin', function (e) { var t = e.target; if (t && FWD[t.id] && onStorePage()) { fwd = { el: t, opened: false }; } }, true);
     document.addEventListener('focusout', function (e) { if (fwd && e.target === fwd.el) { try { flush(); } catch (x) { stats.errors++; } fwd = null; } }, true);

@@ -1089,7 +1089,7 @@ html body #summary table.summary-card td.text-end span.tw-font-semibold.tw-text-
 
 /* 2. עיצוב ה-Bottom Sheet (החלונית שנפתחת) — הקליפה הכללית של כל חלונית תחתונה.
    22.10 (QA דליפות): היה ".v-bottom-sheet__content …" בלי שום עוגן, ונגע גם במקומות שאינם חלונית. עכשיו אותן הצהרות בדיוק,
-   באותה ספציפיות (העוגן עטוף ב-:where, ולכן כל בעלים שגבר עליו עד היום — 22י, 41, 44, 46, 49, 56, 64 — עדיין גובר), עם ארבע החרגות:
+   באותה ספציפיות (העוגן עטוף ב-:where, ולכן כל בעלים שגבר עליו עד היום — 22י, 41, 44, 46, 49, 56, 64 — עדיין גובר), עם חמש החרגות:
    (1) .merchant-bottom-sheet = חלון החנות באפליקציה (מסך מלא, לא חלונית): כרטיס השם בראש החנות נחתך (לבן, פינות 32 רק למעלה,
        ריפוד 24/20) וכל כרטיס מוצר קיבל ריפוד + טשטוש.
    (2) .scheme-location-search-host = חלון המיקום (מסך מלא): ה-⋮ של כל כתובת שמורה קיבל את "בועת ה-X" של חלק 12ג.
@@ -1097,12 +1097,14 @@ html body #summary table.summary-card td.text-end span.tw-font-semibold.tw-text-
        בעגלה באפליקציה כפתור "המשך לתשלום" (.v-card--link) נצבע לבן על טקסט לבן = בלתי נראה, ופריטי העגלה ישבו בכרטיסים מקוננים;
        ב"ייתכן שתאהבו גם" הטשטוש של כרטיס המוצר האחרון צבע פס ורוד מאחורי "המשך לתשלום".
    (4) .checkout-journey = "ייתכן שתאהבו גם" בטלפון (31.12, בילד Ch_0gAv6): אין בה יותר כרטיס עוטף, ולכן כל שורת מוצר נצבעה כאילו היא
-       החלונית עצמה. הבעלים שם = חלק 64. */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-overlay__content.v-bottom-sheet__content {
+       החלונית עצמה. הבעלים שם = חלק 64.
+   (5) .merchant-search-bottom-sheet = החיפוש בתוך חנות באפליקציה (1.1.2027, בילד kzVsmUCA: חלון מסך מלא מעל החנות): כל שורת תוצאה
+       קיבלה ריפוד + טשטוש. הבעלים שם = חלק 62. */
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-overlay__content.v-bottom-sheet__content {
     background: transparent !important;
 }
 
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card:where(:not(.v-card .v-card)) {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card:where(:not(.v-card .v-card)) {
     background: rgba(255, 255, 255, 0.9) !important;
     backdrop-filter: blur(50px) saturate(210%) !important;
     -webkit-backdrop-filter: blur(50px) saturate(210%) !important;
@@ -1116,25 +1118,25 @@ html body #summary table.summary-card td.text-end span.tw-font-semibold.tw-text-
 html body .half-sheet.v-bottom-sheet:not(.v-dialog--fullscreen) > .v-overlay__content.v-bottom-sheet__content > .v-card { border-radius: 32px 32px 0 0 !important; }
 
 /* כותרת החלונית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title {
     padding: 0 0 20px 0 !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
     margin-bottom: 20px !important;
 }
 
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title span {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title span {
     font-size: 17px !important;
     font-weight: 800 !important;
     color: #000 !important;
 }
 
 /* האייקון בכותרת החלונית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title svg path {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title svg path {
     fill: #e31e24 !important;
 }
 
 /* כפתור הסגירה (X). 23.10: לא כוכבי הדירוג (.v-rating) — גם הם v-btn--icon, וקיבלו כל אחד בועה אפורה של 64px (חמש בועות צמודות) */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)) {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)) {
     background: rgba(0, 0, 0, 0.04) !important;
     border-radius: 50% !important;
     transition: transform 0.2s ease !important;
@@ -1155,7 +1157,7 @@ html body .v-bottom-sheet__content table.summary-card td {
 }
 
 /* שורת ה"סה"כ לתשלום" הסופית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .tw-border-t {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .tw-border-t {
     border-top: 2px solid #f0f0f0 !important;
     padding-top: 20px !important;
 }
@@ -1601,7 +1603,7 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
    ========================================================= */
 
 /* --- 1. עיצוב המעטפת (הבועה החיצונית) --- */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text {
     background: rgba(255, 255, 255, 0.9) !important; /* לבן כמעט מלא לנראות שיא */
     backdrop-filter: blur(10px) !important;
     border: 1px solid rgba(227, 30, 36, 0.1) !important; /* מסגרת אדומה דקיקה */
@@ -1613,7 +1615,7 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 }
 /* 23.10 (ניקוי 2, מגע): הבועה 36px — שטח הלחיצה 44px בלי שינוי נראה: ::before שקוף שבולט 4px מכל צד (5 מתוך המסגרת של 1px;
    ה-v-btn כבר position:relative; ה-::after שלו תפוס — טבעת הפוקוס של Vuetify). נבדק ב-elementFromPoint: לא לוקח לחיצות משכן. */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text::before {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon.v-btn--variant-text::before {
     content: "" !important;
     position: absolute !important;
     top: -5px !important;
@@ -1623,13 +1625,13 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 }
 /* ה-X של חלונית ההתחברות יושב בפינה העליונה-ימנית של ה-.v-card-title (tw--mb-5 — רק שם בבילד), שחותך (overflow:hidden של Vuetify)
    כל מה שמעליו ומימינו — ה-8px הולכים שמאלה ולמטה, לשטח הריק של הכותרת */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title.tw--mb-5 .v-btn--icon.v-btn--variant-text::before {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-card-title.tw--mb-5 .v-btn--icon.v-btn--variant-text::before {
     bottom: -9px !important;
     left: -9px !important;
 }
 
 /* אפקט ריחוף ולחיצה */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)):active {   /* 23.10: לא כוכבי הדירוג (כמו בבועת ה-X ב-8z) */
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon:where(:not(.v-rating .v-btn)):active {   /* 23.10: לא כוכבי הדירוג (כמו בבועת ה-X ב-8z) */
     transform: scale(0.9) !important;
     background: rgba(227, 30, 36, 0.05) !important;
 }
@@ -1637,7 +1639,7 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 /* --- 2. תיקון ה-X (הזרקת צבע אדום לאייקון) --- */
 
 /* כאן אנחנו משתמשים ב-Filter כדי להכריח את ה-SVG להפוך לאדום מותג */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon .v-img__img {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon .v-img__img {
     filter: brightness(0) saturate(100%) invert(18%) sepia(88%) saturate(5427%) hue-rotate(352deg) brightness(91%) contrast(92%) !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -1647,12 +1649,12 @@ html body #mobileLocationSearch .locate-me span.tw-font-medium {   /* הגודל
 /* --- 3. ניקוי שכבות המערכת שחוסמות את ה-X (.v-btn__overlay/__underlay) — הוסר 23.10: כפילות של "4. ניקוי לוגי" בראש הקובץ --- */
 
 /* --- 3. ניקוי שכבות המערכת שחוסמות את ה-X בלבד --- */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon .v-responsive__sizer {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn--icon .v-responsive__sizer {
     display: none !important;
 }
 
 /* וידוא שהאייקון ממורכז אופטית */
-:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn__content {
+:where(html body .v-bottom-sheet:not(.merchant-bottom-sheet):not(.merchant-search-bottom-sheet):not(.scheme-location-search-host):not(.checkout-journey)) > .v-bottom-sheet__content .v-btn__content {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -8645,9 +8647,10 @@ html body #MerchantSearchPage .product-card-horizontal:active { background: #faf
 html body #MerchantSearchPage [data-mh-ss-none] { margin: 44px 24px 0 !important; font-size: 0 !important; line-height: 0 !important; text-align: center !important; }
 html body #MerchantSearchPage [data-mh-ss-none]::before { content: attr(data-mh-ss-title) !important; display: block !important; font-size: 17px !important; font-weight: 800 !important; line-height: 1.4 !important; color: #111 !important; overflow-wrap: anywhere !important; }
 html body #MerchantSearchPage [data-mh-ss-none]::after { content: "נסו מילה אחרת, חלק מהשם או שם של מותג" !important; display: block !important; margin-top: 6px !important; font-size: 14px !important; line-height: 1.45 !important; color: #6b7280 !important; }
-/* ה-AppBar של המחשב קבוע (71px) — גם ב-Hyperzod המקורי השדה היה מוסתר מתחתיו. לפי נוכחותו, כמו חלק 26ב.12 */
-html body:has(#AppBar) #MerchantSearchPage { padding-top: 76px !important; }
-html body:has(#AppBar) #MerchantSearchPage .scheme-merchant-search-header { top: 72px !important; }
+/* ה-AppBar של המחשב קבוע (71px) — גם ב-Hyperzod המקורי השדה היה מוסתר מתחתיו. לפי נוכחותו, כמו חלק 26ב.12.
+   1.1.2027: לא בחלון החיפוש של האפליקציה — שם דף הבית (עם #AppBar) נשאר מתחת, והכלל השאיר 76px ריקים מעל שורת החיפוש */
+html body:has(#AppBar) #MerchantSearchPage:not(.merchant-search-bottom-sheet *) { padding-top: 76px !important; }
+html body:has(#AppBar) #MerchantSearchPage:not(.merchant-search-bottom-sheet *) .scheme-merchant-search-header { top: 72px !important; }
 /* מחשב: עמודה אחת ממורכזת ברוחב קריאה */
 @media (min-width: 900px) {
     html body #MerchantSearchPage { max-width: 760px !important; margin-inline: auto !important; }
