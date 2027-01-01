@@ -10559,4 +10559,33 @@ log('פעיל');
 })();
 /* mh-storehead-v1 */
 
+/* =========================================================
+   MH JourneyExit v1.0.0 | 2027-01-01
+   חלון "ייתכן שתאהבו גם" לפני התשלום, באפליקציה (גרסת Hyperzod מ-1.1.2027, בילד kzVsmUCA): החנות נשארת עכשיו חיה מתחת לדף התשלום,
+   ולכן החלון שלה נשאר פתוח מעליו, עם "המשך לתשלום" שמסתובב בלי סוף (כך גם בלי הקוד שלנו). כאן: עברו לדף התשלום והחלון עדיין שם? הוא נסגר
+   בכפתור הסגירה שלו. לא נוגע בסל, במוצרים או בתשלום. להסיר כש-Hyperzod יסגרו אותו בעצמם. בדיקה: capture/ssearch-1.1/pay.mjs
+   ========================================================= */
+(function () {
+  if (window.__MH_JOURNEYEXIT__) { return; }
+  window.__MH_JOURNEYEXIT__ = 1;
+  var t, n = 0, st = { hooked: 0, closed: 0, errors: 0 };
+  function close() {
+    try {
+      var x = document.querySelector('.checkout-journey .checkout-journey-sheet__close');
+      if (x) { x.click(); st.closed++; }
+    } catch (e) { st.errors++; }
+  }
+  function hook() {
+    var R;
+    try { R = document.getElementById('app').__vue_app__.config.globalProperties.$router; } catch (e) { R = null; }
+    if (!R) { return false; }
+    R.afterEach(function (to) { if (to.name === 'checkout') { setTimeout(close, 50); } });
+    st.hooked++;
+    return true;
+  }
+  if (!hook()) { t = setInterval(function () { if (hook() || ++n > 1200) { clearInterval(t); } }, 25); }
+  window.MH_JOURNEYEXIT = { stats: function () { return st; } };
+})();
+/* mh-journeyexit-v1 */
+
 }   /* סוף השומר מטעינה כפולה (window.__MH_FOOTER__) — בראש הקובץ */
