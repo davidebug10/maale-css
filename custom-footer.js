@@ -3104,7 +3104,7 @@ function link(rel, href){
   for (var i = 0; i < all.length; i++) { if (all[i] !== el) all[i].remove(); }
   if (el.getAttribute('href') !== href) el.setAttribute('href', href);
 }
-var NOINDEX = /\/page\/(?:cookie-banner|self-delivery|recaptcha-notice)\/?$/, ROBOTS0 = null;
+var NOINDEX = /\/page\/(?:cookie-banner|self-delivery|recaptcha-notice|order-notice)\/?$/, ROBOTS0 = null;
 function robots(no){
   var el = document.head.querySelector('meta[name="robots"]');
   if (ROBOTS0 === null) ROBOTS0 = el ? el.getAttribute('content') || '' : '';
@@ -8967,7 +8967,7 @@ log('פעיל');
 })();
 
 /* ============================================================
-   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.6.1 | 2026-12-22 (v1.5.0: 22.12 רק השורות במסך החדש; v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
+   מסך "ההזמנה שלי" + הכפתור "ההזמנה שלי" בדף הבית — MH OrderTrack  |  v1.7.0 | 2027-01-02 (v1.7.0: 2.1.2027 הודעה זמנית מהאדמין; v1.5.0: 22.12 רק השורות במסך החדש; v1.4.0: 5.12 משלוח של העסק; v1.3.0: 23.11 תעודת זהות; v1.2.0: 22.11 מזומן; v1.1.0: 29.10 שעון דלוק; v1.0.0: 28.10)
    v1.6.0 (22.12, דוד: "אני רוצה שיהיה שם גם את המפה וגם את השעון"): מהבילד kk7MM4jG הזמנה פעילה = מסך חדש של Hyperzod (ההדר קבוע, ילד
      ישיר של הכרטיס מחוץ ל-.v-card-text; נמסרה = עדיין המבנה הישן). אותו שעון, מפה, שלבים ושורות בשני המבנים. ראו head ב-renderScreen().
    העיצוב שאושר (דוד 28.10, "מאשר הכל"): capture/order-screen-27.10/design/r2/final (markup.html = ה-DOM המדויק
@@ -8990,6 +8990,8 @@ log('פעיל');
        בשלבים 1–4, בהזמנה עם מוצרי 18+ — שורה .mh-ot-id לפני שורת המזומן. 18+ = אותו כלל כמו MH AgeDoor בצ'ק-אאוט. ראו ageDue().
      - משלוח על ידי בית העסק (v1.4.0, דוד 5.12): בשלבים 1–4, עסק ברשימה של MH SelfDel — שורה .mh-ot-self אחרי המזומן, במקום
        שורת השליח. הנוסח מהאדמין (MH_SELFDEL.text); אין נוסח → אין שורה.
+     - הודעה ללקוחות (v1.7.0, דוד 2.1.2027: "שנוסף זמנית עד שירגע המצב הביטחוני"): בשלבים 1–4, שורה .mh-ot-notice ראשונה מתחת
+       לשלבים. הנוסח והכיבוי באדמין, לא בקוד: עמוד התוכן order-notice (maale-ops). אין עמוד / לא מפורסם → אין שורה. ראו askNotice().
    השעון: clockView() — מודל research2/eta-model.mjs + תיקוני הביקורת (28.10): חסד 2 דק' לאיחור Realtime, prev אחד לכל
      הזמנה (מסך+כפתור), תקרת טבעת 0.94 ו"ממש עוד רגע" ב-≤2 דק' בתוך המודל, היסט שעון שרת (HEAD, פעם אחת לטעינה, רק מעל 60 שנ'; עד התשובה — שלבים בלבד).
      ייצוב (QA r2): ההבטחה בדקות שלמות, זזה רק מעל 3′ ולכל היותר פעם ב-2′, תזוזה מאוחרת = "זמן הגעה מעודכן", הטבעת לא חוזרת אחורה.
@@ -9007,7 +9009,7 @@ log('פעיל');
   if (window.__MH_OT__) { return; }
   window.__MH_OT__ = true;
 
-  var VERSION = '1.6.1';
+  var VERSION = '1.7.0';
   var CLOCK_ON = true;             /* דחיפה 2 (29.10, דוד: "להדליק עכשיו" אחרי הזמנה חיה באייפון): שעון דלוק. false = מצב שלבים בלבד */
   var TICK = 400, LIVE_GRACE = 60000, BEAT_FRESH = 120000, TILES_WAIT = 12000;
   var FAILS = 3;                   /* QA r4: כשלים רצופים של ציור המסך עד שמוציאים את הצמתים שלנו (~1.2 שנ'); כשל בודד משאיר את הציור האחרון */
@@ -9018,7 +9020,7 @@ log('פעיל');
   var P = { courier: 10, wait: 5, tA: 7.5, tB: 1.4, maxKm: 8, preLo: 6, preHi: 12, postLo: 6, postHi: 8, adoptLater: 5, adoptEarlier: 3,
     L1: 5, L2: 15, L3: 30, maxPrep: 120, grace: 2, cap: 0.94, soon: 2 };
   var stats = { version: VERSION, clock: false, css: false, has: false, ticks: 0, renders: 0, discs: 0, stripRenders: 0, mode: null, stage: null, level: 0,
-    mapMode: null, map: null, cover: null, seam: false, chat: false, cash: null, id18: null, fits: 0, redraws: 0, beats: 0, live: null, offsetS: 0, watched: 0, announces: 0, errors: 0, lastError: null };
+    mapMode: null, map: null, cover: null, seam: false, chat: false, cash: null, id18: null, notice: false, fits: 0, redraws: 0, beats: 0, live: null, offsetS: 0, watched: 0, announces: 0, errors: 0, lastError: null };
 
   function ext(a, b) { var o = {}, k; for (k in a) { o[k] = a[k]; } for (k in b) { o[k] = b[k]; } return o; }
   function err(e) { stats.errors++; stats.lastError = String((e && e.message) || e).slice(0, 140); }
@@ -9318,6 +9320,7 @@ log('פעיל');
     chat: '<path d="M5 4.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-8.5L6 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M7.5 9h9M7.5 12.5h6"/>',
     chev: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11.2v5M12 7.7v.01"/>',
     idcard: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="2.2"/><path d="M5.3 15.8c.6-1.5 1.7-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h4M14.5 13.5h3"/>'
   };
   function ico(n, cls) { return '<svg class="' + (cls || 'mh-ot-g') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + G[n] + '</svg>'; }
@@ -9405,9 +9408,38 @@ log('פעיל');
     if (!d.cta) { h += helpHTML(d, wa); }
     return h;
   }
+  /* הודעה זמנית (v1.7.0): פסקה ראשונה בעמוד = כותרת, השאר = טקסט; פסקה אחת = טקסט בלבד. נקרא רק כשמסך של הזמנה פעילה פתוח, ושוב כל 5 דק' —
+     כך כיבוי באדמין מגיע גם למסך פתוח. 429 / רשת נפלה → הנוסח האחרון נשאר, ניסיון אחרי 30 שנ'.
+     NOTICE0 = הנוסח עד שהעמוד נוצר באדמין (דוד ביקש את ההודעה לערב של 2.1). העמוד קיים → רק הוא קובע, ואז להחליף כאן ל-null */
+  var NOTICE0 = { b: 'שימו לב', t: 'עקב המצב הביטחוני ייתכנו עיכובים חריגים במשלוחים. תודה על הסבלנות, ושנדע ימים טובים יותר.' };
+  var notice = NOTICE0, noticeAt = 0;
+  function askNotice() {
+    if (Date.now() < noticeAt) { return notice; }
+    noticeAt = Date.now() + 30000;
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'https://api.hyperzod.app/store/v1/page?slug=order-notice&locale=he');
+      x.setRequestHeader('X-Tenant', location.hostname);
+      x.onload = function () {
+        if (x.status !== 200) { return; }
+        try {
+          var j = JSON.parse(x.responseText), pg = j.success && j.data;
+          var ps = !pg || pg.is_published === false ? [] : [].map.call(new DOMParser().parseFromString(pg.body || '', 'text/html').querySelectorAll('p'), function (p) { return p.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+          notice = !ps.length ? (pg ? null : NOTICE0) : { b: ps.length > 1 ? ps.shift().slice(0, 60) : '', t: ps.join(' ').slice(0, 300) };
+          noticeAt = Date.now() + 300000; stats.notice = !!notice;
+        } catch (e) { err(e); }
+      };
+      x.send();
+    } catch (e) { err(e); }
+    return notice;
+  }
   /* השורות שאין במסך של Hyperzod */
   function notesHTML(d) {
     var h = '';
+    if (d.notice) {   /* ראשונה: מסבירה את השעון שמעליה */
+      h += '<div class="mh-ot-row mh-ot-notice"><span class="mh-ot-ico" aria-hidden="true">' + ico('info') + '</span><span class="mh-ot-rt">' + (d.notice.b ? '<b>' + esc(d.notice.b) + '</b>' : '') +
+        '<span>' + esc(d.notice.t) + '</span></span></div>';
+    }
     if (d.id18) {   /* תעודת זהות (דוד 23.11) — מוצרי 18+; לפני המזומן: בלי תעודה אין מסירה בכלל. תג 18+ ניטרלי — האדום נשאר לשלב ולסכום */
       h += '<div class="mh-ot-row mh-ot-id"><span class="mh-ot-ico" aria-hidden="true">' + ico('idcard') + '</span><span class="mh-ot-rt"><b>חובה להציג תעודת זהות לשליח</b>' +
         '<span>ללא תעודת זהות, השליח אינו יכול למסור את הפריטים</span></span><b class="mh-ot-age">18+</b></div>';
@@ -9507,7 +9539,7 @@ log('פעיל');
     if (ag && ag.name && (st === 'on_the_way' || (chat && d.stage >= 1 && d.stage <= 3))) { d.courier = String(ag.name).trim().split(/\s+/)[0]; d.chat = chat || null; }
     var da = o.delivery_address;
     if (d.stage != null && d.stage < 5 && da && da.address) { d.drop = { addr: [da.address, da.building].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join('\u00a0·\u00a0'), note: String(da.landmark || '').trim() }; }
-    if (d.stage >= 1 && d.stage <= 4) { d.cash = cashDue(o); d.id18 = ageDue(o); d.self = window.MH_SELFDEL ? window.MH_SELFDEL.text(o.merchant_id) : null; }   /* 0 = תשלום אונליין בהמתנה; נמסרה / בוטלה — כבר לא */
+    if (d.stage >= 1 && d.stage <= 4) { d.notice = askNotice(); d.cash = cashDue(o); d.id18 = ageDue(o); d.self = window.MH_SELFDEL ? window.MH_SELFDEL.text(o.merchant_id) : null; }   /* 0 = תשלום אונליין בהמתנה; נמסרה / בוטלה — כבר לא */
     d.merchant = (o.merchant && o.merchant.name) || '';
     d.wa = waHref(o.order_id);
     return d;
