@@ -42,6 +42,7 @@ Sources: David's screen recording "איך לעלות סקשן html לחנות?" 
 - **Direct link to a store page** (verified 28.11):
   `https://xcfqtqgd.hyperzod.app/page-builder?sidebar=sections&query=merchant_id%3D<MERCHANT_ID>%26key%3DMerchantHomePage%26type%3DMerchantHomePage`
   The merchant id is the last segment of the store link `/he/m/<slug>/<id>`. While the page loads, the selector shows scrambled text; wait until it shows the store name.
+  **For looking only (2.1.2027):** from this link every Save failed four times with the toast "Failed to save all changes" and nothing was written. The same paste saved at once after opening `/page-builder` and choosing the store in the selector. Use the selector whenever you are going to save.
 - **Section rows.** Each row shows an icon and the type name. Every Custom HTML block is listed as "Custom Code", with nothing per store, so identify blocks by their position and with the API.
   - Hovering over a row shows 👁 (visibility) and ⋮⋮ (drag handle).
   - Hidden rows are grey with a crossed-out eye.
@@ -117,6 +118,7 @@ for(const s of p.sections){const h=((s.attributes.find(a=>a.key=="CustomHTML")||
      2. Back up David's clipboard. In the admin page (`javascript_tool`, top document), create a hidden `<textarea id="mh-clipbak">` and focus it. Press `key` "cmd+v". Store the textarea's value in `window.__mhClipBak`. Report only its length; never print it.
      3. Put the file in the clipboard. `fetch('https://davidebug10.github.io/maale-css/<file>?v=' + Date.now(), {cache:'no-store'})` (with an AbortController timeout), strip the trailing newline, put it in the textarea and `select()` it, then press `key` "cmd+c". This is a native copy, not the Clipboard API.
      4. Paste. Click inside the code text (not the gutter), press "cmd+a", then "cmd+v". Zoom: the first and last lines must match the file.
+     - In `javascript_tool` use top-level `await`: an async function in parentheses returns `{}` before it ends, and the next key press copies the old text (2.1.2027). Compare a SHA-256 of the textarea with the file before "cmd+c".
      5. Restore the clipboard at the end. `sessionStorage.setItem` the backup, navigate the tab to another admin page (this kills any pending clipboard promise), put the backup in a hidden textarea, select it, press "cmd+c", then remove the textarea and the sessionStorage item.
    - **Check every clipboard step, and keep the backup until it passes** (17.12): after each `cmd+c`, focus a second hidden textarea, press `cmd+v` and compare its value with what you copied. Keep the backup in `localStorage` (not only in `window`, which a navigation clears), and delete it only after the restore check passes.
    - **After `navigate`, keys do not reach the page until a screenshot or a click** (17.12, `/merchants`): `javascript_tool` showed the textarea focused, but no `keydown` reached the document, so `cmd+c` / `cmd+v` silently did nothing (the check paste came back empty) and the clipboard was not restored. Take a `screenshot` of the tab first, then send the keys. In the builder this never showed up, because a row was clicked before any key.
