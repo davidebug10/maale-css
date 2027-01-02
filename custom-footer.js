@@ -7959,7 +7959,8 @@ log('פעיל');
    v1.7.0 3.12, maale-ops/דוד: הפרדס ראשון ב"חלבי?" עד מוצ"ש 5.12 23:59 (מבצע PARDES10) — PINS עם until, כמה קבועים באוסף אחד;
    v1.7.1 6.12: ההצמדה של הפרדס הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר;
    v1.7.2 27.12, שיווק/דוד: פסטה בסטה ראשונה ב"חלבי?" הערב 18:00–23:59 — PINS עם from;
-   v1.7.3 28.12: ההצמדה של פסטה בסטה הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר)
+   v1.7.3 28.12: ההצמדה של פסטה בסטה הוסרה — המבצע נגמר, ה-until כבר כיבה אותה; המנגנון נשאר;
+   v1.7.4 2.1.2027, שיווק/דוד: פסטה בסטה שוב ראשונה ב"חלבי?" הערב 19:00–23:59)
    הבעלים של ההתנהגות של #MerchantCollection (סקשני "Merchant Collection" שדוד בונה באדמין) ושל כותרת הדף
    שנפתח מ"הכל" (#merchants_by_category?collection=true). העיצוב: CSS חלק 59.
    - "View all" (קשיח באנגלית ב-chunk pb-MerchantCollection) → "הכול", בלי מספר (גם לא בקורא מסך ובדף "הכול").
@@ -7976,7 +7977,7 @@ log('פעיל');
   'use strict';
   if (window.__MH_COLLECTIONS__) { return; }
   window.__MH_COLLECTIONS__ = true;
-  var VERSION = '1.7.3';
+  var VERSION = '1.7.4';
   var stats = { labels: 0, titles: 0, cards: 0, kosher: 0, tags: 0, closed: 0, ordered: 0, errors: 0 };
   var lastTitle = null;   /* הכותרת של הסקשן שממנו לחצו "הכל" */
 
@@ -8093,6 +8094,7 @@ log('פעיל');
      always = במקום שלו תמיד, גם סגור (דוד 29.11: Milk ראשונה ב"מכולות וסופרים").
      until = עד מתי (מבצע זמני) — אחריו הקבוע נעלם והסדר חוזר לבד, בלי לכבות (3.12: הפרדס עד מוצ"ש). from = ממתי (27.12: פסטה בסטה מ-18:00). */
   var PINS = [
+    { title: /חלבי/, id: '6a99133ff5fab03f1405e772', pos: 1, from: Date.parse('2027-01-02T19:00:00+02:00'), until: Date.parse('2027-01-02T23:59:00+02:00') },   /* Pasta Basta — מבצע הערב, דוד 2.1.2027 */
     { title: /חלבי/, id: '6ae1df376d9162b3c602a252', pos: 2 },                    /* Ricco salad */
     { title: /מכולות/, id: '6a96c723644ae747fe064e93', pos: 1, always: true }     /* Milk */
   ];
@@ -9410,9 +9412,8 @@ log('פעיל');
   }
   /* הודעה זמנית (v1.7.0): פסקה ראשונה בעמוד = כותרת, השאר = טקסט; פסקה אחת = טקסט בלבד. נקרא רק כשמסך של הזמנה פעילה פתוח, ושוב כל 5 דק' —
      כך כיבוי באדמין מגיע גם למסך פתוח. 429 / רשת נפלה → הנוסח האחרון נשאר, ניסיון אחרי 30 שנ'.
-     NOTICE0 = הנוסח עד שהעמוד נוצר באדמין (דוד ביקש את ההודעה לערב של 2.1). העמוד קיים → רק הוא קובע, ואז להחליף כאן ל-null */
-  var NOTICE0 = { b: 'שימו לב', t: 'עקב המצב הביטחוני ייתכנו עיכובים חריגים במשלוחים. תודה על הסבלנות, ושנדע ימים טובים יותר.' };
-  var notice = NOTICE0, noticeAt = 0;
+     אין עמוד / לא מפורסם / ריק → אין שורה (כך מכבים, בלי קוד) */
+  var notice = null, noticeAt = 0;
   function askNotice() {
     if (Date.now() < noticeAt) { return notice; }
     noticeAt = Date.now() + 30000;
@@ -9425,7 +9426,7 @@ log('פעיל');
         try {
           var j = JSON.parse(x.responseText), pg = j.success && j.data;
           var ps = !pg || pg.is_published === false ? [] : [].map.call(new DOMParser().parseFromString(pg.body || '', 'text/html').querySelectorAll('p'), function (p) { return p.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
-          notice = !ps.length ? (pg ? null : NOTICE0) : { b: ps.length > 1 ? ps.shift().slice(0, 60) : '', t: ps.join(' ').slice(0, 300) };
+          notice = !ps.length ? null : { b: ps.length > 1 ? ps.shift().slice(0, 60) : '', t: ps.join(' ').slice(0, 300) };
           noticeAt = Date.now() + 300000; stats.notice = !!notice;
         } catch (e) { err(e); }
       };
